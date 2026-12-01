@@ -41,6 +41,7 @@ cd article && tectonic monograph.tex
 
 - `paper4/arxiv-submission.zip` — prepared, not yet in git (LaTeX build artifacts ignored per `.gitignore`)
 - `paper5/arxiv-submission.zip` — committed in `v0.34.4` (`84c3bcd`)
+- `paper7/arxiv-submission.zip` — prepared and committed (12pp, 16-entry `main.bbl`, ASCII-clean for arXiv pdfLaTeX)
 
 To rebuild a submission zip from a fresh checkout:
 
