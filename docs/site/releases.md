@@ -2,6 +2,19 @@
 
 This page tracks the recent direction of the project.
 
+## v0.40.0
+
+Focus: **Architectural Simplification & Categorical Alignment with Levin (2026)**
+
+- **Five-Layer Canonical Public API:** Streamlined top-level `operon_ai.__all__` from ~240 exports down to ~68 focused symbols across five cohesive layers: `operon_ai.core`, `operon_ai.memory`, `operon_ai.motifs`, `operon_ai.runtime`, and `operon_ai.adapters` (with exploratory framework wrappers separated into `operon_ai.adapters.contrib`).
+- **PEP 562 Backward Compatibility (`operon_ai.legacy`):** Deprecated forced cellular-organelle roleplay wrappers (`Ribosome`, `Lysosome`, `Telomere`, `IntegratedCell`, `HistoneStore`) and secondary exports remain resolvable via top-level lazy shims (emitting `DeprecationWarning`, scheduled for top-level removal in `v0.50`) or directly from `operon_ai.legacy`.
+- **Categorical Levin (2026) Primitives (`operon_ai/core/pattern.py`, `operon_ai/core/light_cone.py`):**
+  - `PatternSpec`, `Realization`, and `LaxityReport` formalize substrate-independent pattern spaces and strict-vs.-lax realization functors across natural, synthetic, and hybrid substrates (including exact CFFL Fréchet–Hoeffding correlated-failure bounds).
+  - `PolycomputingFiber` and `LensProjection` formalize multi-lens substrate reuse with put–get commutativity non-interference checks.
+  - `CognitiveLightCone` unifies wiring-diagram `ObservationProfile` reach with bi-temporal `(valid_from, valid_to, record_horizon)` memory filtering, parallel composition, and `TissueBoundary` coarse-graining.
+- **Terminology Hygiene:** Added canonical aliases `BarrierFilter` (for `DenatureFilter`, matching biological species-barrier semantics) and `StagnationMonitor` (for `EpiplexityMonitor`, avoiding terminology collision with Finzi et al. epiplexity).
+- **Papers & Monograph:** Fixed Table 4 LaTeX escaping in `eval/report.py` and `eval/results/summary.tex`, stripped internal reading notes from `article/references.bib`, recalibrated monograph proofs (upgrading Theorem 8 to explicit symmetric monoidal / zero-morphism equational axioms, deduplicating §6.3 vs §10, adding Table 5 companion benchmarks), and added standalone companion Paper 7 (`article/paper7/`) formalizing Levin's *Ingressing Minds* (*Philosophies* 11(5):161, 2026) categorically under methodological structuralism (with an explicit future-work note for full philosophical engagement with non-physicalist consciousness claims).
+
 ## v0.37.1
 
 - New `retain_trajectories_for_reflection` keyword-only field on
