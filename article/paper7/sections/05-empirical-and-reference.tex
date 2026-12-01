@@ -54,7 +54,7 @@ cone = CognitiveLightCone.from_diagram(diagram, "reviewer", record_horizon=now)
 \subsection{Empirical Calibration of Strict vs.\ Lax Regimes}
 
 Table~\ref{tab:p7-empirical} maps Operon's multi-million-trial comparative benchmarks
-(\cite{banu2026benchmarks,banu2026reflective,banu2026harness}) and Kim et al.'s multi-agent scaling
+(\cite{banu2026benchmarks,banu2026harness}) and Kim et al.'s multi-agent scaling
 study~\cite{kim2025scaling} onto Theorems~\ref{thm:p7-strict} and~\ref{thm:p7-lax}.
 
 \begin{table}[h]
@@ -72,7 +72,6 @@ Compiler Portability~\cite{banu2026harness} & Strict ($F \circ \Phi$) & 100\% ce
 Stagnation Monitor~\cite{banu2026benchmarks} & Lax (signal) & 96\% discrimination w/ MiniLM; fails w/ hash mock & Laxator depends on embedding semantic fidelity \\
 Conjunctive Verifier~\cite{knight1986} & Lax ($\rho > 0$) & Same-family critic loses $p^2$ gain toward $p$ & Covariance laxator $\rho\sqrt{p(1-p)q(1-q)}$ \\
 Sequential Multi-Agent~\cite{kim2025scaling} & Lax ($\Delta I > 0$) & PlanCraft drops $-39.1\%$ to $-70.1\%$ vs.\ single agent & DPI handoff loss $\Delta I_j$ without new signal \\
-Binary Certs in GEPA~\cite{banu2026reflective} & Reliability only & Null convergence speedup; $5\times$ variance reduction & Certificates enforce invariant stability, not faster search \\
 \bottomrule
 \end{tabular}
 \caption{Empirical boundary conditions interpreted through strict vs.\ lax functorial ingression.}
