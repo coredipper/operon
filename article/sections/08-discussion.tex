@@ -243,8 +243,8 @@ topology-search experiments (\S\ref{sec:convergence}), LLM-guided and evolutiona
 tournament mutation. The value is the organizing structure, not a better search.
 \item \textbf{Guarantees are layered.} Structural guarantees that enforce invariants deliver
 \emph{unconditionally}---state-integrity checks recovered corrupted state in 100\% of trials---while guarantees
-that depend on an information signal deliver only \emph{conditionally}: epiplexity requires semantically
-meaningful embeddings, and injection detection is precise but low-recall~\cite{banu2026benchmarks}. A guarantee
+that depend on an information signal deliver only \emph{conditionally}: Bayesian stagnation monitoring requires
+semantically meaningful embeddings, and injection detection is precise but low-recall~\cite{banu2026benchmarks}. A guarantee
 is only as strong as the layer it sits on.
 \item \textbf{Certificates buy reliability, not speed.} On a task with enumerable failure modes, framing an
 evaluator as a binary certificate plus obligations did \emph{not} converge faster than a graded scalar carrying
@@ -260,5 +260,30 @@ These are not caveats bolted on after the fact; they are the empirically establi
 correspondence. The structural and epistemic guarantees this monograph formalizes are precisely the parts that
 held up---which is why the contribution is disciplined structure, not a claim of universal biological
 superiority.
+
+\subsection{From Cellular Metaphor to Functorial Ingression (and Scope for Future Philosophical Inquiry)}
+
+Read together, Proposition~\ref{prop:substrate-independence} and the boundary conditions above explain why
+Operon aligns more naturally with Levin's \emph{Ingressing Minds} perspective~\cite{levin2026ingressing} than
+with a literal catalog of cellular organelles. In Levin's framing, natural organisms, synthetic biobots, and
+engineered computational harnesses all act as \emph{pointers} into a shared space of structured patterns,
+obtaining architectural ``free lunches'' whenever their interfaces satisfy a pattern's invariants. Our
+categorical formulation makes the boundary of those free lunches exact: strict realization functors transfer
+replayable certificates across $\mathcal{S}_{\mathsf{Nat}}$, $\mathcal{S}_{\mathsf{Art}}$, and
+$\mathcal{S}_{\mathsf{Hyb}}$ unconditionally, whereas lax realizations degrade by an explicitly measurable
+laxator defect ($\rho$, $\Delta I$, or embedding noise). Moreover, Levin and Bongard's notion of
+\emph{polycomputing}~\cite{bongard2023polycomputing} appears naturally as a fiber of distinct realization
+functors projecting a single shared substrate (such as a bi-temporal fact store or a shared base model) onto
+different typed interfaces simultaneously.
+
+\paragraph{Note on future engagement with non-physicalist consciousness claims.}
+Levin~\cite{levin2026ingressing} goes beyond methodological structuralism to propose a non-physicalist
+Platonic account of phenomenal consciousness, subjective experience, and moral patienthood across natural,
+synthetic, and hybrid embodiments. The present monograph deliberately brackets those metaphysical claims so
+that its engineering and categorical results stand independently of any theory of qualia. A dedicated
+follow-up inquiry---building directly on the functorial semantics developed here and in our standalone
+categorical companion paper---is reserved for engaging Levin's full non-physicalist consciousness hypothesis
+(including whether coalgebraic fixed points, observer-relative light cones, or Whiteheadian ingression admit
+meaningful formalization beyond structural agency).
 
 The preceding discussion identifies structural and epistemic principles that guide agent architecture design. In the next section, we show that the wiring diagrams themselves admit systematic optimization via categorical rewriting, making resource utilization a first-class compositional concern.

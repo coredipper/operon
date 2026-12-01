@@ -1,8 +1,8 @@
 """
-Health monitoring for epistemic state.
+Health monitoring for epistemic state via surface-novelty stagnation checks.
 
-This module implements health metrics inspired by the Free Energy Principle,
-measuring an agent's "epistemic health" through Bayesian Surprise.
+Provides :class:`StagnationMonitor` (canonical v0.40+ name) and its legacy
+alias :class:`EpiplexityMonitor` (retained for backward compatibility).
 """
 
 from .epiplexity import (
@@ -10,6 +10,9 @@ from .epiplexity import (
     EpiplexityMonitor,
     EpiplexityState,
     EpiplexityResult,
+    StagnationMonitor,
+    StagnationState,
+    StagnationResult,
     HealthStatus,
     EmbeddingProvider,
     MockEmbeddingProvider,
@@ -17,6 +20,9 @@ from .epiplexity import (
 
 __all__ = [
     "DistanceProvider",
+    "StagnationMonitor",
+    "StagnationState",
+    "StagnationResult",
     "EpiplexityMonitor",
     "EpiplexityState",
     "EpiplexityResult",

@@ -1,0 +1,75 @@
+\section{The Pattern Space as a Typed Operad with Invariants}\label{sec:p7-pattern-space}
+
+To answer \textbf{Q1}, we separate \emph{abstract pattern structure} from \emph{concrete physical or
+computational realization} in the spirit of Lawvere's functorial semantics~\cite{lawvere1963functorial}.
+
+\subsection{Polynomial Interfaces and Coalgebraic Dynamics}
+
+An atomic interactive unit---whether a gene, a signaling cell, an LLM stage, or a deterministic tool---is
+specified by its interface in the category $\mathbf{Poly}$~\cite{spivak2021learners,niu2023polynomial}:
+\begin{equation}
+P(y) = \sum_{o \in O} y^{I_o},
+\end{equation}
+where $O$ is the set of observable positions (outputs/actions) and $I_o$ is the set of admissible
+directions (inputs/observations) at position $o$. Internal memory and adaptation are modeled by a
+\emph{coalgebra} $(S, \phi) \in \mathbf{Coalg}(\mathbf{Poly})$ with structure map $\phi\colon S \to P(S)$,
+equivalently a readout $\mathrm{readout}\colon S \to O$ and a state update
+$\mathrm{update}\colon \sum_{s \in S} I_{\mathrm{readout}(s)} \to S$.
+
+Resource-bounded execution enriches the state space over an ordered commutative resource monoid
+$(\mathcal{R}, +, 0, \ge)$ via $S \cong L \times \mathcal{R}$ and partial transitions
+$\alpha\colon S \to P(S) + \bot$~\cite{nakov2021quantitative}, so energetic collapse is a typed terminal
+state $\bot$ rather than an undefined runtime failure.
+
+\subsection{Pattern Specifications and Replayable Invariants}
+
+Complex patterns arise by wiring atomic interfaces together inside the typed wiring operad
+$\mathbf{WAgent}$~\cite{vagner2015algebras}, whose generators are parallel composition ($\otimes$, assuming
+disjoint mutable state), serial composition ($\circ$, enforcing port-type and integrity compatibility),
+feedback trace ($\mathrm{Tr}$), and wire-level optics (Lens, Prism, Traversal) plus representation barriers.
+
+\begin{definition}[Pattern Specification]\label{def:p7-pattern-spec}
+A \emph{pattern specification} (an object of the Pattern Space $\mathcal{P}_{\mathrm{Spec}}$) is a triple
+\[
+\mathcal{P} = (D,\; \mathcal{A},\; \mathcal{K})
+\]
+consisting of:
+\begin{enumerate}[leftmargin=*]
+\item a well-typed wiring diagram $D = (M, W) \in \mathbf{WAgent}$ specifying module interfaces and wire
+optics;
+\item a finite set $\mathcal{A}$ of \emph{structural axioms} required of any strict implementation (e.g.,
+disjoint state across parallel boxes, independent failure channels across conjunctive branches, or
+non-negative decay half-life in signal accumulation); and
+\item a finite set $\mathcal{K}$ of \emph{invariant obligations}, each represented as a mechanically
+replayable certificate schema $k = (\tau, \sigma, \mathrm{evds})$~\cite{delosriscos2026categorical,banu2026harness}:
+a formal theorem identifier $\tau$, a parameter signature $\sigma$, and a deterministic verifier
+$\mathrm{evds}$ re-checking $\tau$ from $\sigma$.
+\end{enumerate}
+\end{definition}
+
+In this formulation, the ``Platonic'' pattern space is neither mystical nor informal: it is the category
+of typed wiring theories equipped with their derivable invariants. Its theorems hold at the level of
+$(D, \mathcal{A})$ before any molecule, silicon chip, or neural network is selected.
+
+\subsection{Eigenforms and Target Morphologies as Coalgebraic Invariants}
+
+Levin~\cite{levin2022tame,levin2026ingressing} emphasizes that living and synthetic systems actively
+navigate morphospace toward stable \emph{target morphologies} or von Foerster \emph{eigenforms}---patterns
+that remain invariant under perturbation and noise.
+
+\begin{definition}[Coalgebraic Eigenform]\label{def:p7-eigenform}
+Given a coalgebra $(S, \phi)$ over $P$ and a perturbation class $\Delta \subseteq \mathrm{End}(S)$, a
+non-empty subset $E \subseteq S$ is a \emph{$\Delta$-stable eigenform} (or target invariant) with
+recovery horizon $k \in \mathbb{N}$ if:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Invariance:} $\mathrm{update}(s, i) \in E$ for all $s \in E$ and nominal inputs $i$; and
+\item \textbf{Homeostatic Return:} for every perturbation $\delta \in \Delta$ and $s \in E$, iterated
+update under the pattern's repair loop returns $\delta(s)$ to $E$ within at most $k$ steps, or enters
+the safe terminal state $\bot$.
+\end{enumerate}
+\end{definition}
+
+Three concrete Operon motifs are instances of Definition~\ref{def:p7-eigenform}: \emph{Chaperone
+refolding loops} (where $E$ is the set of schema-valid JSON structures and $\Delta$ is syntax corruption),
+\emph{auto-inducer quorum switches with decay} (where $E$ is the sub-threshold non-firing basin under
+benign background noise), and \emph{reaction--diffusion morphogen steady states} on graphs.

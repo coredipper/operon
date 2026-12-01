@@ -1,20 +1,17 @@
 """
-Denaturation Layers: Wire-Level Anti-Prion Defense
-===================================================
+Representation Barriers (Legacy: Denaturation Layers)
+=====================================================
 
-Paper §5.3: Intermediate paraphrasing/sanitization between agents to
-reduce prompt injection cascading ("prion disease").
+Paper §5.3: Wire-level representation transformation between agents to disrupt
+prompt-injection templating ("prion cascades").
 
-In biology, denaturation unfolds a protein's tertiary structure,
-destroying its functional conformation. Applied to data flowing
-between agents, denaturation strips the *syntactic* structure that
-many injection payloads rely on while preserving semantic content.
+Biological note: misfolded prion aggregates (PrP^Sc) are resistant to chemical
+denaturation; propagation is instead halted by sequence mismatch (the *species
+barrier*). Accordingly, ``BarrierFilter`` is the canonical protocol name, while
+``DenatureFilter`` is retained as an exact backward-compatible alias.
 
 This is a defense-in-depth layer aimed at known syntactic patterns,
 not a complete prompt-injection guarantee.
-
-Each filter implements the DenatureFilter protocol and can be
-attached to a Wire to transform data in transit.
 """
 
 from __future__ import annotations
@@ -27,12 +24,16 @@ from typing import ClassVar, Literal, Protocol, runtime_checkable
 
 @runtime_checkable
 class DenatureFilter(Protocol):
-    """Protocol for wire-level data transformation filters."""
+    """Protocol for wire-level representation barrier / sanitization filters."""
 
     @property
     def name(self) -> str: ...
 
     def denature(self, value: str) -> str: ...
+
+
+# Canonical v0.40+ name reflecting biological species-barrier semantics (Paper §5.3).
+BarrierFilter = DenatureFilter
 
 
 @dataclass(frozen=True)

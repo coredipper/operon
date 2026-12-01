@@ -1,0 +1,109 @@
+\section{Cognitive Light Cones, Multiscale Coarse-Graining, and Polycomputing}\label{sec:p7-lightcones}
+
+We now answer \textbf{Q4}, formalizing two hallmark constructs of Levin's diverse-intelligence
+program---the \emph{cognitive light cone}~\cite{levin2022tame} and
+\emph{polycomputing}~\cite{bongard2023polycomputing}---inside the same wiring-and-coalgebra framework.
+
+\subsection{Bi-Temporal Epistemic Light Cones}
+
+In TAME~\cite{levin2022tame}, an agent's scale of agency is characterized by its \emph{cognitive light
+cone}: the boundary in space and time of events it can sense, remember, anticipate, and integrate into
+goal-directed behavior. Inside a wiring diagram $D = (M, W)$ equipped with an append-only bi-temporal
+substrate~\cite{snodgrass2000temporal} (tracking valid time $t_v$ and record time $t_r$), this concept
+admits an exact formal definition.
+
+\begin{definition}[Bi-Temporal Epistemic Light Cone]\label{def:p7-lightcone}
+Let $D = (M, W)$ be a wiring diagram and let $\mathcal{T} = (\mathbb{R}_{\ge 0}, \le)$ be a totally
+ordered time domain. For any module $i \in M$, its optic-filtered observation map
+$\mathrm{obs}_i(s) = (\mathrm{optic}_w(\pi_w(s)))_{w \in W_{\to i}}$ induces an epistemic
+indistinguishability equivalence relation $s \sim_i s'$ iff $\mathrm{obs}_i(s) = \mathrm{obs}_i(s')$
+\cite{fagin1995reasoning}. Coupling $\mathrm{obs}_i$ with a valid-time window $V_i \subseteq \mathcal{T}$
+and record-time horizon $t_r \in \mathcal{T}$ defines agent~$i$'s \emph{cognitive light cone}:
+\begin{equation}
+\mathrm{LC}_i(V_i, t_r) \;=\; \bigl(\mathrm{obs}_i,\; \sim_i^{(V_i, t_r)}\bigr),
+\end{equation}
+where $K_i^{(V_i, t_r)}(\varphi)$ holds iff $\varphi$ is true across all states indistinguishable to $i$
+given its input wires and the set of facts recorded by $t_r$ whose valid interval intersects $V_i$.
+\end{definition}
+
+Separating $t_v$ from $t_r$ gives the light cone genuine temporal resolution: retrospective corrections
+close prior transaction intervals and append superseding records without mutating past belief states, so
+the historical cone $\mathrm{LC}_i(V_i, t_{\text{decision}})$ remains exactly reconstructible.
+
+\subsection{Functorial Light-Cone Composition and Multiscale Competency}
+
+How do cellular light cones scale into tissue- and organism-level cognition? Operadic composition yields
+an exact calculus governing how light cones transform across wiring topologies:
+
+\begin{proposition}[Light-Cone Scaling Calculus]\label{prop:p7-lightcone-calc}
+Let $G = \{1, \dots, n\}$ be a collective of agents with individual cones $\mathrm{LC}_i$:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Independent parallel composition ($\otimes$):} Pooling cones yields strictly finer
+distributed knowledge $\sim_D = \bigcap_{i \in G} \sim_i$, but individual cones remain disjoint; without
+a coordinating hub, aggregate error amplification scales up to $A_{\otimes} \le n$.
+\item \textbf{Centralized hub aggregation ($\circ$):} A hub observing all worker outputs fuses their
+output cones ($\mathrm{obs}_{\mathrm{hub}} \supseteq (o_1, \dots, o_n)$), achieving pooled-output
+knowledge $K_{\mathrm{hub}}$ at aggregation and suppressing error amplification to $A_{\circ} \le n(1-d)$
+for hub detection rate $d$, while achieving near-linear parallel speedup
+$S = \sum_i c_i / (\max_i c_i + c_{\mathrm{assign}} + c_{\mathrm{agg}})$ whenever subtasks are
+epistemically independent.
+\item \textbf{Tool fragmentation tax:} Partitioning $t$ tools across $n$ agents narrows each agent's
+local cone to $t/n$ tools, converting local $O(t)$ planning into second-order epistemic queries
+$K_i(K_j(\mathrm{tool}_k))$ incurring $O(t \cdot n)$ decentralized discovery cost absent a shared
+capability directory.
+\item \textbf{Multiscale coarse-graining (Tissue boundary):} Wrapping a sub-diagram $D_{\mathrm{sub}}$
+inside a typed tissue boundary $B$ with capability ceiling $C_B$ and boundary ports $(I_B, O_B)$ defines
+a coarse-graining projection $Q_B\colon D_{\mathrm{sub}} \twoheadrightarrow M_B$ whose external light cone
+$\mathrm{LC}_{M_B}$ is bounded entirely by $(I_B, O_B)$ and $C_B$, hiding internal micro-states while
+enabling recursive nesting into organs and organisms.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Parts (1)--(3) follow directly from the Kripke partition refinements established in the epistemic-topology
+scaling theorems (union bound on independent failure events, hub partition refinement, and all-pairs
+capability lookup over partitioned toolsets; qualitatively consistent with the 180-configuration empirical
+scaling study of Kim et al.~\cite{kim2025scaling}). Part~(4) follows immediately from operadic
+substitution in $\mathbf{WAgent}$: substituting $D_{\mathrm{sub}}$ into an outer box $M_B$ restricts all
+external wires to $I_B$ and $O_B$, so any external observer factors through $\mathrm{obs}_{M_B}$ and no
+internal agent can acquire capabilities outside $C_B$.
+\end{proof}
+
+\subsection{Polycomputing as Realization Fibers Over a Shared Substrate}
+
+Bongard and Levin~\cite{bongard2023polycomputing} define \emph{polycomputing} as the capacity of a single
+physical substrate to simultaneously carry out multiple distinct computations depending on which observer
+or interface interacts with it. In our functorial semantics, polycomputing requires no new primitive:
+
+\begin{definition}[Polycomputing Fiber]\label{def:p7-polycomputing}
+Given a concrete substrate object $X \in \mathcal{S}$, its \emph{polycomputing fiber} is the collection
+of distinct pattern realizations whose underlying carrier is $X$:
+\begin{equation}
+\mathrm{Fib}(X) \;=\; \Bigl\{ (\mathcal{P}_\alpha, \Phi_\alpha, \ell_\alpha) \;\Big|\;
+\Phi_\alpha \text{ realizes } \mathcal{P}_\alpha \text{ on } X \text{ via optic/lens } \ell_\alpha \Bigr\}.
+\end{equation}
+\end{definition}
+
+\begin{proposition}[Non-Interfering Polycomputing]\label{prop:p7-poly-noninterference}
+Two pattern realizations $(\mathcal{P}_1, \Phi_1, \ell_1)$ and $(\mathcal{P}_2, \Phi_2, \ell_2)$ in
+$\mathrm{Fib}(X)$ execute without mutual interference whenever their lenses commute on the shared state
+$S_X$:
+\[
+\mathrm{get}_1\bigl(\mathrm{put}_2(s, v_2)\bigr) = \mathrm{get}_1(s)
+\quad\text{and}\quad
+\mathrm{get}_2\bigl(\mathrm{put}_1(s, v_1)\bigr) = \mathrm{get}_2(s)
+\]
+for all reachable $s \in S_X$ and admissible local updates $v_1, v_2$.
+\end{proposition}
+
+\begin{proof}
+Commuting put--get cross-laws guarantee that transitions in realization $\Phi_2$ leave the observable
+projection $\mathrm{get}_1$ invariant (and vice versa). Hence the joint coalgebra on $S_X$ factors
+observationally as the product $[\![ \mathcal{P}_1 ]\!] \times [\![ \mathcal{P}_2 ]\!]$
+for observers restricted to $\ell_1$ and $\ell_2$, preserving each pattern's invariants independently.
+\end{proof}
+
+Concrete instances in \texttt{operon-ai} include: (i)~an append-only \texttt{BiTemporalMemory} store
+simultaneously serving a live workflow stage (current valid-time view) and a compliance auditor
+(historical $(t_v, t_r)$ belief-state reconstruction), and (ii)~a single frozen base model differentiated
+into multiple non-interfering \texttt{CellType} roles through orthogonal system-prompt/context lenses.

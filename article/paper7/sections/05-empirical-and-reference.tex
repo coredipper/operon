@@ -1,0 +1,85 @@
+\section{Executable Realization and Empirical Boundary Conditions}\label{sec:p7-impl}
+
+A theoretical formalization of Levin~\cite{levin2026ingressing} should not remain purely symbolic: if
+patterns are executable typed interfaces, the software library implementing them should itself be compact
+and free of metaphorical clutter.
+
+\subsection{From Organelle Sprawl to a Five-Layer Core (\texttt{operon-ai} v0.40)}
+
+Earlier versions of \texttt{operon-ai} accumulated over 240 top-level exports across 15 subpackages,
+including one-to-one cellular roleplay wrappers (\texttt{Ribosome} for prompt templates, \texttt{Lysosome}
+for exception/cache disposal, \texttt{Telomere} for iteration counters, and overlapping cell/organism
+runtimes). Applying the functorial-interface principle eliminates that sprawl: only constructions that
+either define the Pattern Space / Realization layer or carry verifiable structural/dynamical guarantees
+belong in the canonical surface.
+
+The resulting \texttt{operon-ai} v0.40 core directly executes Definitions~\ref{def:p7-pattern-spec},
+\ref{def:p7-realization}, and~\ref{def:p7-lightcone}:
+
+\begin{lstlisting}[caption={Executable Pattern Space, Strict/Lax Realization, and Cognitive Light Cone in \texttt{operon-ai} v0.40.}]
+from operon_ai import (
+    PatternSpec, Realization, CognitiveLightCone,
+    WiringDiagram, ModuleSpec, PortType, DataType, IntegrityLabel,
+    ATP_Store, BiTemporalMemory,
+)
+
+# 1. Abstract pattern specification in Pattern Space: (D, A, K)
+diagram = WiringDiagram()
+diagram.add_module(ModuleSpec("generator", outputs={"draft": PortType(DataType.TEXT)}))
+diagram.add_module(ModuleSpec("reviewer", inputs={"draft": PortType(DataType.TEXT)}))
+diagram.connect("generator", "draft", "reviewer", "draft")
+
+pattern = PatternSpec(
+    name="conjunctive_review_gate",
+    diagram=diagram,
+    obligations=("priority_gating",),
+    axioms=("independent_verifier",),
+)
+
+# 2. Embodiment ('pointer') realizing pattern on a synthetic/hybrid substrate
+budget = ATP_Store(budget=100, silent=True)
+realization = Realization(
+    pattern=pattern,
+    substrate_kind="hybrid",
+    bindings={"generator": "llm:fast", "reviewer": "symbolic:validator"},
+    certificates=(budget.certify(),),
+)
+report = realization.verify_ingression(lax_defects={"verifier_correlation_rho": 0.0})
+assert report.strict and report.all_certificates_hold
+
+# 3. Bi-temporal epistemic light cone for the reviewer node
+cone = CognitiveLightCone.from_diagram(diagram, "reviewer", record_horizon=now)
+\end{lstlisting}
+
+\subsection{Empirical Calibration of Strict vs.\ Lax Regimes}
+
+Table~\ref{tab:p7-empirical} maps Operon's multi-million-trial comparative benchmarks
+(\cite{banu2026benchmarks,banu2026reflective,banu2026harness}) and Kim et al.'s multi-agent scaling
+study~\cite{kim2025scaling} onto Theorems~\ref{thm:p7-strict} and~\ref{thm:p7-lax}.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.26\linewidth}p{0.16\linewidth}p{0.26\linewidth}p{0.24\linewidth}@{}}
+\toprule
+\textbf{Pattern / Phenomenon} & \textbf{Regime} & \textbf{Empirical Observation} & \textbf{Categorical Explanation} \\
+\midrule
+Metabolic Priority Gating~\cite{banu2026benchmarks} & Strict ($\lambda_\Phi=0$) & 100\% critical-op service vs.\ 39.8\% flat counter ($p<0.001$) & Deterministic state-machine invariant transfers for free \\
+State-Integrity Gate~\cite{banu2026benchmarks} & Strict ($\lambda_\Phi=0$) & 100\% corruption detection/recovery on Gemma~4 27B & Hash/checksum invariant independent of model weights \\
+Quorum w/ Decay~\cite{banu2026benchmarks} & Strict (dynamical) & 0\% FPR, 71--87\% TPR at 40\% agent compromise & Continuous decay basin unreachable by majority vote \\
+Compiler Portability~\cite{banu2026harness} & Strict ($F \circ \Phi$) & 100\% certificate replay across 5 targets (incl.\ LangGraph) & Functorial composition preserves $\mathrm{Know}$ witness \\
+Stagnation Monitor~\cite{banu2026benchmarks} & Lax (signal) & 96\% discrimination w/ MiniLM; fails w/ hash mock & Laxator depends on embedding semantic fidelity \\
+Conjunctive Verifier~\cite{knight1986} & Lax ($\rho > 0$) & Same-family critic loses $p^2$ gain toward $p$ & Covariance laxator $\rho\sqrt{p(1-p)q(1-q)}$ \\
+Sequential Multi-Agent~\cite{kim2025scaling} & Lax ($\Delta I > 0$) & PlanCraft drops $-39.1\%$ to $-70.1\%$ vs.\ single agent & DPI handoff loss $\Delta I_j$ without new signal \\
+Binary Certs in GEPA~\cite{banu2026reflective} & Reliability only & Null convergence speedup; $5\times$ variance reduction & Certificates enforce invariant stability, not faster search \\
+\bottomrule
+\end{tabular}
+\caption{Empirical boundary conditions interpreted through strict vs.\ lax functorial ingression.}
+\label{tab:p7-empirical}
+\end{table}
+
+The empirical pattern is remarkably clean: whenever a biological or cybernetic motif encodes a
+\emph{strict interface invariant}, it yields a reproducible, substrate-independent ``free lunch.''
+Whenever the motif's guarantee depends on stochastic independence, lossless compression, or semantic
+representation quality, its gain is strictly bounded by the substrate's laxator $\lambda_\Phi$.

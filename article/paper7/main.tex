@@ -1,0 +1,56 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hypertexnames=false]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\emergencystretch=4em
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue!70!black},
+  commentstyle=\color{green!50!black},
+  stringstyle=\color{red!60!black},
+  showstringspaces=false,
+  frame=single,
+  breaklines=true,
+  columns=fullflexible,
+}
+
+\title{\textbf{Categorical Semantics of Ingressing Patterns}\\
+\large Functorial Interfaces, Cognitive Light Cones, and Structural Free Lunches Across Natural, Synthetic, and Hybrid Embodiments\\[0.5em]
+\normalsize Preprint -- Feedback Welcome}
+
+\author{Bogdan Banu\\\texttt{bogdan@banu.be}}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\input{sections/00-abstract}
+\input{sections/01-introduction}
+\input{sections/02-pattern-space}
+\input{sections/03-functorial-ingression}
+\input{sections/04-light-cones-and-polycomputing}
+\input{sections/05-empirical-and-reference}
+\input{sections/06-discussion-and-conclusion}
+
+\bibliographystyle{plain}
+\bibliography{../references}
+
+\end{document}

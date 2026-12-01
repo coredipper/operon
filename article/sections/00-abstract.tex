@@ -1,12 +1,26 @@
 \begin{abstract}
 The transition of Large Language Models (LLMs) from passive generators to autonomous agents
-has introduced significant challenges in reliability, security, and state management. Current agentic
-architectures are often constructed ad-hoc, prone to ``hallucination cascades,'' infinite loops, and
-prompt injection attacks. This paper argues that many of these failure modes can be analyzed using
-control motifs long studied in systems biology, provided the comparison is made at the level of typed
-interfaces and coordination structure rather than literal biological mechanism.
+has exposed recurring structural failures: hallucination cascades, recursive stagnation,
+prompt-injection propagation, and unbounded resource exhaustion. This monograph argues that
+these failure modes are not ad-hoc prompt-engineering bugs, but structural properties of
+distributed, resource-bounded information processing. Drawing on systems biology, applied
+category theory, and Michael Levin's framing of natural, synthetic, and hybrid embodiments as
+typed interfaces into substrate-independent pattern spaces~\cite{levin2026ingressing}, we
+develop a disciplined interface theory rather than a catalog of cellular metaphors.
 
-We develop a typed interface correspondence between Gene Regulatory Networks and agentic software systems using polynomial functors and wiring diagrams. Five biological motifs---Coherent Feed-Forward Loops for noise suppression, Adaptive Immunity for layered security, Mitochondrial Signaling for resource governance, Endosymbiosis for neuro-symbolic integration, and Morphogen Diffusion for spatially varying coordination---are mapped to composable software design patterns. An epistemic topology layer derives Kripke-style knowledge operators from the wiring diagram's observation structure and proves four predictive theorems for multi-agent scaling.
+We formalize a substrate-independent \emph{Pattern Space} as a typed operad of wiring diagrams
+paired with replayable invariant obligations, and model concrete biological, software, and
+hybrid realizations as strict or lax monoidal functors into their respective substrates. Within
+this formalism, five genuinely structural control motifs---conjunctive verification gates with
+correlated-failure bounds, auto-inducer quorum sensing with decay, chaperone refolding loops,
+two-signal immune surveillance, and reaction--diffusion morphogen fields---are analyzed
+alongside bi-temporal coalgebraic state and Kripke-style epistemic topology.
 
-The core contributions are: (1)~the Agentic Operad, a typed syntax for agent composition with provable error suppression bounds for feed-forward topologies; (2)~an epistemic topology with four theorems---error amplification, sequential penalty, parallel acceleration, and tool density scaling---whose qualitative predictions are consistent with published multi-agent benchmarks; and (3)~a six-layer progression from structure through development, grounded in autonomous learning frameworks and convergence proxies from the empirical literature. A reference implementation with 1{,}813 tests and 116 examples illustrates practical feasibility.
+The monograph makes four focused contributions: (1)~a functorial semantics of pattern
+realization explaining both structural ``free lunches'' (strict certificate transfer) and
+empirical failure boundaries (laxator degradation); (2)~an epistemic topology and bi-temporal
+light-cone calculus yielding four multi-agent scaling theorems qualitatively consistent with
+published benchmarks; (3)~equational diagram-rewriting passes for resource-aware execution; and
+(4)~a simplified reference implementation (\texttt{operon-ai}) paired with empirical boundary
+conditions specifying when structural motifs earn their complexity and when they do not.
 \end{abstract}

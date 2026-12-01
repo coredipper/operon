@@ -8,34 +8,36 @@ validation of every biological analogy in the manuscript.
 
 \subsection{Architecture Overview}
 
-The implementation follows the biological organization:
+To keep the executable surface aligned with the functorial-interface thesis rather than an
+unbounded catalog of cellular metaphors (Remark~\ref{rem:organelle-boundary}), the
+\texttt{operon-ai} public surface (v0.40+) is organized into five cohesive layers (retaining
+deprecated organelle wrappers such as \texttt{Ribosome}, \texttt{Lysosome}, \texttt{Telomere},
+and \texttt{IntegratedCell} solely behind \texttt{operon\_ai.legacy} compatibility shims):
 
 \begin{itemize}[leftmargin=*]
-\item \textbf{Core Types} (\texttt{core/types.py}): Signal, ActionProtein, FoldedProtein, CellState---the
-categorical objects with their biological semantics.
-\item \textbf{Core Wiring} (\texttt{core/wagent.py}): WiringDiagram, ModuleSpec, PortType, Wire,
-DiagramExecutor\allowbreak---typed wiring with integrity labels and capabilities.
-\item \textbf{Core Optics} (\texttt{core/optics.py}): PrismOptic, TraversalOptic,
-ComposedOptic\allowbreak---wire-level conditional routing and batch transforms.
-\item \textbf{Core Denaturation} (\texttt{core/denature.py}): StripMarkupFilter, NormalizeFilter,
-ChainFilter---wire-level anti-injection sanitization.
-\item \textbf{Core Coalgebra} (\texttt{core/coalgebra.py}): FunctionalCoalgebra, StateMachine,
-ParallelCoalgebra, SequentialCoalgebra, finite-trace observational checking.
-\item \textbf{Surveillance} (\texttt{surveillance/}): The immune system implementation with MHCDisplay,
-TCell, Thymus, and ImmuneMemory components.
-\item \textbf{Adaptive Immune} (\texttt{patterns/verifier.py}): VerifierComponent---rubric-based
-quality evaluation that emits signals to WatcherComponent for quality-based model escalation.
-\item \textbf{Developmental Gate} (\texttt{patterns/certificate\_gate.py}):
-CertificateGateComponent---pre-execution genome integrity check implementing the G1/S checkpoint.
-\item \textbf{Healing} (\texttt{healing/}): ChaperoneLoop implementing the structural self-healing pattern.
-\item \textbf{Quality} (\texttt{quality/}): Chaperone protein with multi-strategy folding.
-\item \textbf{Topology} (\texttt{topology/}): Network motifs including Quorum, Cascade, and Oscillator.
-\item \textbf{Organelles} (\texttt{organelles/plasmid.py}): Plasmid,
-PlasmidRegistry---capability-gated dynamic tool acquisition.
-\item \textbf{Coordination} (\texttt{coordination/diffusion.py}): DiffusionField,
-MorphogenSource---graph-based spatially varying morphogen gradients.
-\item \textbf{Multi-cellular} (\texttt{multicell/}): CellType, ExpressionProfile, Tissue,
-TissueBoundary---hierarchical multi-agent organization.
+\item \textbf{Core Pattern Space \& Semantics} (\texttt{core/}): Typed wiring (\texttt{WiringDiagram},
+\texttt{ModuleSpec}, \texttt{PortType}, \texttt{Wire}), wire optics (\texttt{LensOptic}, \texttt{PrismOptic},
+\texttt{TraversalOptic}), representation barriers (\texttt{BarrierFilter} / legacy \texttt{DenatureFilter}),
+composable coalgebras (\texttt{Coalgebra}, \texttt{StateMachine}), functorial realization
+(\texttt{PatternSpec}, \texttt{Realization}, \texttt{LaxityReport}), replayable guarantees
+(\texttt{Certificate}), and epistemic light cones (\texttt{CognitiveLightCone}, \texttt{epistemic\_analyze}).
+\item \textbf{Bi-Temporal Substrate} (\texttt{memory/bitemporal.py}): Append-only factual store
+(\texttt{BiTemporalMemory}, \texttt{BiTemporalFact}) supporting point-in-time belief reconstruction
+$K_i^{(t_v, t_r)}$.
+\item \textbf{Proven Structural Motifs} (\texttt{topology/}, \texttt{healing/}, \texttt{coordination/},
+\texttt{surveillance/}, \texttt{state/}, \texttt{health/}, \texttt{multicell/}): Conjunctive verification
+(\texttt{ReviewerGate}), decaying-signal quorum (\texttt{QuorumSensingBio}), chaperone refolding
+(\texttt{Chaperone}, \texttt{ChaperoneLoop}), metabolic priority gating \& integrity
+(\texttt{ATP\_Store}, \texttt{MTORScaler}, \texttt{DNARepair}, \texttt{Genome}), two-signal surveillance
+and stagnation monitoring (\texttt{ImmuneSystem}, \texttt{StagnationMonitor} / legacy
+\texttt{EpiplexityMonitor}), graph diffusion (\texttt{DiffusionField}), and capability-bounded tissues
+(\texttt{Tissue}, \texttt{TissueBoundary}, \texttt{PlasmidRegistry}).
+\item \textbf{Composable Runtime \& Providers} (\texttt{patterns/}, \texttt{providers/}):
+\texttt{SkillOrganism}, \texttt{SkillStage}, \texttt{WatcherComponent}, \texttt{VerifierComponent},
+\texttt{CertificateGateComponent}, \texttt{SpecialistSwarm}, and provider backends.
+\item \textbf{Portability Adapters} (\texttt{convergence/}): \texttt{ExternalTopology} IR,
+\texttt{CompilerFunctor}, LangGraph/A2A/DSPy/AgentFlow/GasCity certificate contracts, with
+exploratory framework wrappers kept modular.
 \end{itemize}
 
 \subsection{Immune System Implementation}
@@ -210,12 +212,15 @@ class Plasmid:
 
 The \texttt{Mitochondria} class is extended with \texttt{acquire()} and \texttt{release()} methods. When a \texttt{Mitochondria} instance is configured with an \texttt{allowed\_capabilities} envelope, acquisition checks $C_{\text{plasmid}} \subseteq C_{\text{agent}}$ before engulfing the tool; release implements plasmid curing. The registry supports both text search and pure tag filtering.
 
-\subsection{Denaturation Layers Implementation}
+\subsection{Representation Barriers Implementation}
 
-The anti-prion defense (\S5.3) is implemented as wire-level filters conforming to a \texttt{DenatureFilter} protocol:
+The anti-prion species-barrier defense (\S\ref{sec:prion-pathology}) is implemented as wire-level
+sanitization filters conforming to the \texttt{BarrierFilter} protocol (retaining the legacy
+\texttt{DenatureFilter} alias in code for backward compatibility, while reflecting in prose that
+biological prions resist denaturation and are halted by sequence/representation mismatch):
 
 \begin{verbatim}
-class DenatureFilter(Protocol):
+class BarrierFilter(Protocol):  # alias: DenatureFilter
     @property
     def name(self) -> str: ...
     def denature(self, value: str) -> str: ...
@@ -228,7 +233,7 @@ Three concrete filters are provided:
 \item \textbf{ChainFilter}: Composes multiple filters left-to-right.
 \end{itemize}
 
-Filters attach to wires in the \texttt{WiringDiagram}. The \texttt{DiagramExecutor} applies denaturation before optics: \texttt{denature} $\to$ \texttt{optic} $\to$ destination. This ensures that downstream agents receive sanitized data regardless of what the upstream agent produces.
+Filters attach to wires in the \texttt{WiringDiagram}. The \texttt{DiagramExecutor} applies representation barriers before optics: \texttt{barrier} $\to$ \texttt{optic} $\to$ destination. This ensures that downstream agents receive sanitized data regardless of what the upstream agent produces.
 
 \subsection{Multi-Cellular Organization Implementation}
 
@@ -298,7 +303,7 @@ The \texttt{PatternLibrary} provides evolutionary memory for collaboration patte
 
 \paragraph{WatcherComponent Implementation.}
 \label{sec:watcher-impl}
-The \texttt{WatcherComponent} is a \texttt{SkillRuntimeComponent} that classifies stage-level signals into three categories following Dupoux et al.~\cite{dupoux2026learning}: \emph{epistemic} (from \texttt{EpiplexityMonitor}), \emph{somatic} (from \texttt{ATP\_Store}), and \emph{species-specific} (from \texttt{ImmuneSystem}). All signal sources are optional; the watcher is a no-op when none are attached.
+The \texttt{WatcherComponent} is a \texttt{SkillRuntimeComponent} that classifies stage-level signals into three categories following Dupoux et al.~\cite{dupoux2026learning}: \emph{epistemic} (from \texttt{StagnationMonitor} / legacy \texttt{EpiplexityMonitor}), \emph{somatic} (from \texttt{ATP\_Store}), and \emph{species-specific} (from \texttt{ImmuneSystem}). All signal sources are optional; the watcher is a no-op when none are attached.
 
 After each stage, the watcher evaluates collected signals against configured thresholds and may write a \texttt{WatcherIntervention} to \texttt{shared\_state}. The run loop checks for this key after component hooks complete and before the \texttt{halt\_on\_block} guard. Three intervention kinds are supported: \texttt{RETRY} re-executes the current stage; \texttt{ESCALATE} re-executes with the deep nucleus; \texttt{HALT} breaks the stage loop. Component hooks are not re-invoked after retry or escalation, preventing recursive intervention loops.
 
@@ -316,13 +321,13 @@ The \texttt{CognitiveMode} enum classifies stages as \texttt{OBSERVATIONAL} (Sys
 
 \paragraph{Sleep Consolidation Implementation.}
 \label{sec:consolidation-impl}
-The \texttt{SleepConsolidation} class composes \texttt{AutophagyDaemon}, \allowbreak \texttt{PatternLibrary}, \allowbreak \texttt{EpisodicMemory}, \allowbreak \texttt{HistoneStore}, and optionally \texttt{BiTemporalMemory} into a five-step post-batch consolidation cycle: (1)~prune stale context via autophagy, (2)~replay successful run records and promote them from WORKING to EPISODIC tier in episodic memory, (3)~compress recurring high-success patterns into new consolidated \texttt{PatternTemplate} instances, (4)~run counterfactual replay over bi-temporal corrections to detect cases where updated facts would have changed the outcome, and (5)~promote frequently-accessed ACETYLATION histone marks to permanent METHYLATION.
+The \texttt{SleepConsolidation} class composes \texttt{AutophagyDaemon}, \allowbreak \texttt{PatternLibrary}, \allowbreak \texttt{EpisodicMemory}, \allowbreak \texttt{HistoneStore}, and optionally \texttt{BiTemporalMemory} into a post-batch consolidation cycle: pruning stale context, replaying high-success run records into durable storage tiers, compressing recurring patterns into consolidated templates, and running static counterfactual checks over bi-temporal corrections recorded after execution.
 
 The \texttt{counterfactual\_replay()} function performs static analysis: it calls \texttt{diff\_between}\allowbreak\texttt{(run\_time, now, axis="record")} to find corrections that occurred after the original run, then matches corrected fact subjects/predicates against stage names in the template. When matches are found, it reports that the outcome may have differed, without re-executing the workflow. Example~77 demonstrates the full consolidation cycle.
 
 \paragraph{Social Learning Implementation.}
 \label{sec:social-learning-impl}
-The \texttt{SocialLearning} class wraps a \texttt{PatternLibrary} with peer-exchange semantics. \texttt{export\_templates()} filters by success rate and run count; \texttt{import\_from\_peer()} computes an effective score (peer success rate $\times$ trust score) for each template and adopts those exceeding the adoption threshold. The \texttt{TrustRegistry} uses exponential moving average: $s_{t+1} = \alpha \cdot \text{outcome} + (1-\alpha) \cdot s_t$ with $\alpha=0.3$, giving more weight to recent outcomes. Provenance tracking maps each adopted template to its source peer, enabling trust updates when adoption outcomes are recorded. The watcher's curiosity signals extend the epistemic signal category with a \texttt{source="curiosity"} derived from \texttt{EpiplexityMonitor}'s EXPLORING status, triggering ESCALATE when embedding novelty exceeds a configurable threshold on fast models. Example~78 demonstrates template exchange; Example~79 demonstrates curiosity signals.
+The \texttt{SocialLearning} class wraps a \texttt{PatternLibrary} with peer-exchange semantics. \texttt{export\_templates()} filters by success rate and run count; \texttt{import\_from\_peer()} computes an effective score (peer success rate $\times$ trust score) for each template and adopts those exceeding the adoption threshold. The \texttt{TrustRegistry} uses exponential moving average: $s_{t+1} = \alpha \cdot \text{outcome} + (1-\alpha) \cdot s_t$ with $\alpha=0.3$, giving more weight to recent outcomes. Provenance tracking maps each adopted template to its source peer, enabling trust updates when adoption outcomes are recorded. The watcher's curiosity signals extend the epistemic signal category with a \texttt{source="curiosity"} derived from \texttt{StagnationMonitor}'s EXPLORING status, triggering ESCALATE when embedding novelty exceeds a configurable threshold on fast models. Example~78 demonstrates template exchange; Example~79 demonstrates curiosity signals.
 
 \paragraph{Developmental Staging Implementation.}
 \label{sec:developmental-impl}
@@ -395,9 +400,18 @@ The repository also includes interactive Gradio demonstrations for individual or
 patterns---from single motifs (Membrane, Chaperone, Quorum Sensing) to multi-organelle orchestrations.
 These demos are illustrative artifacts rather than controlled benchmarks.
 
-\subsection{Implementation Verification (Synthetic Harness)}\label{sec:empirical}
+\subsection{Implementation Verification and Companion Benchmark Summary}\label{sec:empirical}
 
-We define a synthetic evaluation harness to verify that three motifs behave as designed with reproducible procedures:
+We separate empirical evidence into two explicitly scoped tiers: (1)~an in-repository unit-level
+synthetic harness verifying that three local motifs behave as designed under deterministic corruption
+and shift models, and (2)~large-scale comparative benchmarks from our companion empirical
+studies~\cite{banu2026benchmarks,banu2026reflective,banu2026harness} evaluating Operon's flagship
+structural guarantees against naive non-biological baselines.
+
+\paragraph{Tier 1: Unit-Level Motif Harness.}
+This suite acts strictly as a reproducible unit-level sanity check of three local motifs---it does
+\emph{not} evaluate bi-temporal belief reconstruction, epistemic scaling bounds, morphogen diffusion,
+or diagram rewriting (which are covered by dedicated unit suites and companion studies):
 \begin{enumerate}[leftmargin=*]
 \item \textbf{Chaperone Folding.} Generate JSON schemas with 3--8 required fields. Sample valid JSON and
 apply 1--3 corruptions (e.g., missing quotes, trailing commas, type swaps, dropped fields). Measure the
@@ -410,60 +424,48 @@ Measure sensitivity and false positive rate under the two-signal activation rule
 \item \textbf{Healing Loop.} Generate malformed outputs and run the ChaperoneLoop with and without
 error-context feedback. Measure recovery within $k$ attempts (default $k=3$).
 \end{enumerate}
-These suites test whether the implemented motifs behave as intended under controlled corruption and anomaly
-models; they do not estimate in-the-wild failure rates of production LLM systems.
 
-\paragraph{Implementation.}
-The harness is implemented in \texttt{eval/} with a JSON-configured CLI:
-\begin{verbatim}
-python -m eval.run --suite all --config eval/configs/default.json \
-  --out eval/results/latest.json
-\end{verbatim}
-The output is a machine-readable JSON report (per-suite config + metrics) suitable for direct inclusion
-in tables or plots.
-
-\paragraph{Status.}
-Synthetic runs verify that each motif functions as designed within this harness (cascade $>$ strict, error-context $>$ blind retry,
-immune detection $>$ chance). Table~\ref{tab:eval-summary} reports aggregated numeric results across
-multiple seeds; real-world validation with LLM outputs remains ongoing.
-
-\paragraph{Aggregated Results.}
-We ran the harness across 100 deterministic seeds (1--100) using the default harness config
-(\path{eval/configs/default.json}). The
-aggregate results (pooled across seeds with Wilson 95\% intervals; $N$ is total pooled trials) are reported
-in Table~\ref{tab:eval-summary}.
-
-\paragraph{External Benchmark Suites.}
-In addition to the synthetic suites above, the harness includes
-suites derived from external benchmarks: (1)~function-call schemas from
-the Berkeley Function Calling Leaderboard (BFCL)~\cite{patil2023gorilla}
-test the Chaperone's folding pipeline against realistic tool-use schemas,
-and (2)~prompt injection attack templates from
-AgentDojo~\cite{debenedetti2024agentdojo} generate adversarial behavioral
-shifts to test Immune System detection. These suites use the same
-deterministic corruption and simulation methodology; results appear in the
-lower section of Table~\ref{tab:eval-summary}.
+The harness is implemented in \texttt{eval/} and aggregated across 100 deterministic seeds (1--100)
+using \path{eval/configs/default.json}, alongside BFCL~\cite{patil2023gorilla} and
+AgentDojo~\cite{debenedetti2024agentdojo} schema/attack templates (Table~\ref{tab:eval-summary}).
 
 \input{../eval/results/summary.tex}
+
+\paragraph{Tier 2: Companion Empirical Benchmarks (10M+ Trials and End-to-End Evaluation).}
+To test whether structural motifs earn their complexity against simpler non-biological controls,
+Table~\ref{tab:companion-benchmarks} summarizes the flagship quantitative outcomes from companion
+benchmark studies~\cite{banu2026benchmarks,banu2026reflective,banu2026harness}---directly illustrating
+the strict-vs.-lax transfer boundary of Proposition~\ref{prop:substrate-independence}.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.25\linewidth}p{0.24\linewidth}p{0.26\linewidth}p{0.19\linewidth}@{}}
+\toprule
+\textbf{Guarantee / Motif} & \textbf{Operon Result} & \textbf{Naive Baseline} & \textbf{Transfer Regime} \\
+\midrule
+Metabolic Priority Gating~\cite{banu2026benchmarks} & 100\% critical-op service under bursty load & 39.8\% flat budget counter ($\Delta = +0.602, p < 0.001$) & Strict (structural) \\
+Quorum Sensing w/ Decay~\cite{banu2026benchmarks} & 0\% FPR, 71--87\% TPR at 40\% compromise & Majority vote / independent detection cannot match 0\% FPR & Strict (dynamical) \\
+State-Integrity Gate (\texttt{DNARepair})~\cite{banu2026benchmarks} & 100\% corruption detection/recovery (Gemma~4 27B) & Unchecked state propagation & Strict (deterministic) \\
+Stagnation Monitor (real vs.\ mock embeddings)~\cite{banu2026benchmarks} & 96\% convergence discrimination (MiniLM) & 2--40\% naive cosine (mock embeddings invert win) & Lax (signal-gated) \\
+Certificate Portability (\texttt{CompilerFunctor})~\cite{banu2026harness} & 100\% replay across 5 targets (incl.\ LangGraph) & Ad-hoc framework-specific checks & Strict (structural replay) \\
+Binary Certificates in GEPA~\cite{banu2026reflective} & Near-zero variance; null speed-up result & $5\times$ wider variance on scalar reward & Variance reduction only \\
+\bottomrule
+\end{tabular}
+\caption{Summary of companion empirical benchmarks~\cite{banu2026benchmarks,banu2026reflective,banu2026harness} across 10M+ simulated trials and live LLM runs, organized by strict vs.\ lax realization regime (Proposition~\ref{prop:substrate-independence}).}
+\label{tab:companion-benchmarks}
+\end{table}
 
 \subsection{Limitations}
 
 The current implementation has several limitations:
 
 \begin{itemize}[leftmargin=*]
-\item \textbf{Epiplexity:} Implemented with a mock embedding provider (\texttt{MockEmbeddingProvider}).
-Integration with production embedding APIs and empirical calibration of the $\alpha$ mixing parameter
-and threshold $\delta$ across diverse task types remain future work.
-\item \textbf{Morphogen Diffusion:} The \texttt{DiffusionField} operates in a single process. Cross-agent
-gradient propagation in distributed multi-process deployments with eventual consistency remains future work.
-\item \textbf{Denaturation:} Filters target known syntactic patterns (ChatML, XML role tags, markdown
-code blocks). Novel injection techniques using previously unseen syntax may bypass denaturation; custom
-\texttt{DenatureFilter} implementations should be added as new attack patterns emerge.
-\item \textbf{Finite-Trace Equivalence:} The \texttt{check\_bisimulation()} function tests over finite input sequences.
-Coinductive bisimulation for infinite-trace systems is not yet supported.
-\item \textbf{Benchmarking:} The evaluation harness covers synthetic suites and external benchmarks (BFCL,
-AgentDojo). Real-world validation of the multi-cellular and diffusion components at production scale is
-still in progress.
+\item \textbf{Stagnation Monitoring:} Default unit tests ship with a hash-based mock embedding provider (\texttt{MockEmbeddingProvider}). As Table~\ref{tab:companion-benchmarks} shows, convergence discrimination requires semantically meaningful embeddings and task-calibrated $(\alpha, \delta)$.
+\item \textbf{Morphogen Diffusion:} The \texttt{DiffusionField} operates in a single process. Cross-agent gradient propagation in distributed multi-process deployments with eventual consistency remains future work.
+\item \textbf{Representation Barriers:} Regex and Unicode normalization filters (\texttt{BarrierFilter} / legacy \texttt{DenatureFilter}) target known syntactic patterns (ChatML, XML role tags, markdown code blocks) and are a defense-in-depth layer, not a complete injection guarantee.
+\item \textbf{Finite-Trace Equivalence:} The \texttt{check\_bisimulation()} function tests over finite input sequences; coinductive bisimulation for infinite-trace systems is not yet supported.
 \end{itemize}
 
 We release the implementation to enable further scrutiny and extension of the framework.

@@ -2,6 +2,11 @@
 
 A comprehensive guide to building, understanding, and integrating agents using the Operon framework.
 
+> **v0.40 Architectural Direction (Simplification & Categorical Alignment with Levin 2026):**
+> Operon's canonical API is streamlined into five layers (`operon_ai.core`, `operon_ai.memory`, `operon_ai.motifs`, `operon_ai.runtime`, `operon_ai.adapters`) grounded in **functorial semantics of pattern spaces** (`PatternSpec`, strict-vs.-lax `Realization`, `PolycomputingFiber`, and bi-temporal `CognitiveLightCone`, formalizing the structural core of Michael Levin's *Ingressing Minds*, *Philosophies* 2026, 11(5):161; see `article/paper7/`).
+> Forced cellular-organelle roleplay wrappers (`Ribosome`, `Lysosome`, `Telomere`, `IntegratedCell`, `HistoneStore`) are deprecated from top-level exports into `operon_ai.legacy` (with PEP 562 compatibility shims). `BarrierFilter` is the canonical alias for `DenatureFilter` (matching biological species-barrier / sequence-mismatch semantics), and `StagnationMonitor` is the canonical alias for `EpiplexityMonitor` (avoiding terminology collision with Finzi et al. epiplexity).
+> Full philosophical engagement with Levin's non-physicalist consciousness claims is explicitly noted as a dedicated future-work track beyond the methodological structuralism adopted here.
+
 ---
 
 ## Table of Contents

@@ -132,7 +132,7 @@ A ribosome does not translate an entire mRNA at once; it processes codons sequen
 This models batch processing at the wire level: a list of candidate outputs is transformed element-wise before reaching the downstream agent.
 
 \paragraph{Composition and Coexistence.}
-Optics compose: a \textbf{ComposedOptic} applies its constituent optics left-to-right, transmitting only if all accept. A wire may carry both a DenatureFilter (\S5.3) and an Optic, applied in sequence: denaturation strips syntactic structure, then the optic routes or transforms the sanitized content. This layered processing models the biological reality that signal reception involves multiple sequential steps (ligand binding $\to$ receptor conformational change $\to$ intracellular cascade).
+Optics compose: a \textbf{ComposedOptic} applies its constituent optics left-to-right, transmitting only if all accept. A wire may carry both a Representation Barrier (\S\ref{sec:prion-pathology}; implemented via \texttt{BarrierFilter} / legacy \texttt{DenatureFilter}) and an Optic, applied in sequence: the barrier disrupts adversarial syntactic templating, then the optic routes or transforms the sanitized content. This layered processing models the biological reality that signal reception involves multiple sequential steps (ligand binding $\to$ receptor conformational change $\to$ intracellular cascade).
 
 \subsection{Epigenetics and State: The Coalgebra}
 \label{sec:coalgebra}
@@ -191,59 +191,85 @@ where an open-ended interval $[t, \infty)$ denotes a currently active fact. The 
 
 The readout function becomes time-parameterized: $\mathrm{readout}(s, t_v, t_r)$ returns only those facts whose valid interval contains $t_v$ and whose record interval contains $t_r$. This separates two questions that a single-time coalgebra conflates: ``what is true now?'' (valid-time query) versus ``what did the system believe at decision time?'' (bi-temporal query). The implementation (\S\ref{sec:bitemporal-impl}) instantiates this as \texttt{BiTemporalMemory} with explicit \texttt{retrieve\_valid\_at}, \texttt{retrieve\_known\_at}, and \texttt{retrieve\_belief\_state} methods.
 
-\subsection{The Correspondence, Made Precise}
+\subsection{Functorial Semantics: Pattern Spaces and Realization Functors}
 
-The dictionary of Table~\ref{tab:correspondence-dictionary} is more than a list of analogies: both genes and
-agent capabilities have been presented as objects of a single mathematical kind---polynomial-functor
-coalgebras. We name that kind and state exactly what the two domains share.
+The interface definitions above are more than a list of analogies: both genes and agent
+capabilities inhabit the same mathematical category $\mathbf{Coalg}(\mathbf{Poly})$ of
+polynomial-functor coalgebras. Rather than asserting a tautological relabeling between two
+domains, we follow Lawvere's functorial semantics~\cite{lawvere1963functorial}, Marom et
+al.~\cite{marom2026category}, and Levin's pointer--interface view~\cite{levin2026ingressing}:
+structural patterns reside in a substrate-independent specification space, and biological,
+software, or hybrid embodiments realize them via functors.
 
 \begin{definition}[Typed Dynamical Interface]\label{def:typed-interface}
 A \emph{typed dynamical interface} is an object of $\mathbf{Coalg}(\mathbf{Poly})$: a pair $(S,\phi)$ with
 structure map $\phi\colon S \to P(S)$ for a polynomial functor $P$, equivalently a readout $S \to O$ together
 with an update $\sum_{s\in S} I_{o(s)} \to S$ (Eq.~\ref{eq:coalgebra-structure}). A morphism
 $(S_1,\phi_1)\to(S_2,\phi_2)$ is a coalgebra homomorphism: a map of state spaces commuting with the structure
-maps, hence one that preserves observable behavior in the sense of Eq.~\ref{eq:bisimulation}.
+maps, hence preserving observable behavior in the sense of Eq.~\ref{eq:bisimulation}.
 \end{definition}
 
-Definitions~\ref{def:gene-object} and~\ref{def:agent-capability} exhibit the Gene Object and the
-Agent-Capability Object as two such interfaces. Following Marom et al.~\cite{marom2026category}---who relate
-biological and engineered stimulus--response systems by a structure-preserving functor rather than by
-identifying their substrates---we regard the biological and software realizations as two full subcategories of
-the same ambient category:
+\begin{definition}[Pattern Specification and Realization Functor]\label{def:pattern-realization}
+A \emph{pattern specification} is a pair $\mathcal{P} = (D, \mathcal{K})$, where $D \in \mathbf{WAgent}$ is a
+typed wiring diagram specifying interface ports and composition structure, and $\mathcal{K}$ is a finite set of
+\emph{invariant obligations} (certificates $(\tau, \sigma, \mathrm{evds})$ in the sense of
+\S\ref{sec:archagents} that hold for any implementation satisfying the interface axioms of $D$).
+Given a concrete substrate category $\mathcal{S}$---for instance biological realizations
+$\mathcal{S}_{\mathsf{Nat}}$, software/LLM harnesses $\mathcal{S}_{\mathsf{Art}}$, or hybrid
+neuro-symbolic/bio-digital composites $\mathcal{S}_{\mathsf{Hyb}}$, each equipped with a
+forgetful interpretation into $\mathbf{Coalg}(\mathbf{Poly})$---a \emph{realization} (or
+\emph{pointer}, in the vocabulary of~\cite{levin2026ingressing}) is a lax monoidal functor
 \[
-\mathsf{Nat} \subset \mathbf{Coalg}(\mathbf{Poly})\ \ (\text{GRN realizations}),
-\qquad
-\mathsf{Art} \subset \mathbf{Coalg}(\mathbf{Poly})\ \ (\text{agentic realizations}).
+\Phi\colon \mathcal{P} \longrightarrow \mathcal{S}
 \]
+assigning a concrete substrate component to each box of $D$ and a channel implementation to each
+wire, equipped with a \emph{laxator} $\lambda_\Phi$ measuring any structural defect between the
+ideal operadic composition in $D$ and the realized substrate composition (e.g., error correlation
+$\rho > 0$ breaking independence in parallel branches, mutual-information loss $\Delta I > 0$
+across lossy wires, or shared mutable state breaking $\otimes$-disjointness).
+We call $\Phi$ \emph{strict} on an invariant $k \in \mathcal{K}$ when every axiom invoked by $k$'s
+derivation holds identically in $\Phi(D)$ ($\lambda_\Phi|_k = \mathrm{id}$).
+\end{definition}
 
-\begin{proposition}[Substrate-Independent Correspondence]\label{prop:substrate-independence}
-The atomic interface objects of the two domains coincide in $\mathbf{Coalg}(\mathbf{Poly})$: the Gene Object
-(Definition~\ref{def:gene-object}) and the Agent-Capability Object (Definition~\ref{def:agent-capability})
-share the functor form $\sum_{o\in O} y^{I_o}$ and the same readout/update signature, so each interprets as an
-object of both $\mathsf{Nat}$ and $\mathsf{Art}$ up to relabeling of the position set $O$ and the direction
-family $(I_o)_{o\in O}$. The remaining rows of Table~\ref{tab:correspondence-dictionary} record
-correspondences at other categorical levels---positions, directions, optics, state spaces, and
-morphisms---not further object-level identities.
+\begin{proposition}[Strict-vs.-Lax Certificate Transfer]\label{prop:substrate-independence}
+Let $\mathcal{P} = (D, \mathcal{K})$ be a pattern specification and $\Phi\colon \mathcal{P} \to \mathcal{S}$
+a realization functor into any substrate $\mathcal{S} \in \{\mathcal{S}_{\mathsf{Nat}}, \mathcal{S}_{\mathsf{Art}}, \mathcal{S}_{\mathsf{Hyb}}\}$.
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Strict transfer (structural ``free lunch''):} For every certificate
+$k = (\tau, \sigma, \mathrm{evds}) \in \mathcal{K}$ on which $\Phi$ is strict, the conclusion
+$\tau(\Phi(\sigma))$ holds in $\Phi(D)$ without substrate-specific re-derivation, and is
+preserved by any subsequent strict compiler functor $F\colon \mathcal{S} \to \mathcal{S}'$
+(cf.\ Proposition~5.1 of~\cite{delosriscos2026categorical}).
+\item \textbf{Lax degradation:} Whenever $\Phi$ is lax on an assumption of $k$ with measurable
+defect $\lambda_\Phi$, the structural guarantee degrades continuously with $\lambda_\Phi$ rather
+than transferring unconditionally; in particular, in the conjunctive verification gate
+(Theorem~\ref{thm:cffl-error-suppression}), correlation defect $\rho \in [0, 1]$ interpolates
+failure probability between $p^2$ (strict, $\rho = 0$) and $p$ (degenerate, $\rho \to 1$), and
+in sequential pipelines (Theorem~\ref{thm:sequential-penalty}), wire loss $\Delta I_j > 0$
+imposes a strictly positive epistemic reconstruction overhead.
+\end{enumerate}
 \end{proposition}
 
-\begin{proof}[Proof sketch]
-By construction. Definitions~\ref{def:gene-object} and~\ref{def:agent-capability} exhibit the two objects with
-identical functor form; matching the position set $O$, the direction family $(I_o)_{o\in O}$, and the
-readout/update maps of Definition~\ref{def:typed-interface} gives the shared interface signature. The claim is
-confined to these interface objects; the table's position-, direction-, optic-, state-, and morphism-level
-rows are correspondences of the respective categorical constituents, established at their own level rather than
-as additional object identities.
+\begin{proof}
+For (1), strictness on $k$ means $\Phi$ preserves the port-typing, state-disjointness, and
+algebraic constraints referenced by the replayable derivation $\mathrm{evds}$ over parameter
+binding $\sigma$. Evaluating $\mathrm{evds}$ at $\Phi(\sigma)$ therefore reproduces the proof
+witness in $\mathcal{S}$; composing with a strict functor $F\colon \mathcal{S} \to \mathcal{S}'$
+yields a strict composite $F \circ \Phi$, preserving the witness identically. For (2), the
+explicit laxator bounds follow directly from Theorem~\ref{thm:cffl-error-suppression}
+(Bernoulli covariance term $\rho\sqrt{p(1-p)q(1-q)}$) and Theorem~\ref{thm:sequential-penalty}
+(Data Processing Inequality loss $\Delta I_j$).
 \end{proof}
 
 \paragraph{What this asserts, and what it does not.}
-The correspondence is a shared \emph{interface} semantics, not an isomorphism. We do not exhibit a mutually
-inverse pair of functors between $\mathsf{Nat}$ and $\mathsf{Art}$, and we make no claim that the two domains
-agree in mechanism, kinetics, or failure distribution---the empirical sections below in fact document regimes
-where the biological structure confers no advantage over a naive baseline. In the words of Marom et al., two
-systems that share compositional structure can be related by a functor that ``preserves the interface logic
-\ldots without requiring that the two domains share any physical substrate.'' That substrate
-independence---not equivalence---is the content of Proposition~\ref{prop:substrate-independence}, and it is
-what licenses transporting a design pattern read off a gene-regulatory motif to an agent architecture at all.
+Proposition~\ref{prop:substrate-independence} replaces an informal biological analogy with a
+falsifiable boundary. It makes no claim that $\mathcal{S}_{\mathsf{Nat}}$ and
+$\mathcal{S}_{\mathsf{Art}}$ are isomorphic or share physical kinetics. Instead, it explains
+\emph{both} halves of the empirical record (\S\ref{sec:discussion}): why purely structural
+invariants (state-integrity checksums, priority-gated metabolic queues, channel-enforced
+provenance) transfer at $100\%$ fidelity across substrates as genuine ``free lunches,'' and why
+signal-dependent or independence-dependent motifs degrade whenever a substrate's laxator
+$\lambda_\Phi$ is non-trivial.
 
 \begin{figure}[h]
 \centering
@@ -266,7 +292,7 @@ Generation
 \end{tabular}
 \\[0.5em]
 \caption{The Structural Correspondence. Both Genes and Agent Capabilities act as transducers converting Input Contexts ($I$) into
-Output Expressions ($O$), governed by the same categorical laws (at the level of polynomial-interface models).}
+Output Expressions ($O$), governed by the same polynomial-interface signature in $\mathbf{Coalg}(\mathbf{Poly})$.}
 \end{figure}
 
 \begin{table}[h]
@@ -275,34 +301,27 @@ Output Expressions ($O$), governed by the same categorical laws (at the level of
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}p{0.27\linewidth}p{0.34\linewidth}p{0.34\linewidth}@{}}
 \toprule
-Category Concept & Biological Realization (GRN) & Software Realization (Agentic)\\
+Category Concept & Biological Realization ($\mathcal{S}_{\mathsf{Nat}}$) & Software Realization ($\mathcal{S}_{\mathsf{Art}}$)\\
 \midrule
-Polynomial Functor ($P$) & Gene Interface & Agent Interface (System Prompt)\\
+Polynomial Functor ($P$) & Gene Interface & Agent Capability Interface\\
 Output Position ($O$) & Protein Expression & Tool Call / Message\\
-Input Direction ($I$) & Transcription Factor Binding & Observation / User Prompt\\
-Lens (Optic) & Promoter Region & API Schema / Context Window\\
-Internal State ($S$) & Epigenetic Markers (Methylation) & Vector Store / Chat History\\
-Morphism ($\circ$) & Signal Transduction Pathway & Data Pipeline\\
+Input Direction ($I$) & Transcription Factor Binding & Observation / Prompt\\
+Lens / Prism / Traversal & Promoter / Receptor Specificity & Schema / Conditional Wire Optic\\
+Internal State ($S$) & Epigenetic / Cellular State & Bi-Temporal Fact Store / Context\\
+Morphism ($\circ, \otimes, \mathrm{Tr}$) & Signal Transduction \& Feedback & Typed Data Pipeline \& Loops\\
+Realization Functor ($\Phi$) & Embodied Tissue / Organoid & Executable Agent Harness\\
 \midrule
-\multicolumn{3}{@{}l@{}}{\textit{Organelles (Specialized Processing Units)}}\\
+\multicolumn{3}{@{}l@{}}{\textit{High-Value Structural Control Motifs}}\\
 \midrule
-Template Engine & Ribosome (mRNA $\to$ Protein) & Prompt Template Factory\\
-Output Validation & Chaperone (Protein Folding) & Schema Validator / JSON Parser\\
-Waste Processing & Lysosome (Autophagy) & Error Handler / Garbage Collector\\
-Decision Center & Nucleus (Transcription) & LLM Provider Wrapper\\
-Input Filter & Membrane (Immune System) & Prompt Injection Defense\\
-Computation Engine & Mitochondria (MIPS) & Runtime Supervisor / Decision Gate\\
-\midrule
-\multicolumn{3}{@{}l@{}}{\textit{Lifecycle and Rhythms}}\\
-\midrule
-Lifespan Limit & Telomere Shortening & Operation Counter / Max Iterations\\
-Periodic Scheduling & Circadian Oscillator & Health Checks / Heartbeat\\
+Conjunctive Verification & C1-FFL Persistence Gate (geometry) & Executor + Independent Reviewer\\
+Density-Dependent Switch & Auto-Inducer Quorum with Decay & Decaying-Signal Consensus Gate\\
+Error-Context Refolding & Chaperone Cage (GroEL/GroES) & Schema Validator + Repair Loop\\
+Resource Governance & Metabolic Motherboard (MIPS) & Priority-Gated Runtime Budget\\
+Two-Signal Defense & Innate TLR + Adaptive MHC/T-Cell & Provenance Gate + Co-Stimulation\\
+Spatial Coordination & Morphogen Reaction--Diffusion & Graph-Propagated Context Field\\
 \bottomrule
 \end{tabular}
-\caption{The Correspondence Dictionary (Extended). The Polynomial Functor row is the object-level
-correspondence of Proposition~\ref{prop:substrate-independence} (Gene Object $\leftrightarrow$ Agent-Capability
-Object); the remaining rows pair the corresponding positions, directions, optics, state spaces, and morphisms
-of the two domains, not further object identities.}
+\caption{The Structural Correspondence Dictionary. Rows pair only interface-level and topological constructions that carry analytical or certificate-level leverage; literal organelle analogies without structural payoff are intentionally excluded (see Remark~\ref{rem:organelle-boundary}).}
 \label{tab:correspondence-dictionary}
 \end{table}
 
@@ -316,46 +335,35 @@ of the two domains, not further object identities.}
 \midrule
 \multicolumn{3}{@{}l@{}}{\textit{Immunity and Security}}\\
 \midrule
-Toll-Like Receptor (TLR) & Regex Injection Filter & Pattern Matching\\
-MHC Presentation & Provenance Labeling & Functor $\mathcal{P}: \mathbf{Msg} \to \mathbf{Trust}$\\
-T-Cell Receptor & Trust Gate & Partial Lens\\
-Negative Selection & Injection Training & Penalized Learning\\
+Toll-Like Receptor (TLR) & Regex / Structural Input Filter & Fast Pattern Matcher\\
+MHC Presentation & Structural Provenance Tagging & Ingress-Channel Map $\chi$\\
+T-Cell Co-Stimulation & Two-Signal Anomaly Gate & Conjunctive Activation Rule\\
 Regulatory T-Cell & Confidence Dampening & Suppression Function\\
-Immune Memory & Threat Signature Store & Hash-Indexed Cache\\
+Species Barrier & Representation Barrier & Wire Sanitization Filter\\
 \midrule
 \multicolumn{3}{@{}l@{}}{\textit{Metabolism and Control}}\\
 \midrule
-ATP & Token Budget & Resource Monoid $\mathcal{R}$\\
-mPTP Opening & Fast Apoptosis Trigger & Guard Condition\\
-Retrograde Signaling & Phenotype Reshaping & Slow Adaptation\\
-Metabolic-Epigenetic State Coupling & Cost-Gated Retrieval Policy & Conditional Access Control\\
+ATP & Token / Resource Budget & Resource Monoid $\mathcal{R}$\\
+mPTP Opening & Fast Termination Trigger & Guard Condition ($\to \bot$)\\
+Retrograde Signaling & Phenotype Reshaping & Cross-Session Policy Update\\
+Metabolic-Epigenetic Coupling & Cost-Gated Retrieval Policy & Conditional Access Control\\
 \midrule
-\multicolumn{3}{@{}l@{}}{\textit{Information and Health}}\\
+\multicolumn{3}{@{}l@{}}{\textit{Information, Epistemics, and Scale}}\\
 \midrule
-Trophic Factors & Novel Input Signals & Epiplexity $> \delta$\\
-Bayesian Brain & Free Energy Minimization & KL Divergence\\
-Apoptosis & Agent Termination & State $\to \bot$\\
-\midrule
-\multicolumn{3}{@{}l@{}}{\textit{Multi-Cellular Organization}}\\
-\midrule
-Genome & Base Model Weights & Shared Parameters\\
-Epigenome & System Prompt + RAG & Phenotype Context\\
-Morphogen Gradient & Shared Context Variables & JSON State\\
-Morphogen Diffusion & Gradient Propagation on Agent Graph & Discrete PDE on $G$\\
-Tissue Boundary & Trust Boundary / Capability Ceiling & Type Barrier\\
-Prism Optic & Conditional Wire Routing & Partial Optic\\
-Traversal Optic & Batch Wire Transform & Endofunctor on Lists\\
-Bisimulation & Agent Equivalence Testing & Observational Equivalence\\
+Trophic Factors & Novel Input Signals & Bayesian Surprise $> \delta$\\
+Cognitive Light Cone & Agent Epistemic Horizon & $(\mathrm{obs}_i, \sim_i^{(t_v,t_r)})$\\
+Polycomputing & Multi-Lens Substrate Reuse & Fiber of Realizations over $X$\\
+Morphogen Diffusion & Local Graph Coordination & Discrete PDE on $G$\\
+Tissue Boundary & Trust / Capability Ceiling & Coarse-Graining Functor\\
+Bisimulation & Observational Equivalence & Coalgebra Homomorphism / Trace\\
 \bottomrule
 \end{tabular}
-\caption{Extended Correspondence Dictionary: Security, Metabolism, and Organization}
+\caption{Extended Structural Dictionary: Security, Metabolism, Epistemics, and Multi-Scale Organization.}
 \end{table}
 
 \subsection{Metabolic Coalgebras: Formalizing Resource Constraints}
 
-Finally, we address the physical constraints of computation. Just as biological systems are limited by ATP availability \cite{lynch2015bioenergetic,kempes2017thermodynamic}, agentic systems are limited by token budgets and latency. To model this, we extend our coalgebraic framework to include resource constraints, defining a \textbf{Metabolic Coalgebra}. Mathematically, this is an instance of a Quantitative Coalgebra enriched over a resource monoid, effectively restricting the domain of the state transition function to resource-sufficient states.
-
-We align this definition with the theory of \textbf{Quantitative Polynomial Functors} \cite{nakov2021quantitative}, treating the system as a state machine enriched over a resource monoid.
+Finally, we address the physical constraints of computation. Just as biological systems are limited by ATP availability \cite{lynch2015bioenergetic,kempes2017thermodynamic}, agentic systems are limited by token budgets and latency. To model this, we extend our coalgebraic framework to include resource constraints, defining a \textbf{Metabolic Coalgebra}. Mathematically, this is an instance of a Quantitative Coalgebra enriched over a resource monoid, restricting the domain of the state transition function to resource-sufficient states \cite{nakov2021quantitative}.
 
 \begin{definition}[The Resource Monoid]\label{def:resource-monoid}
 Let $(\mathcal{R}, +, 0, \ge)$ be an ordered commutative monoid representing computational resources, equipped with a partial subtraction $r \ominus c$ defined whenever $r \ge c$. For a single resource dimension (e.g., token counts), $\mathcal{R} \cong \mathbb{N}$; for multi-dimensional accounting (latency, memory), $\mathcal{R} \cong \mathbb{R}_{\ge 0}^k$.
@@ -376,101 +384,26 @@ The structure map $\alpha: S \to P(S) + \bot$ is defined as a \textbf{partial ma
 \end{equation*}
 \end{definition}
 
-This structure maps to the energetics of transcriptional elongation. A gene or agent capability cannot produce its output instantaneously; it must carry out a sequence of state transitions, each with a cost. The Metabolic Coalgebra models this dependency: if the cellular or computational energy budget is exhausted, execution stalls (Ischemia), and the component fails to execute its function, regardless of its regulatory logic.
+This structure captures resource-bounded transcriptional elongation and computation alike: if the energy budget is exhausted, execution transitions cleanly to the terminal state $\bot$ (Ischemia) rather than hanging indefinitely, mirroring AMPK/p53-mediated arrest under energetic collapse \cite{aubrey2018p53}.
 
-This formalism establishes that ``Ischemia'' (Token Starvation) is not merely a runtime error, but a reachable terminal state $\bot$ in the system's dynamics. This mirrors the biological mechanism where a cell that cannot meet its energetic demands undergoes programmed death: energy stress is sensed by pathways such as AMPK, which can in turn engage p53-dependent apoptosis \cite{aubrey2018p53}.
+\begin{lemma}[Resource Termination Bound]\label{thm:metabolic-bound}
+Assume a nonnegative potential $\mu: \mathcal{R} \to \mathbb{R}_{\ge 0}$ such that every non-identity transition of cost $c$ satisfies $\mu(r \ominus c) \le \mu(r) - c_{\min}$ for some $c_{\min} > 0$, with no resource regeneration and no infinite stutter loops. Then any execution performs at most $\lfloor \mu(R_{\mathrm{total}}) / c_{\min} \rfloor$ non-identity transitions (reducing to $\lfloor R_{\mathrm{total}} / c_{\min} \rfloor$ for scalar budgets $\mathcal{R} \cong \mathbb{N}$). If regeneration or zero-cost cycles are permitted, termination requires an additional well-founded ranking or explicit termination certificate \cite{boreale2023weighted}.
+\end{lemma}
 
-
-\begin{theorem}[The Metabolic Bound (Qualified)]\label{thm:metabolic-bound}
-Assume either a single scalar resource budget $\mathcal{R} \cong \mathbb{N}$ or, more generally, a well-founded scalar potential $\mu: \mathcal{R} \to \mathbb{R}_{\ge 0}$ such that every non-identity transition of cost $c$ satisfies $\mu(r \ominus c) \le \mu(r) - c_{\min}$ for some $c_{\min} > 0$. Assume also that the resource state is monotone nonincreasing (no regeneration), and that infinite executions may not consist solely of stutter / identity steps. Then any execution contains at most $\lfloor \mu(R_{\mathrm{total}}) / c_{\min} \rfloor$ non-identity transitions; in the scalar-budget case this is $\lfloor R_{\mathrm{total}} / c_{\min} \rfloor$. Hence termination is decidable up to stuttering. If regeneration, zero-cost cycles, or unrestricted stutter loops are permitted, termination requires an additional well-founded potential or an explicit budget/termination certificate \cite{boreale2023weighted}.
-\end{theorem}
-
-\paragraph{Operational takeaway.}
-For an agent-systems reader, the theorem says: if every non-trivial step burns at least a fixed minimum amount of budget and budget never regenerates, then execution length is bounded by initial budget divided by that minimum burn rate. Infinite behavior becomes possible only through free stutter, zero-cost cycles, or regeneration.
-
-\begin{proof}[Proof sketch]
-Let the initial resource state be $R_{\mathrm{total}}$. By assumption, every non-identity transition decreases the scalar potential $\mu$ by at least $c_{\min} > 0$. After $N$ non-identity transitions we therefore have
-\[
-\mu(r_N) \le \mu(R_{\mathrm{total}}) - N c_{\min}.
-\]
-Because $\mu$ is nonnegative, the right-hand side must remain nonnegative, which implies
-\[
-N \le \left\lfloor \frac{\mu(R_{\mathrm{total}})}{c_{\min}} \right\rfloor.
-\]
-In the scalar-budget case this is exactly $\lfloor R_{\mathrm{total}} / c_{\min} \rfloor$. Hence only finitely many non-identity transitions are possible. Under the stated no-regeneration / no-infinite-stutter assumptions, this yields decidability of termination up to stuttering. If those assumptions are removed, the argument no longer forces progress, so an additional well-founded ranking or explicit budget certificate is required.
+\begin{proof}
+After $N$ non-identity transitions from initial resource $R_{\mathrm{total}}$, nonnegativity gives $0 \le \mu(r_N) \le \mu(R_{\mathrm{total}}) - N c_{\min}$, hence $N \le \lfloor \mu(R_{\mathrm{total}}) / c_{\min} \rfloor$.
 \end{proof}
 
-\subsection{Additional Organelles: Completing the Cellular Architecture}
+\subsection{Metabolic Supervision and the Boundary of Organelle Analogies}
 
-Beyond the core interface mapping, biological cells contain specialized organelles that handle distinct aspects of cellular function. We extend the correspondence to four additional structures that map directly to agentic software components.
-
-\paragraph{Ribosome: Template-to-Output Synthesis.}
-In biology, the ribosome reads messenger RNA (mRNA) sequences and synthesizes proteins by assembling amino acids according to the genetic code. Transfer RNA (tRNA) molecules carry amino acids to the ribosome, where codons (three-nucleotide sequences) specify which amino acid to add.
-
-In agentic systems, the Ribosome maps to a \textbf{prompt template engine}:
+Recent scholarship reframes mitochondria not merely as passive batteries, but as the \textbf{Mitochondrial Information Processing System (MIPS)} \cite{picard2022mips}: signaling hubs that sense energetic stress and regulate cellular policy across two timescales. In agentic systems, this maps directly to a \textbf{Runtime Supervisor} operating with:
 \begin{itemize}[leftmargin=*]
-\item \textbf{mRNA} $\to$ Prompt templates with variable slots
-\item \textbf{tRNA} $\to$ Context bindings (variable $\to$ value mappings)
-\item \textbf{Codons} $\to$ Template directives (variables, conditionals, loops)
-\item \textbf{Translation} $\to$ Template rendering with context injection
+\item \textbf{Deterministic Execution (Endosymbiosis):} Delegating arithmetic, code execution, and validation to symbolic tools rather than probabilistic token generation.
+\item \textbf{Fast Intervention (Acute):} Immediate halting ($\to \bot$) or priority triage when token burn rate, starvation, or error thresholds are breached (mirroring mPTP opening).
+\item \textbf{Slow Intervention (Chronic):} Cross-session policy adjustments---model routing, retrieval policies, or prompt restructuring---driven by accumulated efficiency statistics (mirroring retrograde signaling).
 \end{itemize}
-Just as the ribosome ensures that the genetic code is faithfully translated into functional proteins, the software ribosome ensures that abstract prompt templates are instantiated into concrete, well-formed prompts.
+Crucially, the supervisor governs the \emph{boundary conditions} and priority admission rules around generation (whose priority-gating certificate is empirically benchmarked in \cite{banu2026benchmarks}) rather than injecting tokens mid-generation.
 
-\paragraph{Lysosome: Waste Processing and Recycling.}
-The lysosome is the cell's recycling center, containing enzymes that break down cellular waste, damaged organelles, and foreign material. Through autophagy, the cell digests its own components to recover building blocks during stress.
-
-In agentic systems, the Lysosome maps to \textbf{error handling and garbage collection}:
-\begin{itemize}[leftmargin=*]
-\item \textbf{Waste Classification} $\to$ Categorizing failures (timeout, validation error, toxic input)
-\item \textbf{Digestion} $\to$ Processing errors to extract debugging information
-\item \textbf{Recycling} $\to$ Recovering useful context from failed operations
-\item \textbf{Autophagy} $\to$ Periodic cleanup of stale cache and expired state
-\item \textbf{Toxic Disposal} $\to$ Secure handling of sensitive data (API keys, PII)
-\end{itemize}
-The lysosome prevents accumulation of ``cellular debris'' that could poison the system---analogous to memory leaks or error cascades in software.
-
-\paragraph{Nucleus: The Decision Center.}
-In eukaryotic cells, the nucleus houses the DNA and serves as the control center for gene expression. Transcription factors enter the nucleus, bind to promoter regions, and initiate transcription of specific genes.
-
-In agentic systems, the Nucleus maps to the \textbf{LLM provider wrapper}:
-\begin{itemize}[leftmargin=*]
-\item \textbf{DNA} $\to$ Pre-trained model weights (static substrate of capability)
-\item \textbf{Transcription} $\to$ Inference (prompt $\to$ response generation)
-\item \textbf{Nuclear Envelope} $\to$ Provider abstraction layer (API boundary)
-\item \textbf{Nucleolus} $\to$ Tool integration hub (where external capabilities are assembled)
-\end{itemize}
-The nucleus abstracts the complexity of the underlying LLM, exposing a consistent interface regardless of the provider (Anthropic, OpenAI, Gemini).
-
-\paragraph{Telomere: Lifecycle and Senescence.}
-Telomeres are protective caps at the ends of chromosomes that shorten with each cell division. When telomeres become critically short, the cell enters senescence (permanent growth arrest) or apoptosis. The enzyme telomerase can extend telomeres, enabling continued division in stem cells.
-
-In agentic systems, Telomeres map to \textbf{lifecycle management}:
-\begin{itemize}[leftmargin=*]
-\item \textbf{Telomere Length} $\to$ Remaining operation budget (max iterations)
-\item \textbf{Shortening} $\to$ Decrementing counter per operation
-\item \textbf{Senescence} $\to$ Graceful degradation (reduced capability mode)
-\item \textbf{Apoptosis} $\to$ Clean shutdown when budget exhausted
-\item \textbf{Telomerase} $\to$ Renewal mechanism (resetting counters for trusted agents)
-\end{itemize}
-This provides a biological basis for the common pattern of limiting agent iterations. Rather than arbitrary timeouts, the telomere model frames lifecycle limits as a natural property of the system's ``cellular age.''
-
-\paragraph{Mitochondria: The Metabolic Motherboard.}
-Recent scholarship reframes mitochondria not merely as the cell's powerhouse, but as the \textbf{Mitochondrial Information Processing System (MIPS)} \cite{picard2022mips}. Mitochondria sense environmental stress and integrate metabolic signals that shape cellular decision-making. They function as ``social signaling organelles'' that communicate with the nucleus and other organelles.
-
-In agentic systems, the Mitochondria maps to the \textbf{Runtime Supervisor}:
-\begin{itemize}[leftmargin=*]
-\item \textbf{ATP Production} $\to$ Deterministic computation (tool execution, code evaluation)
-\item \textbf{Stress Sensing} $\to$ Monitoring token burn rate vs. informational yield
-\item \textbf{Retrograde Signaling} $\to$ Forcing strategy shifts when metabolic efficiency drops
-\item \textbf{Fusion/Fission} $\to$ Context fusion under resource constraints
-\end{itemize}
-
-\textbf{Temporal Dynamics: Fast vs. Slow Interventions.}
-A crucial distinction exists between the timescales of mitochondrial intervention. In biology, retrograde signaling influences nuclear gene expression over hours to days---it is a \textit{developmental} response that reshapes the cell's phenotype. In contrast, acute metabolic stress (ATP depletion, Ca$^{2+}$ overload) triggers immediate responses: cytochrome c release initiates apoptosis within minutes.
-
-We preserve this distinction in the agentic mapping:
-\begin{itemize}[leftmargin=*]
-\item \textbf{Fast Intervention (Acute):} The Runtime monitors real-time metrics (token velocity, error rate). When thresholds are breached, it triggers immediate Apoptosis---terminating the current chain-of-thought without negotiation. This mirrors the mitochondrial permeability transition pore (mPTP) opening.
-\item \textbf{Slow Intervention (Chronic):} The Runtime accumulates statistics across sessions (average efficiency, failure patterns). These inform \textit{Retrograde Responses}---modifications to system prompts, retrieval strategies, or model selection that reshape the agent's ``phenotype'' over deployment cycles. This mirrors how chronic metabolic stress induces mitochondrial biogenesis and metabolic reprogramming.
-\end{itemize}
-The Runtime does not ``override'' the LLM in the sense of injecting tokens mid-generation; rather, it governs the \textit{boundary conditions} within which generation occurs, and triggers state transitions (continue, pivot, terminate) at defined checkpoints.
+\begin{remark}[Boundary of the Organelle Analogy]\label{rem:organelle-boundary}
+Not every cellular component yields a useful software abstraction. Earlier iterations of \texttt{operon-ai} explored one-to-one organelle labels---mapping a prompt template engine to a \emph{Ribosome} (mRNA = template, tRNA = variable bindings), exception handling and cache eviction to a \emph{Lysosome}, an LLM API client to a \emph{Nucleus}, and a \texttt{max\_iterations} counter to \emph{Telomere shortening}. In retrospect, those four mappings add zero analytical leverage: they rename standard software boilerplate without inducing a non-trivial topological constraint, dynamical law, or verifiable certificate. Consistent with our functorial-interface thesis, this monograph confines the formal correspondence strictly to motifs whose wiring geometry or dynamical structure yields analyzable guarantees (Table~\ref{tab:correspondence-dictionary}); legacy organelle wrappers are deprecated from the canonical library surface (\S\ref{sec:implementation}).
+\end{remark}

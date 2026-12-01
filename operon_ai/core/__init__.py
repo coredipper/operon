@@ -35,11 +35,35 @@ from .wagent import (
     WiringDiagram,
 )
 from .denature import (
+    BarrierFilter,
     DenatureFilter,
     SummarizeFilter,
     StripMarkupFilter,
     NormalizeFilter,
     ChainFilter,
+)
+from .certificate import (
+    Certificate,
+    CertificateVerification,
+    certificate_to_dict,
+    certificate_from_dict,
+    register_verify_fn,
+    resolve_verify_fn,
+    verify_compiled,
+)
+from .pattern import (
+    SubstrateKind,
+    PatternSpec,
+    LaxityReport,
+    Realization,
+    LensProjection,
+    PolycomputingEntry,
+    PolycomputingFiber,
+    cffl_correlated_failure,
+    frechet_hoeffding_rho_bounds,
+)
+from .light_cone import (
+    CognitiveLightCone,
 )
 from .coalgebra import (
     Coalgebra,
@@ -98,11 +122,30 @@ __all__ = [
     "ModuleSpec",
     "Wire",
     "WiringDiagram",
+    "BarrierFilter",
     "DenatureFilter",
     "SummarizeFilter",
     "StripMarkupFilter",
     "NormalizeFilter",
     "ChainFilter",
+    # Certificates & Functorial Pattern Realization (Paper 7 / Monograph §3.6)
+    "Certificate",
+    "CertificateVerification",
+    "certificate_to_dict",
+    "certificate_from_dict",
+    "register_verify_fn",
+    "resolve_verify_fn",
+    "verify_compiled",
+    "SubstrateKind",
+    "PatternSpec",
+    "LaxityReport",
+    "Realization",
+    "LensProjection",
+    "PolycomputingEntry",
+    "PolycomputingFiber",
+    "cffl_correlated_failure",
+    "frechet_hoeffding_rho_bounds",
+    "CognitiveLightCone",
     # Coalgebra (Paper §3.5)
     "Coalgebra",
     "StateMachine",

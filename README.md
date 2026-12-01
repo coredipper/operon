@@ -1,32 +1,46 @@
 # Operon 🧬
 
-**Biologically inspired architectures for more reliable AI agent systems**
+**Functorial pattern spaces and verifiable interfaces for reliable AI agent systems**
 
-> *From agent heuristics toward structural guarantees.*
+> *From cellular metaphor sprawl toward typed interfaces, cognitive light cones, and verifiable structural guarantees.*
 
 ![Status](https://img.shields.io/badge/status-experimental-orange)
 [![PyPI version](https://img.shields.io/pypi/v/operon-ai?color=blue&label=pypi)](https://pypi.org/project/operon-ai/)
 ![License](https://img.shields.io/badge/license-MIT-green)
 [![Publish to PyPI](https://github.com/coredipper/operon/actions/workflows/publish.yml/badge.svg)](https://github.com/coredipper/operon/actions/workflows/publish.yml)
 
-> Operon is a research-grade library and reference implementation for biologically inspired agent control patterns. The API is still evolving.
+---
 
-## The Problem: Fragile Agents
+## Core Direction (v0.40+)
 
-Most agent systems fail structurally, not just locally.
+Most agent systems fail structurally, not locally: correlated hallucinations slip past same-model reviewers, sequential chains accumulate handoff loss, fragmented toolsets incur $O(t \cdot n)$ discovery overhead, and unguarded loops exhaust budgets.
 
-A worker can hallucinate and nobody checks it. A sequential chain accumulates handoff cost. A tool-rich workflow becomes harder to route safely than a single-agent baseline. In practice, adding more agents often adds more failure surface unless the wiring is doing real control work.
+Rather than mirroring every organelle of a eukaryotic cell into software boilerplate, Operon follows the **structural core** of Michael Levin's *Ingressing Minds* (*Philosophies* 2026, 11(5):161)—and supplies the **Applied Category Theory** it lacks:
 
-Operon is a library for making that structure explicit. It gives you pattern-first building blocks like reviewer gates, specialist swarms, skill organisms, and topology advice, while keeping the lower-level wiring and analysis layers available when you need them.
+- **Pattern Space as Typed Wiring + Replayable Invariants (`PatternSpec`):** Control patterns live in an abstract operad of typed wiring diagrams paired with mechanically replayable `Certificate` obligations.
+- **Embodiments as Pointer Functors (`Realization`):** Natural, synthetic, and hybrid runtimes realize patterns via strict or lax monoidal functors. **Strict realization** transfers structural guarantees for free (Levin's *"free lunches"*); **lax realization** quantifies degradation explicitly (correlation $\rho$ in conjunctive verification, Data Processing Inequality handoff loss $\Delta I$, or embedding fidelity).
+- **Bi-Temporal Cognitive Light Cones (`CognitiveLightCone` + `BiTemporalMemory`):** Combines optic-filtered wiring observations (`obs_i`) with valid-time and record-time horizons `(t_v, t_r)` to analyze multi-agent scaling and reconstruct exact past belief states.
+- **Polycomputing Fibers (`PolycomputingFiber`):** Multiple pattern realizations sharing one physical/computational substrate through commuting read/write lenses.
 
-## What Operon Is Opinionated About
+*(Scope note: Operon adopts methodological structuralism—formalizing pattern spaces, interfaces, and light cones mathematically while staying agnostic on phenomenal consciousness; full engagement with Levin's non-physicalist consciousness claims is reserved for future work.)*
 
-Agent frameworks tend to converge on a similar feature set — tools, memory, handoffs, retries. Operon is deliberately opinionated on a different axis: what kinds of claim the library lets you make about the system you have built.
+---
 
-- **Structural guarantees as verifiable proofs.** A gate is not just a conditional. `Certificate` pairs a theorem name with a `verify_fn` that re-checks the claim externally; `ApprovalToken` carries proofs through two-key execution. Quality, priority gating, and integrity become artifacts you can re-verify, not assertions you trust.
-- **Topology is a first-class, analyzable object.** `advise_topology()` and `EpistemicAnalysis` classify a wiring diagram's risk profile — observability, routing cost, convergence depth — *before* a run. You can reason about the shape of the system, not only its outputs.
-- **Framework-neutral by design.** `operon_ai.convergence` adapts six external agent frameworks (Swarms, DeerFlow, AnimaWorks, Ralph, A-Evolve, Scion) into a common IR and back out, with certificates transporting across framework boundaries via A2A parts. Operon is meant to wrap your existing runner, not replace it.
-- **Theory you can inspect.** Six papers in [`article/`](article/README.md) develop the foundations — epistemic topology, categorical convergence, structural-guarantee benchmarks, harness-as-categorical-architecture — alongside the code that implements them. Biological motifs (gene regulatory networks, immune systems, metabolic priority gating, quorum sensing) are applied concretely, not as metaphor.
+## Five-Layer Architecture
+
+Operon's canonical API is streamlined to **~65 focused exports** across five layers:
+
+| Layer | Module | Responsibility |
+|---|---|---|
+| **1. Core** | `operon_ai.core` | `WiringDiagram`, `Optic`, `BarrierFilter`, `Coalgebra`, `PatternSpec`, `Realization`, `LaxityReport`, `PolycomputingFiber`, `Certificate`, `CognitiveLightCone`, `epistemic_analyze` |
+| **2. Memory** | `operon_ai.memory` | `BiTemporalMemory`, `BiTemporalFact`, `BiTemporalQuery` (canonical append-only dual-axis store) |
+| **3. Motifs** | `operon_ai.motifs` | Proven control motifs only: `ReviewerGate` (CFFL), `QuorumSensingBio` (decay), `Chaperone` / `ChaperoneLoop`, `ATP_Store` / `MTORScaler` / `DNARepair` / `Genome`, `ImmuneSystem` / `StagnationMonitor`, `DiffusionField`, `Tissue` / `TissueBoundary`, `PlasmidRegistry` |
+| **4. Runtime** | `operon_ai.runtime` | Single composable runtime (`SkillOrganism`, `SkillStage`, `SpecialistSwarm`, `WatcherComponent`, `VerifierComponent`, `CertificateGateComponent`, `advise_topology`, `Nucleus`, providers) |
+| **5. Adapters** | `operon_ai.adapters` | `ExternalTopology` IR, `CompilerFunctor`, LangGraph & A2A/GasCity/AgentFlow/DSPy certificate contracts (`operon_ai.adapters.contrib` holds exploratory framework wrappers) |
+
+> **Backward Compatibility:** Deprecated cellular-roleplay wrappers (`Ribosome`, `Lysosome`, `Telomere`, `IntegratedCell`, `HistoneStore`) and renamed protocols (`DenatureFilter` → `BarrierFilter`, `EpiplexityMonitor` → `StagnationMonitor`) remain available via PEP 562 lazy shims on `operon_ai` (with `DeprecationWarning`) and under `operon_ai.legacy`.
+
+---
 
 ## Installation
 
@@ -34,233 +48,98 @@ Agent frameworks tend to converge on a similar feature set — tools, memory, ha
 pip install operon-ai
 ```
 
-For provider-backed stages, configure whichever model backend you want to use through the existing `Nucleus` provider layer.
+---
 
-## Start Here: Pattern-First API
+## Quick Start
 
-If you are new to Operon, start here rather than with the full biological vocabulary.
-
-- `advise_topology(...)` when you want architecture guidance
-- `reviewer_gate(...)` when you want one worker plus a review bottleneck
-- `specialist_swarm(...)` when you want centralized specialist decomposition
-- `skill_organism(...)` when you want a provider-bound workflow with cheap vs expensive stages and attachable telemetry — supports parallel stage groups via `stages=[[s1, s2], [s3]]`
-- `managed_organism(...)` when you want the full stack — adaptive assembly, watcher, substrate, development, social learning — in one call
-
-### Get topology advice
+### 1. Define a Pattern, Verify Strict vs. Lax Realization, and Query a Cognitive Light Cone
 
 ```python
-from operon_ai import advise_topology
-
-advice = advise_topology(
-    task_shape="sequential",
-    tool_count=2,
-    subtask_count=3,
-    error_tolerance=0.02,
+from datetime import datetime, timezone
+from operon_ai import (
+    ATP_Store, BiTemporalMemory, CognitiveLightCone,
+    DataType, IntegrityLabel, ModuleSpec, PatternSpec,
+    PortType, Realization, WiringDiagram,
 )
 
-print(advice.recommended_pattern)  # single_worker_with_reviewer
-print(advice.suggested_api)        # reviewer_gate(...)
-print(advice.rationale)
+diagram = WiringDiagram()
+diagram.add_module(ModuleSpec("generator", outputs={"draft": PortType(DataType.TEXT)}))
+diagram.add_module(ModuleSpec("reviewer", inputs={"draft": PortType(DataType.TEXT)}))
+diagram.connect("generator", "draft", "reviewer", "draft")
+
+pattern = PatternSpec(
+    name="conjunctive_review_gate",
+    diagram=diagram,
+    obligations=("priority_gating",),
+    axioms=("independent_verifier",),
+)
+
+budget = ATP_Store(budget=100, silent=True)
+realization = Realization(
+    pattern=pattern,
+    substrate_kind="hybrid",
+    bindings={"generator": "llm:fast", "reviewer": "symbolic:validator"},
+    certificates=(budget.certify(),),
+)
+
+report = realization.verify_ingression(lax_defects={"verifier_correlation_rho": 0.0})
+assert report.strict and report.all_certificates_hold
+
+cone = CognitiveLightCone.from_diagram(diagram, "reviewer", record_horizon=datetime.now(timezone.utc))
+print(cone.spatial_width, cone.observable_modules)
 ```
 
-### Add a reviewer gate
+### 2. Pattern-First Agent Runtime & Topology Advice
 
 ```python
-from operon_ai import reviewer_gate
+from operon_ai import (
+    BiTemporalMemory, MockProvider, Nucleus, SkillStage,
+    TelemetryProbe, advise_topology, reviewer_gate, skill_organism,
+)
+
+advice = advise_topology(task_shape="sequential", tool_count=2, subtask_count=3, error_tolerance=0.02)
+print(advice.recommended_pattern, advice.suggested_api)
 
 gate = reviewer_gate(
     executor=lambda prompt: f"EXECUTE: {prompt}",
     reviewer=lambda prompt, candidate: "safe" in prompt.lower(),
 )
+print(gate.run("Deploy safe schema migration").allowed)
 
-result = gate.run("Deploy safe schema migration")
-print(result.allowed)
-print(result.output)
-```
-
-### Build a skill organism
-
-```python
-from operon_ai import MockProvider, Nucleus, SkillStage, TelemetryProbe, skill_organism
-
-fast = Nucleus(provider=MockProvider(responses={
-    "return a deterministic routing label": "EXECUTE: billing",
-}))
-deep = Nucleus(provider=MockProvider(responses={
-    "billing": "EXECUTE: escalate to the billing review workflow",
-}))
-
+fast = Nucleus(provider=MockProvider(responses={"route": "EXECUTE: billing"}))
+deep = Nucleus(provider=MockProvider(responses={"billing": "EXECUTE: escalate"}))
 organism = skill_organism(
     stages=[
-        SkillStage(name="intake", role="Normalizer", handler=lambda task: {"request": task}),
-        SkillStage(
-            name="router",
-            role="Classifier",
-            instructions="Return a deterministic routing label.",
-            mode="fixed",
-        ),
-        SkillStage(
-            name="planner",
-            role="Planner",
-            instructions="Use the routing result to propose the next action.",
-            mode="fuzzy",
-        ),
+        SkillStage(name="intake", role="Normalizer", handler=lambda task: {"request": task}, emit_output_fact=True),
+        SkillStage(name="router", role="Classifier", instructions="route", mode="fixed"),
+        SkillStage(name="planner", role="Planner", instructions="Use routing result.", mode="fuzzy"),
     ],
     fast_nucleus=fast,
     deep_nucleus=deep,
+    substrate=BiTemporalMemory(),
     components=[TelemetryProbe()],
 )
-
-result = organism.run("Customer says the refund never posted.")
-print(result.final_output)
+print(organism.run("Refund missing").final_output)
 ```
 
-Stages can be grouped for parallel execution:
+### 3. Framework-Neutral Portability & Certificates
 
 ```python
-organism = skill_organism(
-    stages=[
-        [  # These two run concurrently
-            SkillStage(name="research_a", role="Researcher", instructions="...", mode="fixed"),
-            SkillStage(name="research_b", role="Researcher", instructions="...", mode="fixed"),
-        ],
-        SkillStage(name="synthesize", role="Writer", instructions="...", mode="fuzzy"),
-    ],
-    fast_nucleus=fast,
-    deep_nucleus=deep,
-)
-```
-
-### Drop down a layer when you need to
-
-The pattern layer is additive, not a separate framework. You can still inspect the generated structure and analysis underneath. For a gate returned by `reviewer_gate(...)`:
-
-- `gate.diagram`
-- `gate.analysis`
-
-For a swarm returned by `specialist_swarm(...)`:
-
-- `swarm.diagram`
-- `swarm.analysis`
-
-### Bi-Temporal Memory
-
-Append-only factual memory with dual time axes (valid time vs record time) for auditable decision-making. Stages can read from and write to a shared `BiTemporalMemory` substrate, enabling belief-state reconstruction ("what did the organism know when stage X decided?").
-
-```python
-from operon_ai import BiTemporalMemory, MockProvider, Nucleus, SkillStage, skill_organism
-
-mem = BiTemporalMemory()
-nucleus = Nucleus(provider=MockProvider(responses={}))
-
-organism = skill_organism(
-    stages=[
-        SkillStage(
-            name="research",
-            role="Researcher",
-            handler=lambda task: {"risk": "medium", "sector": "fintech"},
-            emit_output_fact=True,  # records output under subject=task
-        ),
-        SkillStage(
-            name="strategist",
-            role="Strategist",
-            handler=lambda task, state, outputs, stage, view: f"Recommend based on {len(view.facts)} facts",
-            read_query="Review account acct:1",  # must match the task string used as subject
-        ),
-    ],
-    fast_nucleus=nucleus,
-    deep_nucleus=nucleus,
-    substrate=mem,
-)
-
-result = organism.run("Review account acct:1")
-print(mem.history("Review account acct:1"))  # full append-only audit trail
-```
-
-See the [Bi-Temporal Memory docs](https://banu.be/operon/bitemporal-memory/), [examples 69–71](examples/), and the [interactive explorer](https://huggingface.co/spaces/coredipper/operon-bitemporal).
-
-### Convergence: Structural Analysis for External Frameworks
-
-The `operon_ai.convergence` package provides typed adapters for 6 external agent frameworks ([Swarms](https://github.com/kyegomez/swarms), [DeerFlow](https://github.com/bytedance/deer-flow), [AnimaWorks](https://github.com/xuiltul/animaworks), [Ralph](https://github.com/mikeyobrien/ralph-orchestrator), [A-Evolve](https://github.com/A-EVO-Lab/a-evolve), [Scion](https://github.com/GoogleCloudPlatform/scion)) into Operon's structural analysis layer. No external dependencies — all operate on plain dicts.
-
-```python
-from operon_ai import PatternLibrary
-from operon_ai.convergence import (
-    parse_swarm_topology, analyze_external_topology,
-    seed_library_from_swarms, get_builtin_swarms_patterns,
-)
-
-# Analyze a Swarms workflow with Operon's epistemic theorems
-topology = parse_swarm_topology(
-    "HierarchicalSwarm",
-    agent_specs=[
-        {"name": "manager", "role": "Manager"},
-        {"name": "coder", "role": "Developer"},
-        {"name": "reviewer", "role": "Reviewer"},
-    ],
-    edges=[("manager", "coder"), ("manager", "reviewer")],
-)
-result = analyze_external_topology(topology)
-print(result.risk_score, result.warnings)
-
-# Seed a PatternLibrary from Swarms' built-in patterns
-library = PatternLibrary()
-seed_library_from_swarms(library, get_builtin_swarms_patterns())
-```
-
-Compile organisms into deployment configs for [Swarms](https://github.com/kyegomez/swarms), [DeerFlow](https://github.com/bytedance/deer-flow), [Ralph](https://github.com/mikeyobrien/ralph-orchestrator), and [Scion](https://github.com/GoogleCloudPlatform/scion):
-
-```python
-from operon_ai.convergence import organism_to_swarms, organism_to_scion
-swarms_config = organism_to_swarms(organism)
-scion_config = organism_to_scion(organism, runtime="docker")
-```
-
-Compile to LangGraph with all structural guarantees enforced natively (requires `pip install operon-ai[langgraph]`):
-
-```python
+from operon_ai.adapters import ExternalTopology, analyze_external_topology, langgraph_functor
 from operon_ai.convergence.langgraph_compiler import run_organism_langgraph
-
-# Works with any organism — multi-stage pipelines included
-result = run_organism_langgraph(organism, task="Review this code")
-print(result.output, result.interventions, result.certificates_verified)
 ```
 
-See [examples 86–108](examples/) and the [Convergence docs](https://banu.be/operon/convergence/).
+---
 
-## Learn More
+## Theory, Papers & Resources
 
-Public docs now live at [banu.be/operon](https://banu.be/operon/). The tracked source for that docs shell lives in the repo under [`docs/site/`](https://github.com/coredipper/operon/tree/main/docs/site).
+Seven focused papers and the updated archival monograph live in [`article/`](article/README.md):
 
-- [Getting Started](https://banu.be/operon/getting-started/)
-- [Pattern-First API](https://banu.be/operon/pattern-first-api/)
-- [Skill Organisms](https://banu.be/operon/skill-organisms/)
-- [Bi-Temporal Memory](https://banu.be/operon/bitemporal-memory/)
-- [Convergence](https://banu.be/operon/convergence/)
-- [Examples](https://banu.be/operon/examples/)
-- [Concepts and Architecture](https://banu.be/operon/concepts/)
-- [Theory and Papers](https://banu.be/operon/theory/)
-- [API Overview](https://banu.be/operon/api/)
-- [Hugging Face Spaces](https://banu.be/operon/spaces/)
-- [Release Notes](https://banu.be/operon/releases/)
-
-Direct links:
-
-- [Examples index](https://github.com/coredipper/operon/blob/main/examples/README.md) (122 runnable examples)
-- [Wiring diagrams](https://github.com/coredipper/operon/blob/main/examples/wiring_diagrams.md) (49 architecture diagrams)
-- [Main whitepaper](https://github.com/coredipper/operon/blob/main/article/main.pdf)
-- [Epistemic topology paper](https://github.com/coredipper/operon/blob/main/article/paper1/main.pdf)
-- [PyPI package](https://pypi.org/project/operon-ai/)
-- [Harness Inspector](https://huggingface.co/spaces/coredipper/operon-harness-inspector) — explore the Architecture triple (G, Know, Φ)
-- [Escalation Lab](https://huggingface.co/spaces/coredipper/operon-escalation-lab) — quality-based model escalation demo
-- [LangGraph Visualizer](https://huggingface.co/spaces/coredipper/operon-langgraph-visualizer) — per-stage graph topology
-- [Epistemic Topology Explorer](https://huggingface.co/spaces/coredipper/operon-epistemic)
-- [Diagram Builder](https://huggingface.co/spaces/coredipper/operon-diagram-builder)
-- [Bi-Temporal Memory Explorer](https://huggingface.co/spaces/coredipper/operon-bitemporal)
-
-## Contributing
-
-Issues and pull requests are welcome. Start with the pattern-first examples, then drop into the lower-level layers only when the problem actually needs them.
+- **[Monograph (`article/monograph.pdf`)](article/monograph.pdf):** *Biological Motifs for Agentic Control* — functorial interface theory, correlated-error CFFL bounds, bi-temporal epistemic topology, equational diagram rewriting, and empirical boundary conditions.
+- **[Paper 7 (`article/paper7/main.pdf`)](article/paper7/main.pdf):** *Categorical Semantics of Ingressing Patterns* — dedicated category-theoretic formalization of Levin (2026) (*Ingressing Minds*).
+- **[Papers 1–6 (`article/README.md`)](article/README.md):** Epistemic topology, cross-framework convergence, meta-level generalization negative results, 10M+ trial structural-guarantee benchmarks (`arXiv:2605.15225`), categorical harness compilation (`arXiv:2605.12239`), and reflective evolution variance analysis.
+- **[Core 12 Canonical Examples](examples/README.md)** (plus full historical example archive).
+- **Public Documentation:** [banu.be/operon](https://banu.be/operon/) (`docs/site/`).
 
 ## License
 

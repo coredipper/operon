@@ -1,722 +1,239 @@
 """
-Operon: Biologically Inspired Architectures for Agentic Control
-===============================================================
+Operon: Functorial Pattern Spaces and Verifiable Interfaces for Agentic Control
+===============================================================================
 
-Operon brings biological control structures to AI agents using
-Applied Category Theory to define rigorous "wiring diagrams".
+Operon provides a minimal, category-theoretically grounded library for building
+and analyzing reliable AI agent systems across five cohesive layers:
 
-Core Components:
-    - BioAgent: The basic signal-processing agent abstraction
-    - Signal: Input messages to agents
-    - ActionProtein: Output actions from agents
-    - ApprovalToken: Proof-carrying approval for two-key execution
-    - IntegrityLabel/Capability: Minimal IFC + effect tags
-    - WiringDiagram: Typed wiring diagram checker (WAgent)
-    - reviewer_gate / specialist_swarm / advise_topology / skill_organism: pattern-first API
+1. **Core Pattern Space & Semantics** (``operon_ai.core``):
+   Typed wiring diagrams (``WiringDiagram``, ``Optic``, ``BarrierFilter``),
+   composable coalgebras (``Coalgebra``, ``StateMachine``), functorial pattern
+   realizations (``PatternSpec``, ``Realization``, ``LaxityReport``,
+   ``PolycomputingFiber``), replayable ``Certificate`` invariants, and
+   bi-temporal epistemic light cones (``CognitiveLightCone``, ``epistemic_analyze``).
+2. **Bi-Temporal Substrate** (``operon_ai.memory``):
+   Append-only factual memory (``BiTemporalMemory``) with valid-time and
+   record-time axes for auditable belief-state reconstruction.
+3. **Proven Control Motifs** (``operon_ai.motifs``):
+   Conjunctive verification (``ReviewerGate``), decaying-signal quorum sensing
+   (``QuorumSensingBio``), chaperone refolding (``Chaperone``, ``ChaperoneLoop``),
+   metabolic priority gating & integrity (``ATP_Store``, ``MTORScaler``,
+   ``DNARepair``, ``Genome``), two-signal surveillance & stagnation monitoring
+   (``ImmuneSystem``, ``StagnationMonitor``), morphogen diffusion
+   (``DiffusionField``, ``MorphogenGradient``), and multiscale boundaries
+   (``Tissue``, ``TissueBoundary``, ``PlasmidRegistry``).
+4. **Composable Runtime & Providers** (``operon_ai.runtime``):
+   ``SkillOrganism``, ``SkillStage``, ``SpecialistSwarm``, ``WatcherComponent``,
+   ``VerifierComponent``, ``CertificateGateComponent``, ``Nucleus``, and LLM
+   provider backends.
+5. **Portability Adapters** (``operon_ai.adapters``):
+   Framework-neutral ``ExternalTopology`` IR, ``CompilerFunctor``, LangGraph,
+   and A2A/provenance certificate contracts.
 
-State Management:
-    - ATP_Store: Multi-currency metabolic budget (ATP, GTP, NADH)
-    - HistoneStore: Epigenetic memory with markers and decay
-    - Genome: Immutable configuration with gene expression
-    - Telomere: Lifecycle and senescence management
-
-Network Topologies:
-    - CoherentFeedForwardLoop: Dual-check guardrails with circuit breaker
-    - NegativeFeedbackLoop: Homeostasis and error correction
-    - QuorumSensing: Multi-agent consensus voting
-    - Cascade: Signal amplification pipeline
-    - Oscillator: Periodic task scheduling
-
-Organelles:
-    - Membrane: Input filtering and immune defense
-    - Mitochondria: Deterministic computation
-    - Chaperone: Output validation
-    - Ribosome: Prompt synthesis
-    - Lysosome: Cleanup and recycling
+Legacy cellular-organelle wrappers and secondary symbols previously exported at
+top level remain accessible via PEP 562 lazy shims (emitting ``DeprecationWarning``)
+or directly under ``operon_ai.legacy``.
 """
 
+from __future__ import annotations
+
+from typing import Any
+
 # =============================================================================
-# Core
+# 1. Core: Pattern Space, Realization, Epistemic Light Cones & Certificates
 # =============================================================================
-from .core.types import (
-    Signal,
-    SignalType,
-    SignalStrength,
-    ActionProtein,
-    ActionType,
-    IntegrityLabel,
-    DataType,
-    Capability,
-    ApprovalToken,
-    FoldedProtein,
-    CellState,
-)
-from .core.wagent import (
-    WiringError,
-    PortType,
-    ModuleSpec,
-    Wire,
-)
-from .core.denature import (
-    DenatureFilter,
-    SummarizeFilter,
-    StripMarkupFilter,
-    NormalizeFilter,
+from .core.certificate import (
+    Certificate,
+    CertificateVerification,
+    certificate_from_dict,
+    certificate_to_dict,
 )
 from .core.coalgebra import (
     Coalgebra,
-    StateMachine,
     FunctionalCoalgebra,
-    ParallelCoalgebra,
-    SequentialCoalgebra,
-    TransitionRecord,
-    BisimulationResult,
+    StateMachine,
+    check_bisimulation,
 )
+from .core.denature import (
+    BarrierFilter,
+    ChainFilter,
+    NormalizeFilter,
+    StripMarkupFilter,
+)
+from .core.epistemic import (
+    EpistemicAnalysis,
+    TopologyClass,
+    analyze as epistemic_analyze,
+)
+from .core.light_cone import CognitiveLightCone
 from .core.optics import (
+    ComposedOptic,
+    LensOptic,
     Optic,
     OpticError,
-    LensOptic,
     PrismOptic,
     TraversalOptic,
 )
-from .core.epistemic import (
-    TopologyClass,
-    EpistemicAnalysis,
-    ObservationProfile,
-    EpistemicPartition,
-    TopologyClassification,
-    TopologyRecommendation,
-    analyze as epistemic_analyze,
-    classify_topology,
+from .core.pattern import (
+    LaxityReport,
+    LensProjection,
+    PatternSpec,
+    PolycomputingFiber,
+    Realization,
 )
-from .core.wiring_runtime import (
-    TypedValue,
-    ModuleExecution,
-    ExecutionReport,
+from .core.types import (
+    ApprovalToken,
+    Capability,
+    DataType,
+    IntegrityLabel,
 )
+from .core.wagent import (
+    ModuleSpec,
+    PortType,
+    Wire,
+    WiringDiagram,
+    WiringError,
+)
+from .core.wiring_runtime import DiagramExecutor
 
 # =============================================================================
-# State Management
+# 2. Memory: Bi-Temporal Epistemic Substrate
 # =============================================================================
-from .state.metabolism import (
-    ATP_Store,
-    MetabolicState,
-    EnergyType,
-    EnergyTransaction,
-)
-from .state.histone import (
-    HistoneStore,
-    MarkerType,
-    MarkerStrength,
-    EpigeneticMarker,
-    RetrievalResult,
-)
-from .state.genome import (
-    Genome,
-    Gene,
-    GeneType,
-    ExpressionLevel,
-    Mutation,
-)
-from .state.telomere import (
-    Telomere,
-    TelomereStatus,
-    LifecyclePhase,
-    SenescenceReason,
-)
-from .state.development import (
-    DevelopmentController,
-    DevelopmentConfig,
-    DevelopmentalStage,
-    DevelopmentStatus,
-    CriticalPeriod,
-    StageTransition,
-)
-from .state.dna_repair import (
-    DNARepair,
-    StateCheckpoint,
-    CorruptionType,
-    DamageSeverity,
-    DamageReport,
-    RepairStrategy,
-)
-
-# =============================================================================
-# Topologies
-# =============================================================================
-from .topology.loops import (
-    CoherentFeedForwardLoop,
-    NegativeFeedbackLoop,
-    GateLogic,
-    CircuitState,
-    LoopResult,
-)
-from .topology.quorum import (
-    QuorumSensing,
-    EmergencyQuorum,
-    VotingStrategy,
-    VoteType,
-    Vote,
-    QuorumResult,
-)
-from .topology.cascade import (
-    Cascade,
-    AgentCascade,
-    MAPKCascade,
-    CascadeStage,
-    CascadeResult,
-    StageResult,
-    StageStatus,
-    CascadeMode,
-)
-from .topology.oscillator import (
-    Oscillator,
-    CircadianOscillator,
-    HeartbeatOscillator,
-    CellCycleOscillator,
-    OscillatorPhase,
-    OscillatorState,
-    OscillatorStatus,
-    CycleResult,
-    WaveformType,
-)
-
-# =============================================================================
-# Organelles
-# =============================================================================
-from .organelles.membrane import (
-    Membrane,
-    ThreatLevel,
-    ThreatSignature,
-    FilterResult,
-)
-from .organelles.mitochondria import (
-    Mitochondria,
-    MetabolicPathway,
-    ATP,
-    MetabolicResult,
-    Tool,
-    SimpleTool,
-)
-from .organelles.chaperone import (
-    Chaperone,
-    FoldingStrategy,
-    FoldingAttempt,
-    EnhancedFoldedProtein,
-)
-from .organelles.ribosome import (
-    Ribosome,
-    mRNA,
-    tRNA,
-    Protein,
-    Codon,
-    CodonType,
-)
-from .organelles.lysosome import (
-    Lysosome,
-    Waste,
-    WasteType,
-    DigestResult,
-)
-from .organelles.nucleus import (
-    Nucleus,
-    Transcription,
-)
-from .organelles.plasmid import (
-    Plasmid,
-    PlasmidRegistry,
-    PlasmidError,
-    AcquisitionResult,
-)
-
-# =============================================================================
-# Memory
-# =============================================================================
-from .memory import (
-    MemoryTier,
-    MemoryEntry,
-    EpisodicMemory,
+from .memory.bitemporal import (
     BiTemporalFact,
-    BiTemporalQuery,
     BiTemporalMemory,
-    FactSnapshot,
-    CorrectionResult,
+    BiTemporalQuery,
 )
 
 # =============================================================================
-# Providers
+# 3. Proven Structural Control Motifs
 # =============================================================================
+from .coordination.diffusion import DiffusionField
+from .coordination.morphogen import MorphogenGradient
+from .coordination.quorum_sensing import QuorumSensingBio
+from .healing.chaperone_loop import ChaperoneLoop
+from .health.epiplexity import HealthStatus, StagnationMonitor
+from .multicell.tissue import Tissue, TissueBoundary
+from .organelles.chaperone import Chaperone
+from .organelles.plasmid import PlasmidRegistry
+from .state.dna_repair import DNARepair
+from .state.genome import Genome
+from .state.metabolism import ATP_Store
+from .state.mtor import MTORScaler
+from .surveillance.immune_system import ImmuneSystem
+
+# =============================================================================
+# 4. Composable Runtime & Providers
+# =============================================================================
+from .organelles.nucleus import Nucleus
+from .patterns.advisor import advise_topology
+from .patterns.certificate_gate import CertificateGateComponent
+from .patterns.organism import SkillOrganism, TelemetryProbe, skill_organism
+from .patterns.review import ReviewerGate, reviewer_gate
+from .patterns.swarm import SpecialistSwarm, specialist_swarm
+from .patterns.types import SkillStage
+from .patterns.verifier import VerifierComponent
+from .patterns.watcher import WatcherComponent
 from .providers import (
-    LLMProvider,
-    LLMResponse,
-    ProviderConfig,
-    ToolSchema,
-    ToolCall,
-    ToolResult,
-    MockProvider,
-    OpenAIProvider,
-    OpenAICompatibleProvider,
     AnthropicProvider,
     GeminiProvider,
-    NucleusError,
-    ProviderUnavailableError,
-    QuotaExhaustedError,
-    TranscriptionFailedError,
+    LLMProvider,
+    MockProvider,
+    OpenAIProvider,
 )
 
 # =============================================================================
-# Healing (Self-Repair Mechanisms)
-# =============================================================================
-from .healing import (
-    ChaperoneLoop,
-    HealingResult,
-    HealingOutcome,
-    RefoldingAttempt,
-    RegenerativeSwarm,
-    SwarmResult,
-    SimpleWorker,
-    WorkerMemory,
-    WorkerStatus,
-    AutophagyDaemon,
-    PruneResult,
-    ContextMetrics,
-    ContextHealthStatus,
-)
-
-# =============================================================================
-# Health (Epistemic Monitoring)
-# =============================================================================
-from .health import (
-    EpiplexityMonitor,
-    EpiplexityState,
-    EpiplexityResult,
-    HealthStatus,
-    EmbeddingProvider,
-    MockEmbeddingProvider,
-)
-
-# =============================================================================
-# Surveillance - Innate Immunity
-# =============================================================================
-from .surveillance import (
-    InnateImmunity,
-    InnateCheckResult,
-    TLRPattern,
-    PAMPCategory,
-    InflammationLevel,
-    InflammationState,
-    InflammationResponse,
-    JSONValidator,
-    LengthValidator,
-    CharacterSetValidator,
-)
-
-# =============================================================================
-# Coordination - Morphogen Gradients
-# =============================================================================
-from .coordination import (
-    MorphogenType,
-    MorphogenValue,
-    MorphogenGradient,
-    GradientUpdate,
-    GradientOrchestrator,
-    PhenotypeConfig,
-    MorphogenSource,
-    DiffusionParams,
-    DiffusionField,
-    SocialLearning,
-    PeerExchange,
-    TrustRegistry,
-    AdoptionResult,
-    AdoptionOutcome,
-    ScaffoldingResult,
-    AutoinducerSignal,
-    SignalEnvironment,
-    QuorumSensingBio,
-)
-
-# =============================================================================
-# Multi-cellular Organization
-# =============================================================================
-from .multicell import (
-    ExpressionProfile,
-    CellType,
-    DifferentiatedCell,
-    TissueBoundary,
-    TissueError,
-    Tissue,
-)
-from .state.metabolism import MetabolicAccessPolicy
-
-# =============================================================================
-# Pattern-First API
-# =============================================================================
-from .healing import (
-    SleepConsolidation,
-    ConsolidationResult,
-    CounterfactualResult,
-    counterfactual_replay,
-)
-from .patterns import (
-    AdaptiveRunResult,
-    AdaptiveSkillOrganism,
-    CognitiveMode,
-    ExperienceRecord,
-    InterventionKind,
-    PatternLibrary,
-    PatternRunRecord,
-    PatternTemplate,
-    ReviewerGate,
-    ReviewerGateConfig,
-    ReviewerGateResult,
-    reviewer_gate,
-    SignalCategory,
-    SkillOrganism,
-    SkillRunResult,
-    SkillRuntimeComponent,
-    SkillStage,
-    SkillStageResult,
-    SubstrateView,
-    SpecialistSwarm,
-    SpecialistSwarmConfig,
-    SpecialistSwarmResult,
-    specialist_swarm,
-    TaskFingerprint,
-    TelemetryEvent,
-    TelemetryProbe,
-    TopologyAdvice,
-    WatcherComponent,
-    WatcherConfig,
-    WatcherIntervention,
-    WatcherSignal,
-    adaptive_skill_organism,
-    advise_topology,
-    assemble_pattern,
-    CLIResult,
-    cli_handler,
-    cli_organism,
-    consolidate,
-    managed_organism,
-    ManagedOrganism,
-    ManagedRunResult,
-    resolve_cognitive_mode,
-    skill_organism,
-)
-
-# =============================================================================
-# Public API
+# Canonical Public API (~60 focused symbols across 5 layers)
 # =============================================================================
 __all__ = [
-    # Core
-    "Signal",
-    "SignalType",
-    "SignalStrength",
-    "ActionProtein",
-    "ActionType",
-    "IntegrityLabel",
+    # 1. Core: Pattern Space, Realization, Epistemic Light Cones & Certificates
+    "WiringDiagram",
+    "ModuleSpec",
+    "PortType",
+    "Wire",
+    "WiringError",
+    "DiagramExecutor",
     "DataType",
+    "IntegrityLabel",
     "Capability",
     "ApprovalToken",
-    "FoldedProtein",
-    "CellState",
-    "WiringError",
-    "PortType",
-    "ModuleSpec",
-    "Wire",
-    "DenatureFilter",
-    "SummarizeFilter",
-    "StripMarkupFilter",
-    "NormalizeFilter",
-    # Coalgebra (Paper §3.5)
-    "Coalgebra",
-    "StateMachine",
-    "FunctionalCoalgebra",
-    "ParallelCoalgebra",
-    "SequentialCoalgebra",
-    "TransitionRecord",
-    "BisimulationResult",
-    # Optics (Paper §3.4)
     "Optic",
     "OpticError",
     "LensOptic",
     "PrismOptic",
     "TraversalOptic",
-    # Epistemic Topology (Paper §6.5.4)
-    "TopologyClass",
+    "ComposedOptic",
+    "BarrierFilter",
+    "StripMarkupFilter",
+    "NormalizeFilter",
+    "ChainFilter",
+    "Coalgebra",
+    "StateMachine",
+    "FunctionalCoalgebra",
+    "check_bisimulation",
+    "PatternSpec",
+    "Realization",
+    "LaxityReport",
+    "LensProjection",
+    "PolycomputingFiber",
+    "Certificate",
+    "CertificateVerification",
+    "certificate_to_dict",
+    "certificate_from_dict",
+    "CognitiveLightCone",
     "EpistemicAnalysis",
-    "ObservationProfile",
-    "EpistemicPartition",
-    "TopologyClassification",
-    "TopologyRecommendation",
+    "TopologyClass",
     "epistemic_analyze",
-    "classify_topology",
-    "TypedValue",
-    "ModuleExecution",
-    "ExecutionReport",
-    # Healing
-    "SleepConsolidation",
-    "ConsolidationResult",
-    "CounterfactualResult",
-    "counterfactual_replay",
-    # Pattern-First API
-    "AdaptiveRunResult",
-    "AdaptiveSkillOrganism",
-    "CognitiveMode",
-    "ExperienceRecord",
-    "InterventionKind",
-    "PatternLibrary",
-    "PatternRunRecord",
-    "PatternTemplate",
-    "ReviewerGate",
-    "ReviewerGateConfig",
-    "ReviewerGateResult",
-    "reviewer_gate",
-    "SignalCategory",
-    "SkillOrganism",
-    "SkillRunResult",
-    "SkillRuntimeComponent",
-    "SkillStage",
-    "SkillStageResult",
-    "SubstrateView",
-    "SpecialistSwarm",
-    "SpecialistSwarmConfig",
-    "SpecialistSwarmResult",
-    "specialist_swarm",
-    "TaskFingerprint",
-    "TelemetryEvent",
-    "TelemetryProbe",
-    "TopologyAdvice",
-    "WatcherComponent",
-    "WatcherConfig",
-    "WatcherIntervention",
-    "WatcherSignal",
-    "adaptive_skill_organism",
     "advise_topology",
-    "assemble_pattern",
-    "CLIResult",
-    "cli_handler",
-    "cli_organism",
-    "consolidate",
-    "managed_organism",
-    "ManagedOrganism",
-    "ManagedRunResult",
-    "resolve_cognitive_mode",
-    "skill_organism",
-
-    # State - Metabolism
-    "ATP_Store",
-    "MetabolicState",
-    "EnergyType",
-    "EnergyTransaction",
-
-    # State - Histone
-    "HistoneStore",
-    "MarkerType",
-    "MarkerStrength",
-    "EpigeneticMarker",
-    "RetrievalResult",
-
-    # State - Genome
-    "Genome",
-    "Gene",
-    "GeneType",
-    "ExpressionLevel",
-    "Mutation",
-
-    # State - Telomere
-    "Telomere",
-    "TelomereStatus",
-    "LifecyclePhase",
-    "SenescenceReason",
-
-    # State - Development
-    "DevelopmentController",
-    "DevelopmentConfig",
-    "DevelopmentalStage",
-    "DevelopmentStatus",
-    "CriticalPeriod",
-    "StageTransition",
-
-    # State - DNA Repair
-    "DNARepair",
-    "StateCheckpoint",
-    "CorruptionType",
-    "DamageSeverity",
-    "DamageReport",
-    "RepairStrategy",
-
-    # Topology - Loops
-    "CoherentFeedForwardLoop",
-    "NegativeFeedbackLoop",
-    "GateLogic",
-    "CircuitState",
-    "LoopResult",
-
-    # Topology - Quorum
-    "QuorumSensing",
-    "EmergencyQuorum",
-    "VotingStrategy",
-    "VoteType",
-    "Vote",
-    "QuorumResult",
-
-    # Topology - Cascade
-    "Cascade",
-    "AgentCascade",
-    "MAPKCascade",
-    "CascadeStage",
-    "CascadeResult",
-    "StageResult",
-    "StageStatus",
-    "CascadeMode",
-
-    # Topology - Oscillator
-    "Oscillator",
-    "CircadianOscillator",
-    "HeartbeatOscillator",
-    "CellCycleOscillator",
-    "OscillatorPhase",
-    "OscillatorState",
-    "OscillatorStatus",
-    "CycleResult",
-    "WaveformType",
-
-    # Membrane
-    "Membrane",
-    "ThreatLevel",
-    "ThreatSignature",
-    "FilterResult",
-
-    # Mitochondria
-    "Mitochondria",
-    "MetabolicPathway",
-    "ATP",
-    "MetabolicResult",
-    "Tool",
-    "SimpleTool",
-
-    # Chaperone
-    "Chaperone",
-    "FoldingStrategy",
-    "FoldingAttempt",
-    "EnhancedFoldedProtein",
-
-    # Ribosome
-    "Ribosome",
-    "mRNA",
-    "tRNA",
-    "Protein",
-    "Codon",
-    "CodonType",
-
-    # Lysosome
-    "Lysosome",
-    "Waste",
-    "WasteType",
-    "DigestResult",
-
-    # Nucleus
-    "Nucleus",
-    "Transcription",
-
-    # Plasmid (Horizontal Gene Transfer)
-    "Plasmid",
-    "PlasmidRegistry",
-    "PlasmidError",
-    "AcquisitionResult",
-
-    # Memory
-    "MemoryTier",
-    "MemoryEntry",
-    "EpisodicMemory",
+    # 2. Memory: Bi-Temporal Epistemic Substrate
+    "BiTemporalMemory",
     "BiTemporalFact",
     "BiTemporalQuery",
-    "BiTemporalMemory",
-    "FactSnapshot",
-    "CorrectionResult",
-
-    # Providers
+    # 3. Proven Control Motifs
+    "ReviewerGate",
+    "reviewer_gate",
+    "QuorumSensingBio",
+    "Chaperone",
+    "ChaperoneLoop",
+    "ATP_Store",
+    "MTORScaler",
+    "DNARepair",
+    "Genome",
+    "ImmuneSystem",
+    "StagnationMonitor",
+    "HealthStatus",
+    "DiffusionField",
+    "MorphogenGradient",
+    "Tissue",
+    "TissueBoundary",
+    "PlasmidRegistry",
+    # 4. Runtime & Providers
+    "SkillOrganism",
+    "SkillStage",
+    "skill_organism",
+    "SpecialistSwarm",
+    "specialist_swarm",
+    "WatcherComponent",
+    "VerifierComponent",
+    "CertificateGateComponent",
+    "TelemetryProbe",
+    "Nucleus",
     "LLMProvider",
-    "LLMResponse",
-    "ProviderConfig",
-    "ToolSchema",
-    "ToolCall",
-    "ToolResult",
     "MockProvider",
     "OpenAIProvider",
-    "OpenAICompatibleProvider",
     "AnthropicProvider",
     "GeminiProvider",
-    "NucleusError",
-    "ProviderUnavailableError",
-    "QuotaExhaustedError",
-    "TranscriptionFailedError",
-
-    # Healing (Self-Repair Mechanisms)
-    "ChaperoneLoop",
-    "HealingResult",
-    "HealingOutcome",
-    "RefoldingAttempt",
-    "RegenerativeSwarm",
-    "SwarmResult",
-    "SimpleWorker",
-    "WorkerMemory",
-    "WorkerStatus",
-    "AutophagyDaemon",
-    "PruneResult",
-    "ContextMetrics",
-    "ContextHealthStatus",
-
-    # Health (Epistemic Monitoring)
-    "EpiplexityMonitor",
-    "EpiplexityState",
-    "EpiplexityResult",
-    "HealthStatus",
-    "EmbeddingProvider",
-    "MockEmbeddingProvider",
-
-    # Surveillance - Innate Immunity
-    "InnateImmunity",
-    "InnateCheckResult",
-    "TLRPattern",
-    "PAMPCategory",
-    "InflammationLevel",
-    "InflammationState",
-    "InflammationResponse",
-    "JSONValidator",
-    "LengthValidator",
-    "CharacterSetValidator",
-
-    # Coordination - Morphogen Gradients
-    "MorphogenType",
-    "MorphogenValue",
-    "MorphogenGradient",
-    "GradientUpdate",
-    "GradientOrchestrator",
-    "PhenotypeConfig",
-    # Diffusion (Paper §6.5.2 / §6.5.3)
-    "MorphogenSource",
-    "DiffusionParams",
-    "DiffusionField",
-    "SocialLearning",
-    "PeerExchange",
-    "TrustRegistry",
-    "AdoptionResult",
-    "AdoptionOutcome",
-    "ScaffoldingResult",
-    "AutoinducerSignal",
-    "SignalEnvironment",
-    "QuorumSensingBio",
-
-    # Multi-cellular Organization
-    "ExpressionProfile",
-    "CellType",
-    "DifferentiatedCell",
-    "TissueBoundary",
-    "TissueError",
-    "Tissue",
-    "MetabolicAccessPolicy",
 ]
+
+
+def __getattr__(name: str) -> Any:
+    """PEP 562 lazy deprecation bridge for pre-v0.40 top-level exports."""
+    from .legacy import LEGACY_EXPORTS, resolve_legacy
+
+    if name in LEGACY_EXPORTS:
+        return resolve_legacy(name, warn=True, stacklevel=2)
+    raise AttributeError(f"module 'operon_ai' has no attribute {name!r}")
+
 
 # Single source of truth is pyproject.toml. importlib.metadata resolves the
 # version by *distribution name*, independent of which path `import operon_ai`

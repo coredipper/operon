@@ -1,105 +1,108 @@
 \section{Introduction}
 
 The field of Artificial Intelligence is undergoing a paradigm shift from Generative AI (systems that
-produce text based on static prompts) to Agentic AI (systems that execute multi-step workflows to
-achieve autonomous goals). While the capabilities of individual Large Language Models (LLMs) have
-scaled predictably, the engineering of systems of agents remains a fragile art. Developers struggle with
-non-deterministic outputs, infinite loops, adversarial attacks, and the difficulty of maintaining global
-coherence in distributed, stochastic systems.
+produce text from static prompts) to Agentic AI (systems that execute multi-step workflows to
+achieve autonomous goals). While individual Large Language Models (LLMs) have scaled rapidly,
+systems of interacting agents remain fragile: developers routinely confront correlated
+hallucinations, infinite loops, prompt-injection cascades, and coordination taxes that make
+multi-agent pipelines underperform a single well-prompted model.
 
-We argue that these challenges are not purely ad-hoc engineering problems, but recurring constraints of
-distributed information processing systems. A useful formal analogue is provided by Gene Regulatory
-Networks (GRNs). At the atomic level, a gene and an agent capability both expose typed interfaces that
-consume local signals and produce downstream effects. At the composite level, a biological cell organizes
-many genes plus shared infrastructure (organelles, membrane); analogously, an executable agent organizes
-many capabilities plus shared runtime components. This multi-scale correspondence, rather than a literal
-identity of mechanisms, is the organizing hypothesis of the paper.
+We argue that these failures are governed less by local prompt wording than by \emph{network
+topology and interface boundaries}. Systems biology has long cataloged recurring control
+topologies---Network Motifs~\cite{milo2002network,alon2007network}---that stabilize noisy,
+distributed cellular processes. More recently, Levin~\cite{levin2026ingressing} has argued
+that natural, synthetic, and hybrid embodiments alike act as \emph{typed interfaces}
+(``pointers'') that tap into a structured space of substrate-independent causal patterns,
+receiving architectural ``free lunches'' whenever their physical organization satisfies a
+pattern's interface constraints. Yet Levin's framework is articulated philosophically and
+biologically rather than formally: it lacks a mathematical account of what the pattern space
+is, what it means for an embodiment to point into it, and precisely when a ``free lunch''
+holds versus degrades.
 
-\subsection{The Biological Heuristic}
+\subsection{From Organelle Metaphor to Functorial Interface Theory}
 
-Biology has evolved specific topological structures, known as Network Motifs, to handle noise, security,
-and state~\cite{milo2002network}. We identify five critical biological heuristics that map directly to agentic engineering:
+Early bio-inspired agent designs often drift into renaming standard software boilerplate after
+cellular parts (calling a template engine a ``ribosome'' or an iteration counter a
+``telomere''). That vocabulary adds zero analytical leverage. Our thesis is sharper and more
+restrictive: biological correspondences earn their keep \emph{only} when stated at the level
+of typed interfaces, topological wiring, dynamical feedback, and verifiable invariants.
+
+Five genuinely structural motifs anchor this monograph:
 \begin{itemize}[leftmargin=*]
-\item The Coherent Feed-Forward Loop (CFFL): in biology a persistence detector that filters transient input
-pulses~\cite{alon2007network}; its conjunctive (AND-gate) form underlies redundant-verification gates such as
-``Human-in-the-Loop'' guardrails, where an action requires a second, independent approval.
-\item Quorum Sensing: A distributed consensus mechanism where action is taken only when signal density
-exceeds a threshold, analogous to self-consistency or majority voting over sampled outputs (an agreement
-threshold, distinct from Mixture-of-Experts routing).
-\item Chaperone Proteins: Molecular cages that force proteins to fold correctly, analogous to Schema
-Validators that enforce structured outputs (JSON).
-\item Mitochondrial Information Processing: Metabolic constraints acting as a ``Motherboard'' for
-decision gating, governing not just energy availability but cognitive control policy.
-\item Adaptive Immunity: The Self/Non-Self distinction, with MHC-like provenance tagging and Trust-Gated
-access control, relevant to preventing Prompt Injection attacks and hallucination cascades.
+\item \textbf{Conjunctive Verification (CFFL geometry):} An executor paired with a reviewer
+under AND-gate logic, whose error suppression degrades predictably with generator--verifier
+error correlation $\rho$~\cite{knight1986}.
+\item \textbf{Quorum Sensing with Decay:} Continuous signal accumulation with exponential
+half-life, reaching precision--recall operating points unreachable by naive majority voting.
+\item \textbf{Chaperone Refolding:} Error-context feedback loops turning unstructured token
+streams into schema-valid structures.
+\item \textbf{Metabolic Priority Gating:} Resource-coupled control policies that guarantee
+critical-operation service under bursty load rather than failing uniformly on flat counters.
+\item \textbf{Two-Signal Surveillance and Morphogen Diffusion:} Provenance-enforced trust
+boundaries, co-stimulated behavioral anomaly detection, and graph reaction--diffusion for
+position-dependent multi-agent coordination.
 \end{itemize}
 
-\subsection{The Categorical Bridge}
+\subsection{The Categorical Bridge and Scope Boundary}
 
-To move this observation from metaphor to discipline, we utilize Applied Category Theory. We define a
-category-theoretic model of agentic interfaces using the language of $\mathbf{Poly}$ (Polynomial Functors)
-as described by Spivak~\cite{spivak2021learners}.
-We use $\mathbf{Poly}$ as a common language for typed interfaces and wiring diagrams as a language for
-composition. The claim is not that GRNs and software agents are identical physical systems, but that
-selected biological and agentic components can be compared within the same interface-level formalism.
-Proposition~\ref{prop:substrate-independence} states this precisely as a shared interpretation into the
-category $\mathbf{Coalg}(\mathbf{Poly})$---a substrate independence in the sense of Marom
-et al.~\cite{marom2026category}, not an isomorphism between the domains.
-A capability is then described not by its weights, but by its interface---a dynamical system consuming
-observations and producing actions:
+To turn these motifs from loose analogies into analyzable engineering objects---and to supply
+the formal machinery absent from Levin~\cite{levin2026ingressing}---we use Applied Category
+Theory: specifically the category $\mathbf{Poly}$ of polynomial functors~\cite{spivak2021learners,niu2023polynomial},
+coalgebraic state machines $\mathbf{Coalg}(\mathbf{Poly})$, operadic wiring diagrams~\cite{vagner2015algebras},
+and Lawvere's functorial semantics~\cite{lawvere1963functorial}. A capability is described not
+by its weights or biochemistry, but by its typed interface:
 \begin{equation}
 P_A(y) = \sum_{o\in O} y^{I_o}.
 \label{eq:poly-functor-agent}
 \end{equation}
+A pattern lives in an abstract \emph{Pattern Space} $\mathcal{P} = (\mathcal{W}, \mathcal{K})$
+(wiring syntax plus invariant obligations). A biological tissue, an LLM harness, or a
+neuro-symbolic runtime is a \emph{realization functor} $\Phi\colon \mathcal{P} \to \mathcal{S}$
+into its substrate category ($\mathcal{S}_{\mathsf{Nat}}$, $\mathcal{S}_{\mathsf{Art}}$, or
+$\mathcal{S}_{\mathsf{Hyb}}$), following the substrate-independence principle articulated by
+Marom et al.~\cite{marom2026category} and the Architecture triple $(G,\mathrm{Know},\Phi)$ of
+de~los~Riscos et al.~\cite{delosriscos2026categorical}.
 
-\subsection{Contributions}
+\paragraph{Philosophical scope.}
+Levin~\cite{levin2026ingressing} pairs this structural thesis with a broader metaphysical claim
+concerning non-physicalist Platonism and phenomenal consciousness across diverse embodiments.
+In this monograph we adopt \emph{methodological structuralism}: we formalize substrate-independent
+pattern spaces, pointer interfaces, cognitive light cones, and strict-vs.-lax ingression
+mathematically, while remaining explicitly agnostic on phenomenal consciousness. Full
+philosophical engagement with Levin's non-physicalist consciousness claims is reserved for
+dedicated future inquiry (\S\ref{sec:discussion}, \S\ref{sec:conclusion}).
 
-This paper makes the following contributions:
+\subsection{Core Contributions}
 
-\paragraph{Structural Safety.}
+Rather than an exhaustive catalog of cellular analogies, this monograph centers on four
+integrated contributions:
+
 \begin{enumerate}[leftmargin=*]
-\item \textbf{A Typed Correspondence:} We establish a disciplined mapping between biological components
-(Genes, Promoters, Plasmids, Organelles) and software components (Capabilities, Schemas, Tools, Runtimes),
-including multi-cellular organization for multi-agent systems.
-\item \textbf{The Agentic Operad:} We define WAgent, a syntax for agent wiring that forbids specific classes
-of \textbf{ill-typed wirings} at the topological level. We prove error suppression bounds for the CFFL
-topology, explicitly accounting for correlation between error modes.
-\item \textbf{Wire-Level Optics:} We extend the Lens formalism with Prism (conditional type-based routing)
-and Traversal (batch element-wise processing) optics, enabling richer signal processing at the wiring level.
-\item \textbf{Composable Coalgebras:} We make the coalgebraic state machine framework explicit and
-composable, with parallel/sequential composition and observational equivalence criteria.
-\end{enumerate}
+\item \textbf{Functorial Semantics of Pattern Realization (\S\ref{sec:mapping}--\S\ref{sec:operad}):}
+We formalize substrate-independent pattern spaces as typed wiring operads paired with
+replayable invariant obligations $(\mathcal{W}, \mathcal{K})$, model natural, synthetic, and
+hybrid embodiments as realization functors $\Phi$, and characterize when structural guarantees
+transfer strictly (``free lunches'') versus degrade under explicit laxity defects (such as
+correlated verification errors $\rho$ in Theorem~\ref{thm:cffl-error-suppression}).
 
-\paragraph{Security and Trust.}
-\begin{enumerate}[leftmargin=*,resume]
-\item \textbf{Adaptive Immunity:} We formalize the Provenance Functor and Trust-Gated Lens, providing
-structural resistance to content-level trust forgery, where content-based attacks cannot elevate trust levels.
-\item \textbf{Pathology \& Homeostasis:} We classify agentic failures as biological diseases and derive
-continuous self-repair mechanisms (Chaperone Loop, Regeneration, Autophagy).
-\item \textbf{Capability-Gated Tool Acquisition:} The Plasmid Registry implements Horizontal Gene
-Transfer with capability gating, preventing privilege escalation when agents dynamically acquire tools.
-\end{enumerate}
+\item \textbf{Bi-Temporal Epistemic Light Cones and Scaling Bounds (\S\ref{sec:coalgebra}, \S\ref{sec:epistemic-topology-section}):}
+We extend coalgebraic state with Snodgrass-style valid and record time axes $(t_v, t_r)$,
+derive Kripke accessibility relations $\sim_i^{(t_v,t_r)}$ directly from optic-filtered wiring
+observations $\mathrm{obs}_i$ (formalizing Levin's \emph{cognitive light cone}), and prove four
+scaling theorems---error amplification, sequential handoff penalty, parallel acceleration, and
+decentralized tool-discovery tax---checked for qualitative consistency with empirical scaling
+results~\cite{kim2025scaling}.
 
-\paragraph{Epistemic and Metabolic Intelligence.}
-\begin{enumerate}[leftmargin=*,resume]
-\item \textbf{Epistemic Health:} We define Epiplexity (Bayesian Surprise) with operational approximations
-using embedding similarity and perplexity, connecting agent dynamics to the Free Energy Principle.
-\item \textbf{Metabolic Intelligence:} We distinguish fast (Apoptosis) and slow (Retrograde Response)
-interventions, and formalize the Metabolic-Epigenetic Coupling for cost-gated retrieval.
-\item \textbf{Evolutionary Dynamics:} We situate agentic AI within the Vermeij Trend, identifying three
-selective pressures (adversarial, complexity, efficiency) that drive architectural evolution.
-\item \textbf{Morphogen Diffusion:} We formalize spatially varying coordination as a discrete-time
-dynamical system on the agent graph, producing position-dependent behavior without central control.
-\item \textbf{Epistemic Topology:} We derive Kripke-style knowledge operators from wiring diagram
-structure and prove four predictive theorems for multi-agent scaling (error amplification, sequential
-penalty, parallel acceleration, tool density), then check their qualitative consistency with published architecture-level results.
-\end{enumerate}
+\item \textbf{Homeostatic Motifs and Equational Diagram Rewriting (\S\ref{sec:pathology}--\S\ref{sec:multi-cellular}, \S\ref{sec:optimization}):}
+We formalize five structural control and repair motifs---including reaction--diffusion
+morphogen fields on graphs, surface-novelty stagnation monitors, and representation barriers
+against injection propagation---and establish sound cost-annotated diagram rewriting passes
+grounded in symmetric monoidal and zero-morphism axioms.
 
-\paragraph{Optimization.}
-\begin{enumerate}[leftmargin=*,resume]
-\item \textbf{Diagram Optimization:} Cost-annotated wiring diagrams admit categorical rewriting
-rules that preserve observational equivalence while improving resource utilization.
+\item \textbf{Reference Implementation and Empirical Boundary Conditions (\S\ref{sec:discussion}, \S\ref{sec:implementation}--\S\ref{sec:convergence}):}
+We provide a streamlined Python reference implementation (\texttt{operon-ai}), summarize
+companion multi-million-trial empirical benchmarks~\cite{banu2026benchmarks,banu2026reflective}
+alongside cross-framework certificate compilers~\cite{banu2026harness}, and state explicitly
+where structural motifs deliver unconditional wins, where they depend on signal quality, and
+where biological analogies fail to beat simpler baselines.
 \end{enumerate}
-
-By viewing agentic engineering through the lens of theoretical biology and category theory, we aim to provide a
-framework for building robust software systems whose stability properties derive in part from their network topology.

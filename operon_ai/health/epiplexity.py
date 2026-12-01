@@ -471,3 +471,11 @@ class EpiplexityMonitor:
             "window_size": self.window_size,
             "threshold": self.threshold,
         }
+
+
+# Canonical v0.40+ aliases avoiding terminology collision with Finzi et al. (2026)
+# epiplexity while preserving full backward compatibility (including
+# operon-langgraph-gates theorem registry contracts).
+StagnationMonitor = EpiplexityMonitor
+StagnationState = EpiplexityState
+StagnationResult = EpiplexityResult

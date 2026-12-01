@@ -64,6 +64,20 @@ This has direct implications for the epistemic operators defined above. The know
 
 The implementation (\S\ref{sec:bitemporal-impl}) provides \texttt{retrieve\_belief\_state(at\_valid, at\_record)} as the programmatic interface to this temporal epistemic query. Examples~69--70 demonstrate the divergence between valid-time and record-time queries in compliance and audit scenarios.
 
+\begin{definition}[Epistemic Cognitive Light Cone]\label{def:cognitive-light-cone}
+Combining spatial wiring reach with bi-temporal memory bounds, the \emph{cognitive light cone} of agent~$i$
+at valid-time window $V_i \subseteq \mathcal{T}$ and record-time horizon $t_r \in \mathcal{T}$ is the pair
+\[
+\mathrm{LC}_i(V_i, t_r) \;=\; \bigl(\mathrm{obs}_i,\; \sim_i^{(V_i, t_r)}\bigr),
+\]
+capturing the maximal set of upstream module states and bi-temporal facts distinguishable by $i$ under its
+optic-filtered input wires and record-time horizon. This operationalizes Levin's concept of a system's
+\emph{cognitive light cone}~\cite{levin2022tame,levin2026ingressing} inside typed wiring diagrams: parallel
+composition ($\otimes$) widens distributed reach $D_G$ without enlarging individual cones, centralized hubs
+($\circ$) fuse worker cones into $K_{\mathrm{hub}}$, and tissue boundaries (\S\ref{sec:multi-cellular})
+coarse-grain internal cones into a bounded outer interface.
+\end{definition}
+
 \subsection{Predictive Theorems for Multi-Agent Coordination}
 
 We now derive four results connecting topology class to coordination performance. Each theorem has a qualitative statement (universally true for the topology class) and an empirical calibration paragraph checking consistency with the architecture-level aggregates reported by Kim et al.~\cite{kim2025scaling}. These reported benchmark metrics are not literal plug-in values of the simplified theorem parameters.
@@ -293,13 +307,13 @@ Multi-agent + high $|T|$ & Knowledge fragmentation & Coordination tax grows with
 
 The preceding theorems treat topology as fixed. In practice, the Operon framework supports \textbf{dynamic topology switching}---morphogen gradients (Eq.~\eqref{eq:morphogen-diffusion}) can trigger reorganization at runtime. We connect this to the epistemic formalization.
 
-The Epiplexity monitor ($\hat{\mathcal{E}}_t$, Eq.~\eqref{eq:epiplexity-approx}) can be reinterpreted as a heuristic proxy for \emph{finite-horizon} epistemic stagnation. Define
+The surface-novelty stagnation monitor ($\hat{\mathcal{S}}_t$, Eq.~\eqref{eq:epiplexity-approx}) can be reinterpreted as a heuristic proxy for \emph{finite-horizon} epistemic stagnation. Define
 \begin{equation}
 \mathrm{Stagnant}_i^{(h)}(\varphi) := \neg K_i(\varphi) \wedge \neg \Diamond_{\le h} K_i(\varphi)
 \label{eq:epistemic-starvation}
 \end{equation}
-where $\Diamond_{\le h}$ means ``reachable within $h$ coordination rounds under the current topology.'' Low epiplexity does not \emph{prove} this modal condition, but it provides an operational signal that the current wiring is failing to generate new task-relevant observations. This is precisely the regime in which topology switching is warranted: the current wiring diagram's epistemic capacity is insufficient for the task.
+where $\Diamond_{\le h}$ means ``reachable within $h$ coordination rounds under the current topology.'' Low surface novelty does not \emph{prove} this modal condition, but it provides an operational signal that the current wiring is failing to generate new task-relevant observations. This is precisely the regime in which topology switching is warranted: the current wiring diagram's epistemic capacity is insufficient for the task.
 
-Morphogen-driven adaptation then becomes \textbf{epistemic optimization}: the system senses when its topology's knowledge properties are mismatched to the task and restructures accordingly. An independent topology ($\otimes$) failing on a sequential task triggers convergence to centralized coordination ($\circ$); a centralized topology bottlenecking on a parallelizable task triggers distribution to independent execution. This is the adaptive capability that purely empirical approaches \cite{kim2025scaling} identify as necessary but cannot yet provide---biological systems have evolved it as homeostatic regulation; the Operon framework operationalizes it through the morphogen-epiplexity coupling.
+Morphogen-driven adaptation then becomes \textbf{epistemic optimization}: the system senses when its topology's knowledge properties are mismatched to the task and restructures accordingly. An independent topology ($\otimes$) failing on a sequential task triggers convergence to centralized coordination ($\circ$); a centralized topology bottlenecking on a parallelizable task triggers distribution to independent execution. This is the adaptive capability that purely empirical approaches \cite{kim2025scaling} identify as necessary but cannot yet provide---biological systems have evolved it as homeostatic regulation; the Operon framework operationalizes it through the morphogen--stagnation coupling.
 
 Recent work on unifying epistemic and temporal logic for distributed system verification suggests that these dynamic epistemic properties may be mechanically verifiable, opening a path toward formally certified adaptive agent topologies.

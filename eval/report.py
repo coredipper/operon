@@ -40,11 +40,11 @@ class Aggregate:
 
 
 def _percent(value: float) -> str:
-    return f"{value * 100:.1f}\\\\%"
+    return f"{value * 100:.1f}\\%"
 
 
 def _percent_ci(low: float, high: float) -> str:
-    return f"[{low * 100:.1f}, {high * 100:.1f}]\\\\%"
+    return f"[{low * 100:.1f}, {high * 100:.1f}]\\%"
 
 
 def _load_results(path: Path) -> dict:

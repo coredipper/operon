@@ -1,138 +1,60 @@
 \section{Conclusion}\label{sec:conclusion}
 
-The transition from ``Prompt Engineering'' to ``Agentic Engineering'' requires moving beyond component-level
-optimization toward principled architectural design. Current methodologies often lack the formal foundations
-needed to reason about system-level properties like termination, error suppression, and graceful degradation.
+Moving from ``Prompt Engineering'' to principled ``Agentic Engineering'' requires shifting focus from
+individual prompt heuristics to network topology, interface boundaries, and verifiable invariants.
+Drawing on systems biology, Applied Category Theory, and Michael Levin's framing of natural, synthetic,
+and hybrid embodiments as interfaces into substrate-independent pattern spaces~\cite{levin2026ingressing},
+this monograph has developed a disciplined interface theory for robust agentic control.
 
-In this paper, we have argued that Gene Regulatory Networks (GRNs) provide a useful source of control motifs
-for distributed, stochastic information processing. By expressing selected biological and software components
-within a shared interface language from Applied Category Theory, we derived a corresponding suite of design
-patterns. The result is a modeling and design framework, not a claim that biological and software systems are
-identical in mechanism:
-
-\subsection*{Core Contributions}
+\subsection*{Summary of Core Contributions}
 
 \begin{enumerate}[leftmargin=*]
-\item \textbf{Robustness via Topology:} The Coherent Feed-Forward Loop provides error suppression proportional
-to $(1-\rho)$, where $\rho$ is the correlation between component error modes. We make precise the conditions
-under which topological redundancy provides genuine safety benefits: highly correlated generator/verifier
-pairs yield limited improvement, while more heterogeneous pairs can suppress errors more effectively. The
-topology is necessary but not sufficient; component diversity determines actual error suppression.
+\item \textbf{Functorial Semantics of Pattern Realization (\S\ref{sec:mapping}--\S\ref{sec:operad}):}
+Modeling patterns as typed wiring specifications paired with invariant obligations
+$\mathcal{P} = (D, \mathcal{K})$ and embodiments as strict or lax realization functors
+$\Phi\colon \mathcal{P} \to \mathcal{S}_{\mathsf{Nat}/\mathsf{Art}/\mathsf{Hyb}}$ explains both
+substrate-independent structural ``free lunches'' (Proposition~\ref{prop:substrate-independence}) and
+their quantitative degradation under realistic failure modes---most notably correlated errors $\rho$ in
+conjunctive verification gates (Theorem~\ref{thm:cffl-error-suppression}).
 
-\item \textbf{Adaptive Immunity:} We formalize the Self/Non-Self distinction as a \textbf{Provenance Functor}
-$\mathcal{P}: \mathbf{Msg} \to \mathbf{Trust}$ with structurally-enforced labels. The Trust-Gated Lens
-provides resistance to content-level trust forgery by ensuring that content-based attacks cannot elevate provenance. This extends
-the Prion metaphor into a full immunological framework with MHC-like tagging, negative selection during
-training, and regulatory suppression of conflicting sources.
+\item \textbf{Bi-Temporal Epistemic Light Cones and Scaling Bounds (\S\ref{sec:coalgebra}, \S\ref{sec:epistemic-topology-section}):}
+Augmenting coalgebraic state with valid and record time axes $(t_v, t_r)$ and deriving Kripke accessibility
+partitions $\sim_i^{(t_v, t_r)}$ directly from optic-filtered wiring observations formalizes an agent's
+cognitive light cone (Definition~\ref{def:cognitive-light-cone}). Four scaling theorems---error
+amplification, sequential handoff penalty via the Data Processing Inequality, parallel acceleration under
+epistemic independence, and decentralized tool-discovery tax---provide actionable architectural bounds
+qualitatively consistent with empirical multi-agent evaluations~\cite{kim2025scaling}.
 
-\item \textbf{Epistemic Health:} The formalization of \textbf{Epiplexity} (Bayesian Surprise) as a metric for
-detecting ``epistemic starvation.'' We provide an operational approximation using embedding similarity and
-conditional perplexity, with windowed detection to distinguish task completion from pathological loops.
-This connects agent dynamics to the Free Energy Principle: healthy agents minimize surprise through learning
-or effective action; stagnant agents do neither.
+\item \textbf{Structural Control Motifs and Equational Rewriting (\S\ref{sec:pathology}--\S\ref{sec:multi-cellular}, \S\ref{sec:optimization}):}
+Focusing strictly on motifs with genuine topological or dynamical payoff---conjunctive verification,
+decaying-signal quorum sensing, chaperone refolding, metabolic priority gating, two-signal surveillance
+with surface-novelty stagnation checks, representation barriers, and graph morphogen diffusion---avoids
+forced organelle roleplay (Remark~\ref{rem:organelle-boundary}). Cost-annotated diagram rewrites are
+justified directly by zero-morphism elimination and symmetric monoidal braiding axioms
+(Theorem~\ref{thm:optimization-soundness}).
 
-\item \textbf{Metabolic Intelligence:} The reframing of the Runtime from passive budget to active
-\textbf{Cognitive Control Policy}. Drawing on MIPS (Mitochondrial Information Processing System), we
-distinguish fast interventions (Apoptosis via mPTP-like triggers) from slow interventions (Retrograde
-Responses that reshape agent phenotype across sessions). The Runtime governs reasoning \textit{quality}
-through the Metabolic-Epigenetic Coupling: low-budget states ``methylate'' expensive context, forcing
-efficient phenotypes.
-
-\item \textbf{Multi-Cellular Organization:} The extension from single-agent to multi-agent systems using
-developmental biology. Agent phenotypes arise from differential context (epigenome) on shared weights (genome).
-Morphogen gradients (shared context variables) enable coordination without central control. Tissue boundaries
-enforce security isolation. This reframes ``how many agents?'' as ``what is the developmental program?''
-
-\item \textbf{Homeostasis:} Continuous self-repair through three modalities: Structural (Chaperone Loop with
-error-context feedback), Metabolic (Apoptosis + Regeneration with state summarization), and Cognitive
-(Autophagy via sleep/wake cycles). Most frameworks focus on Action; biology equally prioritizes Maintenance.
-
-\item \textbf{Evolutionary Dynamics:} The Vermeij Trend predicts that agentic architectures face three
-selective pressures: adversarial robustness (Red Queen dynamics with attackers), task complexity
-(environmental pressure toward ``aerobic'' multi-step reasoning), and resource efficiency (metabolic
-selection toward the Pareto frontier). In our framing, these pressures motivate architectures that balance
-immune defense, task complexity, and metabolic regulation rather than treating those concerns as separable add-ons.
-
-\item \textbf{Wire-Level Optics:} Prism optics enable conditional type-based routing (receptor specificity),
-Traversal optics enable batch processing (polymerase processivity), and DenatureFilters provide
-anti-injection sanitization---all composable on the same wire.
-
-\item \textbf{Morphogen Diffusion:} A discrete-time dynamical system on the agent graph produces spatially
-varying concentration profiles, enabling position-dependent coordination without central control or global
-state sharing.
-
-\item \textbf{Composable Coalgebras:} The coalgebraic formalism is made explicit with parallel and sequential
-composition, full transition traces, and observational equivalence criteria, enabling structured comparison
-of agent implementations.
-
-\item \textbf{Epistemic Topology:} Kripke-style knowledge operators ($K_i$, $E_G$, $C_G$, $D_G$) derived
-from wiring diagram structure yield four predictive theorems for multi-agent scaling---error amplification,
-sequential penalty, parallel acceleration, tool density---and these theorems are qualitatively consistent
-with empirical results from large-scale architecture evaluations~\cite{kim2025scaling}.
-
-\item \textbf{Capability-Gated Tool Acquisition:} The Plasmid Registry implements Horizontal Gene Transfer
-with capability gating, preventing privilege escalation when agents dynamically acquire tools.
-
-\item \textbf{Diagram Optimization via Categorical Rewriting:} Cost annotations enrich the wiring category
-over the resource monoid $(\mathcal{R}, +, 0)$, making resource consumption a first-class compositional concept.
-Rewriting passes---dead wire elimination, parallel grouping, cost-order scheduling---are endofunctors
-that preserve input-output observational equivalence while improving resource utilization. The ResourceAwareExecutor
-gates module execution on MetabolicState, connecting diagram optimization to the metabolic intelligence
-framework: under ATP depletion, non-essential pathway branches are downregulated, mirroring cellular
-starvation responses.
+\item \textbf{Streamlined Reference Implementation and Empirical Candor (\S\ref{sec:discussion}, \S\ref{sec:implementation}--\S\ref{sec:convergence}):}
+The \texttt{operon-ai} implementation and companion benchmarks~\cite{banu2026benchmarks,banu2026reflective,banu2026harness}
+establish an honest empirical boundary: deterministic structural invariants transfer unconditionally across
+substrates and compilers, signal-dependent monitors depend on representation quality, and biological
+abstractions earn their keep as composable control structure rather than superior search algorithms.
 \end{enumerate}
-
-\subsection*{The Structural Foundation}
-
-The correspondence rests on the category $\mathbf{Poly}$ of polynomial functors as a language for typed
-interfaces. Within that language, biological and software components at several scales---genes and agent
-capabilities, cells and agent runtimes, tissues and multi-agent subsystems---can be modeled as interfaces
-$(O, I)$ consuming observations and producing actions. The Operad of Wiring Diagrams
-provides the grammar for composition, with type-checking at the topological level preventing classes of
-runtime errors. The Metabolic Coalgebra enriches this with resource constraints, providing a decidable
-termination criterion when costs are strictly decreasing and regeneration is excluded (or separately bounded).
-The Provenance Functor layers trust semantics onto message flow, providing a structural account of
-trust-gated resistance to content-level trust forgery.
-
-\subsection*{Implications}
-
-The Operon framework should be read as a structured design language for robust agent architectures. Its
-value is that some biological analogies can be made precise enough to guide implementation: topology
-constrains coordination, resource models constrain execution, and provenance labels constrain trust
-elevation.
-
-The correspondence is therefore neither a loose metaphor nor a full biological equivalence. It is a
-disciplined abstraction that makes a subset of biologically inspired design patterns precise enough to
-analyze and implement, as demonstrated by the reference implementation.
-
-The epistemic-topology formalization is qualitatively consistent with external scaling evidence such as
-Kim et al.~\cite{kim2025scaling}, but it does not by itself constitute complete empirical validation of the
-framework. The connection between morphogen-driven topology switching and epistemic optimization instead
-suggests a path toward more formally analyzed adaptive multi-agent systems, where topological transitions
-can be justified under explicit epistemic and resource assumptions.
-
-\subsection*{The Six-Layer Arc}
-
-The six-layer progression demonstrates that the biological analogy extends beyond structural safety into temporal reasoning, adaptive behavior, and cognitive development:
-
-\begin{enumerate}[leftmargin=*]
-\item \textbf{Structure:} Typed wiring diagrams, topology advice, pattern-first API.
-\item \textbf{Memory:} Bi-temporal facts with dual time axes; auditable substrate integration with three-layer context model.
-\item \textbf{Adaptation:} Pattern libraries for evolutionary template memory; watcher with three-category signal taxonomy (epistemic/somatic/species); intervention-count convergence signal grounded in Hao et al.~\cite{hao2026bigmas}; experience-driven adaptive assembly.
-\item \textbf{Cognition:} System A/B cognitive mode annotations per Dupoux et al.~\cite{dupoux2026learning}; sleep consolidation with counterfactual replay; social learning with epistemic vigilance (trust-weighted template exchange); curiosity signals for intrinsic motivation.
-\item \textbf{Development:} Critical periods that close as organisms mature; capability gating via developmental stage on tool acquisition; teacher-learner scaffolding.
-\item \textbf{Integration:} Cross-subsystem integration tests; memory adapters bridging histone and episodic memory into the bi-temporal store; paper and documentation finalization.
-\end{enumerate}
-
-Each layer assumes the previous one is stable. The progression from structural safety to temporal epistemics to adaptive cognition to developmental staging is not arbitrary---it mirrors the biological sequence from genome (fixed structure) through epigenetics (learned bias) to neural development (plastic then crystallizing).
 
 \subsection*{Future Work}
 
-Several directions remain open:
+Four directions remain open:
 \begin{itemize}[leftmargin=*]
-\item \textbf{Broader Convergence Targets:} The adapter architecture in \S\ref{sec:convergence} integrates five external systems (A-Evolve, AnimaWorks~\cite{animaworks}, AsyncThink, Ralph/DeerFlow/Swarms~\cite{swarms}, and Operon-native topologies) under four TLA+-verified safety invariants. Extending coverage to additional orchestration targets and measuring cross-framework trust monotonicity at production scale remain open.
-\item \textbf{Production Benchmarks:} Validation on real LLM outputs at scale via BFCL and AgentDojo evaluation harnesses, measuring both reliability and the impact of adaptive assembly on task performance.
-\item \textbf{Adversarial Robustness:} Red-team evaluation of immune evasion vectors and development of continuous adaptation mechanisms.
-\item \textbf{Distributed Diffusion:} Extending morphogen fields to distributed multi-process deployments with eventual consistency.
-\item \textbf{Learned Rewriting Rules:} Learning diagram optimization rules from execution traces, connecting to program synthesis and equality saturation.
+\item \textbf{Full Categorical Formalization of Levin (2026):} Developing a dedicated standalone treatment
+of functorial pattern spaces, laxator metrics, polycomputing fibers, and multiscale cognitive light cones
+across biological, synthetic, and hybrid systems.
+\item \textbf{Future Engagement with Non-Physicalist Consciousness Claims:} While the present work adopts
+\emph{methodological structuralism} and brackets phenomenal consciousness, a dedicated follow-up study is
+planned to engage directly with Levin's broader non-physicalist claims in~\cite{levin2026ingressing}---examining
+how (and whether) coalgebraic invariants, observer-relative light cones, and Whiteheadian ingression connect
+to philosophical theories of diverse subjective experience and moral patienthood.
+\item \textbf{Production-Scale Validation and Distributed Diffusion:} Extending multi-process morphogen
+fields with eventual consistency and evaluating adaptive light-cone switching on live production agent
+workloads.
+\item \textbf{Coinductive Equivalence and Learned Rewrites:} Generalizing finite-trace equivalence testing
+to coinductive bisimulation checks and trace-guided equational diagram optimization.
 \end{itemize}

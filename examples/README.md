@@ -1,8 +1,30 @@
 # Operon Examples
 
-This directory contains 108 runnable numbered examples demonstrating the
-`operon_ai` library, progressing from basic concepts to complete
-LLM-powered cell simulations.
+## Core 12 Canonical Examples (Start Here — v0.40+)
+
+If you are new to Operon, start with these 12 focused examples spanning the five canonical layers (older numbered examples remain preserved below for historical reference):
+
+| # | Example | Concept / Layer |
+|---|---|---|
+| 1 | [`123_functorial_ingression_and_light_cones.py`](123_functorial_ingression_and_light_cones.py) | `PatternSpec`, strict vs. lax `Realization`, `PolycomputingFiber`, `CognitiveLightCone` |
+| 2 | [`66_epistemic_topology.py`](66_epistemic_topology.py) | Epistemic observation partitions & the 4 multi-agent scaling bounds |
+| 3 | [`67_pattern_first_api.py`](67_pattern_first_api.py) | `advise_topology`, `reviewer_gate` (CFFL), `specialist_swarm` |
+| 4 | [`68_skill_organism_runtime.py`](68_skill_organism_runtime.py) | `skill_organism` composable runtime with fast/deep models & telemetry |
+| 5 | [`69_bitemporal_memory.py`](69_bitemporal_memory.py) | Append-only valid-time vs. record-time memory with retroactive corrections |
+| 6 | [`70_bitemporal_compliance_audit.py`](70_bitemporal_compliance_audit.py) | Point-in-time belief-state reconstruction $K_i^{(t_v, t_r)}$ |
+| 7 | [`71_bitemporal_skill_organism.py`](71_bitemporal_skill_organism.py) | Multi-stage organism backed by a shared `BiTemporalMemory` substrate |
+| 8 | [`59_plasmid_registry.py`](59_plasmid_registry.py) | Capability-gated dynamic tool acquisition (`PlasmidRegistry`) |
+| 9 | [`60_denaturation_layers.py`](60_denaturation_layers.py) | Wire-level representation barriers (`BarrierFilter` / `StripMarkupFilter` / `NormalizeFilter`) |
+| 10 | [`61_coalgebraic_state_machines.py`](61_coalgebraic_state_machines.py) | Composable `Coalgebra` state machines & finite-trace bisimulation |
+| 11 | [`62_morphogen_diffusion.py`](62_morphogen_diffusion.py) | Graph reaction--diffusion `DiffusionField` coordination |
+| 12 | [`63_optic_wiring.py`](63_optic_wiring.py) | Wire-level `PrismOptic` and `TraversalOptic` routing |
+
+---
+
+## Historical & Extended Examples Index
+
+This directory also preserves the full numbered sequence of examples demonstrating
+`operon_ai` across experimental orchestration and convergence layers:
 
 ## Recommended Starting Points
 
