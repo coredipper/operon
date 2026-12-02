@@ -1,142 +1,170 @@
-\section{Embodiments as Pointer Functors: Strict Ingression vs.\ Lax Degradation}\label{sec:p7-ingression}
+\section{Embodiments as Realization Functors: Exact Ingression vs.\ Defect Bounds}\label{sec:p7-ingression}
 
-We now answer \textbf{Q2} and \textbf{Q3}: what does it mean for a biological embryo, an LLM agent
-harness, or a neuro-symbolic hybrid to ``point into'' a pattern specification $\mathcal{P}$, and when do
-Levin's structural ``free lunches'' hold?
+We now answer \textbf{Q2} (top-down semantics) and \textbf{Q3}: what makes a biological tissue, an LLM
+agent harness, or a neuro-symbolic composite a well-typed realization of $\mathcal{P}$, and when do
+structural ``free lunches'' hold?
 
-\subsection{Natural, Synthetic, and Hybrid Substrate Categories}
+\subsection{Symmetric Monoidal Substrate Categories and Defect-Indexed Realizations}
 
-Following Marom et al.~\cite{marom2026category} and Levin~\cite{levin2026ingressing}, we consider concrete
-substrate categories, each equipped with a behavioral forgetful functor $U\colon \mathcal{S} \to \mathbf{Coalg}(\mathbf{Poly})$:
+Following Marom et al.~\cite{marom2026category} and Levin~\cite{levin2026ingressing}, we model concrete
+execution domains as symmetric monoidal categories $(\mathcal{S}, \otimes, I)$ equipped with a symmetric
+monoidal behavioral functor $U\colon (\mathcal{S}, \otimes, I) \to (\mathbf{Coalg}(\mathbf{Poly}), \otimes, \mathbf{1})$
+(enriching over Markov kernels when transitions are stochastic):
 \begin{itemize}[leftmargin=*]
-\item $\mathcal{S}_{\mathsf{Nat}}$: biological realizations (gene regulatory networks, bioelectric cell
-collectives, organoids, synthetic biobots);
-\item $\mathcal{S}_{\mathsf{Art}}$: engineered software realizations (Python/LLM harnesses, LangGraph
-execution graphs, deterministic tool runtimes); and
-\item $\mathcal{S}_{\mathsf{Hyb}}$: hybrid embodiments combining heterogeneous substrates (neuro-symbolic
-endosymbiosis $\mathrm{Tr}(\mathrm{LLM} \circ \mathrm{REPL})$, human-in-the-loop verification gates, or
-bio-digital interfaces).
+\item $(\mathcal{S}_{\mathsf{Nat}}, \otimes, I)$: biological substrates (gene regulatory networks,
+bioelectric cell collectives, organoids, synthetic biobots), where $\otimes$ is parallel co-culture or
+concurrent pathway execution and $I$ is the trivial ambient interface;
+\item $(\mathcal{S}_{\mathsf{Art}}, \otimes, I)$: engineered software substrates (Python/LLM harnesses,
+LangGraph state graphs, deterministic tool runtimes), where $\otimes$ is concurrent module execution over
+product state spaces and $I$ is the unit state/port interface; and
+\item $(\mathcal{S}_{\mathsf{Hyb}}, \otimes, I)$: hybrid embodiments coupling heterogeneous carriers
+(neuro-symbolic loops $\mathrm{Tr}(\mathrm{LLM} \circ \mathrm{REPL})$, human-in-the-loop gates, or
+bio-digital closed-loop controllers).
 \end{itemize}
 
-\begin{definition}[Embodiment / Pointer as a Realization Functor]\label{def:p7-realization}
-An \emph{embodiment} (or \emph{pointer}) realizing a pattern specification $\mathcal{P} = (D, \mathcal{A}, \mathcal{K})$
-in substrate $\mathcal{S}$ is a lax monoidal functor
+\begin{definition}[Functorial Realization and Quantitative Defect Profile]\label{def:p7-realization}
+Given a pattern specification $\mathcal{P} = (D, \mathcal{A}, \mathcal{K})$ with generated syntax
+$\mathbf{Syn}(D)$ and a symmetric monoidal substrate $(\mathcal{S}, \otimes, I)$, a \emph{realization}
+(or \emph{pointer}) of $\mathcal{P}$ in $\mathcal{S}$ is a symmetric monoidal functor
 \[
-\Phi\colon D \longrightarrow \mathcal{S}
+\Phi\colon \mathbf{Syn}(D) \longrightarrow \mathcal{S}
 \]
-mapping each abstract module $m \in M$ to a concrete substrate component $\Phi(m) \in \mathcal{S}$ and
-each wire $w \in W$ to an interaction channel $\Phi(w)$, together with a \emph{laxator} $\lambda_\Phi$
-recording the discrepancy between ideal operadic composition in $D$ and realized composition in $\mathcal{S}$.
-We say $\Phi$ is \emph{strict on obligation $k \in \mathcal{K}$} if every axiom $a \in \mathcal{A}$
-invoked by $k$'s derivation holds identically in $\Phi(D)$ ($\lambda_\Phi|_k = \mathrm{id}$).
+mapping port lists to substrate interfaces, generating boxes $m \in M$ to concrete components $\Phi(m)$,
+and the composite presentation $[D]$ to $\Phi([D]) \in \mathcal{S}$ (abbreviated $\Phi(D)$), equipped with
+an \emph{axiom-indexed defect profile}
+\[
+\vec{\delta}_\Phi \;=\; \bigl(\delta_a(\Phi)\bigr)_{a \in \mathcal{A}} \;\in\; \mathbb{R}_{\ge 0}^{\mathcal{A}},
+\]
+where $\delta_a(\Phi) = 0$ iff semantic axiom $a \in \mathcal{A}$ holds identically in $\Phi(D)$. For an
+invariant obligation $k \in \mathcal{K}$ invoking $\mathcal{A}(k) \subseteq \mathcal{A}$, let
+$\delta_k(\Phi) := \max_{a \in \mathcal{A}(k)} \delta_a(\Phi)$ (with $\max \emptyset := 0$). We say $\Phi$
+is \emph{exact (strict) on $k$} if $\delta_k(\Phi) = 0$, and \emph{$\varepsilon$-approximate on $k$} if
+$\delta_k(\Phi) \le \varepsilon$.
 \end{definition}
 
-In \textsc{ArchAgents} terms~\cite{delosriscos2026categorical}, the pair $(\mathcal{P}, \Phi)$ yields an
-Architecture triple $(D, \mathcal{K}, \Phi)$: syntax $D$, certified structural knowledge $\mathcal{K}$,
-and deployment map $\Phi$.
+\begin{remark}[Categorical Distinction Among Defect Channels]\label{rem:p7-defect-types}
+Indexing defects by $a \in \mathcal{A}$ avoids conflating categorically distinct failure mechanisms under a
+single ``monoidal laxator'' label:
+(i)~\emph{parallel stochastic coupling} ($\delta_{\mathrm{ind}}(\Phi) = |\rho|$) arises when $\mathcal{S}$
+factors through a Markov category and shared latent context replaces an independent product kernel
+$\Phi(m_1) \otimes \Phi(m_2)$ by a correlated joint kernel (failure of strong monoidality on joint
+distributions);
+(ii)~\emph{serial channel loss} ($\delta_{\mathrm{ser}}(\Phi) = \Delta I$) occurs along ordinary serial
+composition $\Phi(g \circ f) = \Phi(g) \circ \Phi(f)$ as a quantitative/enriched data-processing slack on
+wires; and
+(iii)~\emph{readout compression} ($\delta_{\mathrm{emb}}(\Phi)$) measures metric distortion of an
+individual observation morphism rather than a compositional discrepancy.
+\end{remark}
 
-\begin{figure}[h]
+\begin{figure}[t]
 \centering
-\begin{tikzpicture}[>=Latex, node distance=18mm]
-  \node[draw, rounded corners, align=center, fill=blue!6, minimum width=38mm, minimum height=12mm] (P)
-    {\textbf{Pattern Space} $\mathcal{P}=(D,\mathcal{A},\mathcal{K})$\\{\footnotesize Wiring + Replayable Invariants}};
-  \node[draw, rounded corners, align=center, fill=green!6, below left=16mm and 10mm of P, minimum width=34mm] (Nat)
-    {$\mathcal{S}_{\mathsf{Nat}}$\\{\footnotesize GRNs / Biobots}};
-  \node[draw, rounded corners, align=center, fill=orange!8, below=16mm of P, minimum width=34mm] (Art)
+\begin{tikzpicture}[>=Latex]
+  \node[draw, rounded corners, align=center, fill=blue!6, minimum width=54mm, minimum height=12mm] (P) at (0, 0)
+    {\textbf{Pattern Space} $\mathcal{P}=(D,\mathcal{A},\mathcal{K})$\\{\small Free SMC $\mathbf{Syn}(D)$ + Invariants}};
+  \node[draw, rounded corners, align=center, fill=green!6, minimum width=36mm, minimum height=11mm] (Nat) at (-5.0, -2.2)
+    {$\mathcal{S}_{\mathsf{Nat}}$\\{\footnotesize GRNs / Biobots $X$}};
+  \node[draw, rounded corners, align=center, fill=orange!8, minimum width=36mm, minimum height=11mm] (Art) at (0, -2.2)
     {$\mathcal{S}_{\mathsf{Art}}$\\{\footnotesize LLM Harnesses}};
-  \node[draw, rounded corners, align=center, fill=purple!6, below right=16mm and 10mm of P, minimum width=34mm] (Hyb)
+  \node[draw, rounded corners, align=center, fill=purple!6, minimum width=38mm, minimum height=11mm] (Hyb) at (5.0, -2.2)
     {$\mathcal{S}_{\mathsf{Hyb}}$\\{\footnotesize Neuro-Symbolic / Hybrid}};
-  \node[draw, rounded corners, align=center, fill=gray!8, below=14mm of Art, minimum width=44mm] (Target)
+  \node[draw, rounded corners, align=center, fill=gray!8, minimum width=48mm, minimum height=9mm] (Target) at (0, -4.1)
     {$\mathcal{S}'_{\mathsf{Art}}$ {\footnotesize (e.g., LangGraph / A2A)}};
 
-  \draw[->] (P) -- node[left, xshift=-2pt]{\small $\Phi_{\mathsf{Nat}}$} (Nat);
-  \draw[->] (P) -- node[right]{\small $\Phi_{\mathsf{Art}}$} (Art);
-  \draw[->] (P) -- node[right, xshift=2pt]{\small $\Phi_{\mathsf{Hyb}}$} (Hyb);
-  \draw[->] (Art) -- node[right]{\small $F$ (CompilerFunctor)} (Target);
-  \draw[->, dashed] (P.south west) to[out=-135, in=180, looseness=1.15] node[left, pos=0.65]{\footnotesize $F \circ \Phi_{\mathsf{Art}}$} (Target.west);
+  \draw[->] ([xshift=-14mm]P.south) -- node[below right, inner sep=2pt, pos=0.45]{\small $\Phi_{\mathsf{Nat}}$} ([xshift=6mm]Nat.north);
+  \draw[->, densely dotted, thick] ([xshift=-6mm]Nat.north) to[out=95, in=180] node[above left, inner sep=3pt, pos=0.52]{\footnotesize $\mathrm{Fib}_\varepsilon(X)$ (bottom-up)} (P.west);
+  \draw[->] (P.south) -- node[left, inner sep=2.5pt, pos=0.48]{\small $\Phi_{\mathsf{Art}}$} (Art.north);
+  \draw[->] ([xshift=16mm]P.south) -- node[above right, inner sep=2pt, pos=0.48]{\small $\Phi_{\mathsf{Hyb}}$} ([xshift=-4mm]Hyb.north);
+  \draw[->] (Art.south) -- node[left, inner sep=2.5pt, pos=0.48]{\small $F$ {\footnotesize (Compiler)}} (Target.north);
+  \draw[->, dashed] ([xshift=10mm]P.south) .. controls (2.55, -1.45) and (2.55, -3.05) .. node[right, inner sep=3pt, pos=0.77]{\footnotesize $F \circ \Phi_{\mathsf{Art}}$} ([xshift=14mm]Target.north);
 \end{tikzpicture}
-\caption{Functorial Ingression. Natural, synthetic, and hybrid embodiments realize the same pattern
-specification $\mathcal{P}$ via pointer functors $\Phi$. Strict compiler functors $F$ preserve replayed
-$\mathcal{K}$-certificates by functor composition.}
+\caption{Bi-directional Pattern Ingression and Compiler Portability. Downward functors
+$\Phi\colon \mathbf{Syn}(D) \to \mathcal{S}$ compile specifications into substrates (preserved across
+strict compilers $F$ via $F \circ \Phi$), while upward ingression fibers $\mathrm{Fib}_\varepsilon(X)$
+identify unselected patterns realized by an unprogrammed assembly $X$.}
 \label{fig:p7-ingression}
 \end{figure}
 
-\subsection{Strict Transfer (``Free Lunches'') vs.\ Quantitative Laxator Degradation}
+\subsection{Exact Transfer (``Free Lunches'') vs.\ Quantitative Degradation}
 
-The distinction between strict and lax realization gives Levin's ``free lunch'' claim a sharp,
-falsifiable mathematical boundary.
-
-\begin{theorem}[Strict Ingression and Compiler Portability]\label{thm:p7-strict}
-Let $\mathcal{P} = (D, \mathcal{A}, \mathcal{K})$ be a pattern specification and $\Phi\colon D \to \mathcal{S}$
-a realization functor that is strict on certificate $k = (\tau, \sigma, \mathrm{evds}) \in \mathcal{K}$. Then:
+\begin{theorem}[Exact Ingression and Compiler Portability]\label{thm:p7-strict}
+Let $\mathcal{P} = (D, \mathcal{A}, \mathcal{K})$ be a pattern specification and
+$\Phi\colon \mathbf{Syn}(D) \to \mathcal{S}$ a realization functor that is exact on obligation
+$k = (\tau, \sigma, \mathrm{evds}) \in \mathcal{K}$ ($\delta_k(\Phi) = 0$). Then:
 \begin{enumerate}[leftmargin=*]
-\item \textbf{Substrate-independent free lunch:} The guarantee $\tau$ holds in $\Phi(D)$ via direct
-replay of $\mathrm{evds}$ on $\Phi(\sigma)$, independently of whether $\mathcal{S}$ is natural, synthetic,
-or hybrid, and without task-specific parameter search or retraining.
-\item \textbf{Functorial portability:} For any strict compiler functor $F\colon \mathcal{S} \to \mathcal{S}'$
-preserving the parameter map $\sigma$, the composite realization $F \circ \Phi$ satisfies $k$ identically
-(reproducing Proposition~5.1 of~\cite{delosriscos2026categorical}).
+\item \textbf{Substrate-independent free lunch:} The guarantee $\tau$ holds in $\Phi(D)$ via direct replay
+of $\mathrm{evds}(\Phi(\sigma))$ across $\mathcal{S}_{\mathsf{Nat}}$, $\mathcal{S}_{\mathsf{Art}}$, or
+$\mathcal{S}_{\mathsf{Hyb}}$ without task-specific parameter search or retraining.
+\item \textbf{Functorial portability:} For any symmetric monoidal compiler functor
+$F\colon \mathcal{S} \to \mathcal{S}'$ that is non-expansive on $\mathcal{A}(k)$
+($\delta_a(F \circ \Phi) \le \delta_a(\Phi)$) and preserves $\sigma$, the composite realization
+$F \circ \Phi\colon \mathbf{Syn}(D) \to \mathcal{S}'$ is exact on $k$ and replays $\mathrm{evds}$
+identically (recovering Proposition~5.1 of~\cite{delosriscos2026categorical}).
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-Because $\Phi$ is strict on $k$, the structural axioms in $\mathcal{A}$ required for $\mathrm{evds}$ are
-satisfied by $\Phi(D)$ and the bound parameters $\Phi(\sigma)$ lie in the valid domain of $\mathrm{evds}$.
-Evaluating $\mathrm{evds}(\Phi(\sigma))$ therefore reproduces a valid proof witness for $\tau$ in
-$\mathcal{S}$. If $F\colon \mathcal{S} \to \mathcal{S}'$ is strict and preserves $\sigma$, then
-$(F \circ \Phi)(\sigma)$ satisfies the identical algebraic conditions, so $\mathrm{evds}((F\circ\Phi)(\sigma))$
-succeeds without re-derivation.
+Since $\delta_k(\Phi) = 0$, every axiom $a \in \mathcal{A}(k)$ holds identically in $\Phi(D)$ and the
+realized parameters $\Phi(\sigma)$ satisfy the preconditions of the deterministic verifier $\mathrm{evds}$,
+producing a valid witness for $\tau$. Under a symmetric monoidal functor $F\colon \mathcal{S} \to \mathcal{S}'$
+with $\delta_a(F \circ \Phi) \le \delta_a(\Phi) = 0$, we have $\delta_k(F \circ \Phi) = 0$ and
+$(F \circ \Phi)(\sigma) = F(\Phi(\sigma))$ preserves the algebraic witness conditions identically.
 \end{proof}
 
-Conversely, real physical and stochastic LLM substrates rarely satisfy every ideal axiom strictly. The
-strength of the lax-functor formalism is that axiom violations do not merely break the analogy
-qualitatively---they yield explicit \emph{degradation bounds} parameterized by the laxator $\lambda_\Phi$.
+When noisy physical or LLM substrates violate ideal axioms ($\delta_a(\Phi) > 0$), structural guarantees do
+not vanish arbitrarily; instead, they degrade according to explicit quantitative bounds:
 
-\begin{theorem}[Quantitative Laxator Degradation]\label{thm:p7-lax}
-Suppose $\Phi\colon D \to \mathcal{S}$ realizes $\mathcal{P}$ laxly on a specific axiom $a \in \mathcal{A}$.
-Then the structural free lunch degrades quantitatively as a function of the corresponding laxator defect:
+\begin{theorem}[Quantitative Defect Degradation]\label{thm:p7-lax}
+Let $\Phi\colon \mathbf{Syn}(D) \to \mathcal{S}$ be an approximate realization of $\mathcal{P}$ with
+defect profile $\vec{\delta}_\Phi$:
 \begin{enumerate}[leftmargin=*]
-\item \textbf{Conjunctive Verification (Failure-Independence Laxity $\rho$):} In a CFFL verification gate
-with generator error probability $p$ and verifier miss probability $q$, ideal parallel independence
-($\lambda_\Phi = 0$) yields $P(\mathrm{Fail}) = pq$. Under realized Bernoulli error correlation $\rho$
-between generator and verifier (e.g., shared model family or prompt bias~\cite{knight1986}),
+\item \textbf{Conjunctive Verification ($\delta_{\mathrm{ind}}(\Phi) = |\rho|$):} In a CFFL gate with
+generator error rate $p \in (0,1)$ and verifier miss rate $q \in (0,1)$, exact independence ($\rho = 0$)
+gives $P(\mathrm{Fail}) = pq$. Under Bernoulli error correlation $\rho$~\cite{knight1986},
 \begin{equation}
 P(\mathrm{Fail}) \;=\; pq + \rho\sqrt{p(1-p)q(1-q)},
 \end{equation}
-bounded by the Fr\'echet--Hoeffding interval $[\max(0,p+q-1),\,\min(p,q)]$. For $p=q$, the multiplicative
-free lunch $p^2$ collapses linearly toward $p$ as $\rho \to 1$.
-\item \textbf{Sequential Composition (Channel-Compression Laxity $\Delta I$):} In a $k$-step sequential
-task split across $h$ inter-agent handoffs, ideal lossless composition ($\Delta I_j = 0$) incurs only
-messaging cost $h \cdot c_{\mathrm{comm}}$. When wire optics or finite context windows compress sender
-state $S_a$ into receiver observation $\mathrm{obs}_b(S_a)$, the Data Processing Inequality yields
-non-negative reconstruction loss
+ranging over the Fr\'echet--Hoeffding interval $[\max(0,p+q-1),\,\min(p,q)]$; for $p=q$, the $p^2$ free
+lunch degrades linearly toward $p$ as $\rho \to 1$.
+\item \textbf{Sequential Handoffs ($\delta_{\mathrm{ser}}(\Phi) = \max_j \Delta I_j$):} Across $h$ serial
+handoffs where wire optic $\mathrm{obs}_b$ compresses sender state $S_a$ relative to task variable $r_j$,
+the Markov chain $r_j \to S_a \to \mathrm{obs}_b(S_a)$ obeys
 \begin{equation}
-\Delta I_j \;=\; I(S_a; r_j) - I\bigl(\mathrm{obs}_b(S_a); r_j\bigr) \;\ge\; 0,
+\Delta I_j \;:=\; I(S_a; r_j) - I\bigl(\mathrm{obs}_b(S_a); r_j\bigr) \;\ge\; 0,
 \end{equation}
-which is strictly positive whenever $\mathrm{obs}_b$ fails to be a sufficient statistic for $r_j$, adding
-superadditive reconstruction overhead across chained handoffs.
-\item \textbf{Signal-Gated Checkpoints (Representation Laxity):} For a two-signal Bayesian stagnation
-monitor whose structural rule combines embedding novelty with conditional perplexity, discrimination
-holds strictly only when the embedding map $\mathbf{e}\colon \mathrm{Msg} \to \mathbb{R}^d$ preserves
-semantic distance; degenerate or hash-based embeddings collapse the novelty channel to noise, inverting
-the structural advantage~\cite{banu2026benchmarks}.
+with $\Delta I_j > 0$ whenever $\mathrm{obs}_b(S_a)$ is not a sufficient statistic of $S_a$ for $r_j$.
+\item \textbf{Novelty-Gated Monitoring ($\delta_{\mathrm{emb}}(\Phi)$):} Let
+$\hat{\mathbf{e}}\colon \mathrm{Msg} \to \mathbb{S}^{d-1}$ be a unit-sphere message embedding driving
+cosine novelty $N_{\hat{\mathbf{e}}}(m, m') := \tfrac{1}{2}(1 - \langle \hat{\mathbf{e}}(m), \hat{\mathbf{e}}(m')\rangle)$
+with stagnation alarm threshold $\tau \in (0, 1)$. For semantically distinct pairs
+$\mathcal{D}_\eta \subseteq \mathrm{Msg}^2$ separated at reference scale $\eta > 2\sqrt{\tau}$, define the
+compression defect
+\[
+\delta_{\mathrm{emb}}(\Phi) \;:=\; \sup_{(m,m') \in \mathcal{D}_\eta} \Bigl(1 - \frac{\|\hat{\mathbf{e}}(m) - \hat{\mathbf{e}}(m')\|_2}{\eta}\Bigr)_+ \;\in\; [0, 1].
+\]
+Then $\inf_{(m,m') \in \mathcal{D}_\eta} N_{\hat{\mathbf{e}}}(m, m') \ge \tfrac{\eta^2}{4}\bigl(1 - \delta_{\mathrm{emb}}(\Phi)\bigr)^2$,
+and any pair compressed beyond $\delta > 1 - 2\sqrt{\tau}/\eta$ yields $N_{\hat{\mathbf{e}}}(m, m') < \tau$,
+triggering false stagnation alarms on genuine progress.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-Part~(1) follows from $\mathbb{E}[XY] = \mathbb{E}[X]\mathbb{E}[Y] + \mathrm{Cov}(X,Y)$ for indicator
-variables $X = \mathbf{1}_{E_{\mathrm{gen}}}$ and $Y = \mathbf{1}_{M_{\mathrm{ver}}}$, with admissible
-$\rho$ fixed by Fr\'echet--Hoeffding bounds. Part~(2) follows directly from the Data Processing Inequality
-on the Markov chain $S_a \to \mathrm{obs}_b(S_a) \to \hat{r}_j$. Part~(3) follows from the dependence of
-$\hat{\mathcal{S}}_t = \alpha \cdot \tfrac{1}{2}(1-\cos(\mathbf{e}_t,\mathbf{e}_{t-1})) + (1-\alpha)\sigma(H_t)$
-on non-degenerate embedding geometry, corroborated empirically in \cite{banu2026benchmarks}.
+Part~(1) follows from $\mathbb{E}[XY] = \mathbb{E}[X]\mathbb{E}[Y] + \mathrm{Cov}(X,Y)$ for
+$X = \mathbf{1}_{E_{\mathrm{gen}}}$, $Y = \mathbf{1}_{M_{\mathrm{ver}}}$, with feasible $\rho$ bounded by
+Fr\'echet--Hoeffding inequalities $\max(0,p+q-1) \le \mathbb{E}[XY] \le \min(p,q)$. Part~(2) is the Data
+Processing Inequality applied to $r_j \to S_a \to \mathrm{obs}_b(S_a)$, with equality iff $r_j \perp S_a \mid \mathrm{obs}_b(S_a)$.
+For Part~(3), since $\|\mathbf{u}\|_2 = \|\mathbf{v}\|_2 = 1$ on $\mathbb{S}^{d-1}$,
+$\|\mathbf{u} - \mathbf{v}\|_2^2 = 2 - 2\langle \mathbf{u}, \mathbf{v}\rangle = 4 N_{\hat{\mathbf{e}}}(m, m')$.
+By definition of $\delta_{\mathrm{emb}}(\Phi)$, every $(m, m') \in \mathcal{D}_\eta$ satisfies
+$\|\hat{\mathbf{e}}(m) - \hat{\mathbf{e}}(m')\|_2 \ge \eta(1 - \delta_{\mathrm{emb}}(\Phi))$, giving
+$N_{\hat{\mathbf{e}}}(m, m') \ge \tfrac{\eta^2}{4}(1 - \delta_{\mathrm{emb}}(\Phi))^2$; conversely, if
+$\|\hat{\mathbf{e}}(m) - \hat{\mathbf{e}}(m')\|_2 = \eta(1 - \delta)$ with $\delta > 1 - 2\sqrt{\tau}/\eta$,
+then $N_{\hat{\mathbf{e}}}(m, m') = \tfrac{\eta^2}{4}(1 - \delta)^2 < \tau$.
 \end{proof}
 
-\begin{remark}[Dissolving the Free-Lunch Paradox]
-Theorems~\ref{thm:p7-strict} and~\ref{thm:p7-lax} explain why Levin's ``free lunches'' are neither
-miraculous nor universally guaranteed. Structural invariants enforced deterministically at the interface
-(checksums, priority queues, channel-bound provenance, decay thresholds) realize $\Phi$ \emph{strictly}
-and transfer across biology, software, and compilers at zero extra search cost. Invariants relying on
-statistical independence or semantic representation realize $\Phi$ \emph{laxly}, and their real-world
-payoff is governed directly by how close $\lambda_\Phi$ stays to zero.
+\begin{remark}[Dissolving the Free-Lunch Controversy]
+Theorems~\ref{thm:p7-strict} and~\ref{thm:p7-lax} render ``Platonic free lunches'' empirically falsifiable:
+deterministic interface invariants ($\delta_k(\Phi) = 0$) transfer intact across biology, software, and
+compilers, whereas statistical or representational motifs degrade continuously with
+$\vec{\delta}_\Phi$---matching the empirical collapse of stagnation monitors when semantic embeddings
+are replaced by hash mocks~\cite{banu2026benchmarks}.
 \end{remark}

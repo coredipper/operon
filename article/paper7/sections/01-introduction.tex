@@ -1,36 +1,41 @@
 \section{Introduction}\label{sec:p7-intro}
 
-Michael Levin's recent treatise \emph{Ingressing Minds: Causal, Non-Physical Patterns In-Form Natural,
+Michael Levin's treatise \emph{Ingressing Minds: Causal, Non-Physical Patterns In-Form Natural,
 Synthetic, and Hybrid Embodiments}~\cite{levin2026ingressing} advances a striking inversion of standard
 reductionist thinking across developmental biology and artificial intelligence. Drawing on synthetic
-morphology (such as Xenobots and Anthrobots exhibiting coherent anatomical and behavioral competencies
-without evolutionary selection for those novel forms) and his earlier TAME framework~\cite{levin2022tame},
+morphology---such as Xenobots and Anthrobots exhibiting coherent anatomical and behavioral competencies
+without evolutionary selection for those novel forms---and his earlier TAME framework~\cite{levin2022tame},
 Levin argues that:
 \begin{enumerate}[leftmargin=*]
-\item Structural, mathematical, and behavioral regularities inhabit a structured, substrate-independent
+\item Structural, mathematical, and goal-directed regularities inhabit a structured, substrate-independent
 space of patterns (``Platonic space'').
-\item Physical architectures---whether embryos, cellular tissues, synthetic biobots, or engineered AI
-harnesses---act as \emph{pointers} or \emph{interfaces} that channel (``ingress'') patterns from that
-space into concrete physical execution.
-\item Because these patterns carry pre-existing relational and dynamical invariants, compliant embodiments
-obtain organizational \emph{free lunches} without re-deriving or evolving every consequence from scratch.
+\item Physical architectures---whether embryos, cellular collectives, synthetic biobots, minimal algorithms,
+or engineered AI harnesses---act as \emph{pointers} or \emph{interfaces} through which patterns from that
+space ingress into concrete physical history, in a bi-directional interplay between physical configuration
+and pattern constraints.
+\item Because these patterns carry intrinsic relational and dynamical invariants, compliant embodiments
+obtain organizational \emph{free lunches}---including unprogrammed, unselected competencies---without
+evolving or hand-coding every behavioral consequence from scratch.
 \item Living tissue holds no monopoly on accessing this space: natural, synthetic, and hybrid systems sit
-along a continuous spectrum indexed by the spatiotemporal scale of their \emph{cognitive light cones} and
-their capacity for \emph{polycomputing}~\cite{bongard2023polycomputing}.
+along a continuous spectrum indexed by the spatiotemporal and teleological scale of their \emph{cognitive
+light cones} and their capacity for \emph{polycomputing}~\cite{bongard2023polycomputing}.
 \end{enumerate}
 
-Despite its conceptual power, \emph{Ingressing Minds} is formulated in philosophical and biological prose
-without a formal mathematical syntax. Four concrete formal questions therefore remain open:
+Despite its conceptual reach, \emph{Ingressing Minds} is formulated in biological and philosophical prose
+without a formal mathematical calculus. Four sharp technical questions remain open:
 \begin{itemize}[leftmargin=*]
-\item \textbf{Q1 (What is the pattern space?)} What mathematical object represents a reusable control or
-morphogenetic pattern independently of substrate?
-\item \textbf{Q2 (What is a pointer/interface?)} What makes a concrete physical or software architecture a
-valid realization of a pattern rather than a loose metaphor?
-\item \textbf{Q3 (When does a free lunch actually hold?)} When does a structural property transfer
-unconditionally across substrates, and when does it fail empirically?
-\item \textbf{Q4 (How do light cones and polycomputing compose?)} How do individual observation horizons
-scale from single components to multicellular tissues or multi-agent swarms, and how can one substrate
-instantiate multiple patterns at once?
+\item \textbf{Q1 (What is the pattern space, and how do target morphologies persist?)} What mathematical
+object represents a reusable control or morphogenetic pattern independently of substrate, and when do its
+homeostatic attractors survive physical realization?
+\item \textbf{Q2 (How do top-down compilation and bottom-up ingression work?)} What makes a concrete
+architecture a valid realization of a pattern, and how does an \emph{unprogrammed} assembly (a Xenobot or
+minimal algorithm) tap into patterns it was never explicitly designed around?
+\item \textbf{Q3 (When does a free lunch hold versus fail?)} When does a structural guarantee transfer
+unconditionally across substrates, and what quantitative bounds govern its breakdown when ideal substrate
+assumptions fail?
+\item \textbf{Q4 (How do epistemic/teleological light cones and polycomputing compose?)} How do sensing
+horizons and goal-maintenance basins scale from single components to tissues or multi-agent collectives,
+and when can one substrate execute multiple patterns without interference?
 \end{itemize}
 
 \paragraph{Our contribution.}
@@ -38,17 +43,25 @@ We show that Applied Category Theory---specifically Lawvere's functorial
 semantics~\cite{lawvere1963functorial}, polynomial-functor coalgebras
 $\mathbf{Coalg}(\mathbf{Poly})$~\cite{spivak2021learners,niu2023polynomial}, operadic wiring
 diagrams~\cite{vagner2015algebras}, and the \textsc{ArchAgents} triple
-$(G,\mathrm{Know},\Phi)$~\cite{delosriscos2026categorical}---answers Q1--Q4 directly and cleanly.
-Crucially, this formalization also corrects an architectural drift in bio-inspired AI engineering:
-rather than mimicking cellular anatomy via one-to-one organelle wrappers (naming template engines
-``ribosomes'' or iteration counters ``telomeres''), it centers software design on a compact, composable
-core of typed wiring patterns, verifiable realization functors, and bi-temporal light cones.
+$(G,\mathrm{Know},\Phi)$~\cite{delosriscos2026categorical}---answers Q1--Q4 with full mathematical
+precision. First, we formalize pattern specifications $\mathcal{P} = (D, \mathcal{A}, \mathcal{K})$ over
+the free traced symmetric monoidal category $\mathbf{Syn}(D)$ and prove a standalone theorem on
+\emph{coalgebraic eigenform transfer and critical breakdown} (Theorem~\ref{thm:p7-eigenform}). Second, we
+model embodiments via symmetric monoidal functors $\Phi\colon \mathbf{Syn}(D) \to (\mathcal{S}, \otimes, I)$
+equipped with an axiom-indexed \emph{quantitative defect profile} $\vec{\delta}_\Phi \in \mathbb{R}_{\ge 0}^{\mathcal{A}}$,
+cleanly separating Markov parallel-coupling defects ($\rho$), serial data-processing losses ($\Delta I$),
+and readout metric compression without overloading categorical laxators (Theorems~\ref{thm:p7-strict}
+and~\ref{thm:p7-lax}). Third, we formalize full cognitive light cones (pairing bi-temporal Kripke
+horizons with teleological eigenform basins) and capture both \emph{polycomputing} and \emph{unprogrammed
+bottom-up ingression} via the $\varepsilon$-approximate ingression fiber $\mathrm{Fib}_\varepsilon(X)$ over
+an arbitrary physical or computational assembly $X$. Finally, this discipline streamlines bio-inspired AI
+engineering (exemplified in \texttt{operon-ai} v0.40) by replacing one-to-one cellular organelle wrappers
+with verifiable interface primitives.
 
-\paragraph{Philosophical scope and roadmap.}
-Levin~\cite{levin2026ingressing} connects this structural program to a stronger metaphysical claim:
-non-physicalist Platonism about phenomenal consciousness and subjective experience across biological and
-artificial systems. In this paper we deliberately work under \emph{methodological structuralism}
-(functorial realism about mathematical and dynamical pattern spaces), staying agnostic on qualia so that
-every theorem and software contract stands on pure mathematical and empirical grounds. In
-\S\ref{sec:p7-consciousness-note}, we explicitly chart how this formalization prepares the ground for
-future philosophical engagement with Levin's full non-physicalist consciousness thesis.
+\paragraph{Philosophical scope.}
+Levin~\cite{levin2026ingressing} links pattern ingression to a stronger metaphysical thesis: non-physicalist
+Platonism about phenomenal consciousness across biological and synthetic systems. Here we adopt
+\emph{methodological structuralism}---remaining agnostic on qualia so every theorem and software contract
+stands on self-contained mathematical and empirical grounds---while mapping in
+\S\ref{sec:p7-consciousness-note} the exact formal pressure points reserved for future engagement with
+Levin's consciousness claims.

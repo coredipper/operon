@@ -1,109 +1,136 @@
-\section{Cognitive Light Cones, Multiscale Coarse-Graining, and Polycomputing}\label{sec:p7-lightcones}
+\section{Cognitive Light Cones, Multiscale Scaling, and Bottom-Up Ingression}\label{sec:p7-lightcones}
 
-We now answer \textbf{Q4}, formalizing two hallmark constructs of Levin's diverse-intelligence
-program---the \emph{cognitive light cone}~\cite{levin2022tame} and
-\emph{polycomputing}~\cite{bongard2023polycomputing}---inside the same wiring-and-coalgebra framework.
+We now answer \textbf{Q2} (bottom-up ingression in unprogrammed substrates) and \textbf{Q4} (multiscale
+light cones and polycomputing) within the same coalgebraic and functorial framework.
 
-\subsection{Bi-Temporal Epistemic Light Cones}
+\subsection{Uniting Epistemic and Teleological Light Cones}
 
-In TAME~\cite{levin2022tame}, an agent's scale of agency is characterized by its \emph{cognitive light
-cone}: the boundary in space and time of events it can sense, remember, anticipate, and integrate into
-goal-directed behavior. Inside a wiring diagram $D = (M, W)$ equipped with an append-only bi-temporal
-substrate~\cite{snodgrass2000temporal} (tracking valid time $t_v$ and record time $t_r$), this concept
-admits an exact formal definition.
+In TAME~\cite{levin2022tame} and \emph{Ingressing Minds}~\cite{levin2026ingressing}, an agent's cognitive
+light cone spans \emph{both} its spatiotemporal informational horizon (sensing and memory) and its forward
+teleological horizon (the scale of goal states it actively works to maintain). Combining bi-temporal memory
+substrates~\cite{snodgrass2000temporal} (tracking valid time $t_v$ and record time $t_r$) with
+Definition~\ref{def:p7-eigenform} captures both halves explicitly:
 
-\begin{definition}[Bi-Temporal Epistemic Light Cone]\label{def:p7-lightcone}
-Let $D = (M, W)$ be a wiring diagram and let $\mathcal{T} = (\mathbb{R}_{\ge 0}, \le)$ be a totally
-ordered time domain. For any module $i \in M$, its optic-filtered observation map
-$\mathrm{obs}_i(s) = (\mathrm{optic}_w(\pi_w(s)))_{w \in W_{\to i}}$ induces an epistemic
-indistinguishability equivalence relation $s \sim_i s'$ iff $\mathrm{obs}_i(s) = \mathrm{obs}_i(s')$
-\cite{fagin1995reasoning}. Coupling $\mathrm{obs}_i$ with a valid-time window $V_i \subseteq \mathcal{T}$
-and record-time horizon $t_r \in \mathcal{T}$ defines agent~$i$'s \emph{cognitive light cone}:
+\begin{definition}[Bi-Temporal Epistemic and Full Cognitive Light Cone]\label{def:p7-lightcone}
+Let $D = (M, W)$ be a wiring diagram over totally ordered time $\mathcal{T} = (\mathbb{R}_{\ge 0}, \le)$.
+For module $i \in M$, its optic-filtered observation map
+$\mathrm{obs}_i(s) = (\mathrm{optic}_w(\pi_w(s)))_{w \in W_{\to i}}$ induces Kripke indistinguishability
+$s \sim_i s' \iff \mathrm{obs}_i(s) = \mathrm{obs}_i(s')$~\cite{fagin1995reasoning}.
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Epistemic horizon:} Given valid-time window $V_i \subseteq \mathcal{T}$ and record cutoff
+$t_r \in \mathcal{T}$, agent~$i$'s epistemic cone is
+$\mathrm{LC}_i^{\mathrm{ep}}(V_i, t_r) := (\mathrm{obs}_i, \sim_i^{(V_i, t_r)})$, where
+$K_i^{(V_i, t_r)}(\varphi)$ holds iff $\varphi$ holds across all states agreeing on input wires and on
+facts active at record time $t_r$ whose valid interval intersects $V_i$.
+\item \textbf{Full teleological cognitive light cone:} When module (or sub-diagram) $i$ implements closed-loop
+coalgebraic dynamics with $\Delta_i$-stable eigenform $E_i$ and recovery horizon $k_i$
+(Definition~\ref{def:p7-eigenform}), its \emph{full cognitive light cone} is the pair
 \begin{equation}
-\mathrm{LC}_i(V_i, t_r) \;=\; \bigl(\mathrm{obs}_i,\; \sim_i^{(V_i, t_r)}\bigr),
+\mathbf{LC}_i \;=\; \Bigl(\mathrm{LC}_i^{\mathrm{ep}}(V_i, t_r),\; \mathrm{LC}_i^{\mathrm{tel}}(E_i, \Delta_i, k_i)\Bigr),
 \end{equation}
-where $K_i^{(V_i, t_r)}(\varphi)$ holds iff $\varphi$ is true across all states indistinguishable to $i$
-given its input wires and the set of facts recorded by $t_r$ whose valid interval intersects $V_i$.
+coupling spatiotemporal sensing/memory reach with active homeostatic goal-maintenance scale.
+\end{enumerate}
 \end{definition}
 
-Separating $t_v$ from $t_r$ gives the light cone genuine temporal resolution: retrospective corrections
-close prior transaction intervals and append superseding records without mutating past belief states, so
-the historical cone $\mathrm{LC}_i(V_i, t_{\text{decision}})$ remains exactly reconstructible.
+Separating $t_v$ from $t_r$ guarantees exact historical belief reconstruction when retrospective
+corrections arrive, while $\mathrm{LC}_i^{\mathrm{tel}}$ distinguishes passive observers ($k_i = 0$,
+$\Delta_i = \{\mathrm{id}\}$) from homeostatic agents that actively counter perturbations up to radius $R$
+over horizon $k_i$ (Theorem~\ref{thm:p7-eigenform}).
 
-\subsection{Functorial Light-Cone Composition and Multiscale Competency}
+\subsection{Light-Cone Scaling Calculus and Multiscale Coarse-Graining}
 
-How do cellular light cones scale into tissue- and organism-level cognition? Operadic composition yields
-an exact calculus governing how light cones transform across wiring topologies:
+Operadic composition determines how individual cones scale into collectives and tissues~\cite{banu2026motifs}:
 
 \begin{proposition}[Light-Cone Scaling Calculus]\label{prop:p7-lightcone-calc}
-Let $G = \{1, \dots, n\}$ be a collective of agents with individual cones $\mathrm{LC}_i$:
+Let $G = \{1, \dots, n\}$ be agents with cones $\mathrm{LC}_i^{\mathrm{ep}}$, individual failure rates
+$e_i \in (0, 1]$ ($e_* := \max_i e_i$), and subtask latencies $c_i > 0$:
 \begin{enumerate}[leftmargin=*]
-\item \textbf{Independent parallel composition ($\otimes$):} Pooling cones yields strictly finer
-distributed knowledge $\sim_D = \bigcap_{i \in G} \sim_i$, but individual cones remain disjoint; without
-a coordinating hub, aggregate error amplification scales up to $A_{\otimes} \le n$.
-\item \textbf{Centralized hub aggregation ($\circ$):} A hub observing all worker outputs fuses their
-output cones ($\mathrm{obs}_{\mathrm{hub}} \supseteq (o_1, \dots, o_n)$), achieving pooled-output
-knowledge $K_{\mathrm{hub}}$ at aggregation and suppressing error amplification to $A_{\circ} \le n(1-d)$
-for hub detection rate $d$, while achieving near-linear parallel speedup
-$S = \sum_i c_i / (\max_i c_i + c_{\mathrm{assign}} + c_{\mathrm{agg}})$ whenever subtasks are
-epistemically independent.
-\item \textbf{Tool fragmentation tax:} Partitioning $t$ tools across $n$ agents narrows each agent's
-local cone to $t/n$ tools, converting local $O(t)$ planning into second-order epistemic queries
-$K_i(K_j(\mathrm{tool}_k))$ incurring $O(t \cdot n)$ decentralized discovery cost absent a shared
-capability directory.
-\item \textbf{Multiscale coarse-graining (Tissue boundary):} Wrapping a sub-diagram $D_{\mathrm{sub}}$
-inside a typed tissue boundary $B$ with capability ceiling $C_B$ and boundary ports $(I_B, O_B)$ defines
-a coarse-graining projection $Q_B\colon D_{\mathrm{sub}} \twoheadrightarrow M_B$ whose external light cone
-$\mathrm{LC}_{M_B}$ is bounded entirely by $(I_B, O_B)$ and $C_B$, hiding internal micro-states while
-enabling recursive nesting into organs and organisms.
+\item \textbf{Uncoordinated parallel composition ($\otimes$):} Pooling agents refines distributed knowledge
+to $\sim_D = \bigcap_{i \in G} \sim_i$, but individual cones remain uncoupled; if system failure occurs
+upon any unchecked branch failure $\bigcup_{i=1}^n \mathcal{E}_i$, worst-case error amplification
+$A_{\otimes} := P(\bigcup_i \mathcal{E}_i)/e_*$ satisfies $A_{\otimes} \le n$ (tight up to $O(n^2 e_*)$ for
+independent rare errors).
+\item \textbf{Centralized hub aggregation ($\circ$):} Wiring $(o_1, \dots, o_n)$ into an aggregator hub
+with per-branch error-detection probability $d \in [0, 1]$, dispatch cost $c_{\mathrm{assign}}$, and
+synthesis cost $c_{\mathrm{agg}}$ yields pooled-output knowledge at the hub, suppresses error amplification
+to $A_{\circ} \le n(1 - d)$, and achieves critical-path speedup
+$S = (\sum_{i=1}^n c_i) / (\max_i c_i + c_{\mathrm{assign}} + c_{\mathrm{agg}})$ on epistemically
+independent subtasks.
+\item \textbf{Tool fragmentation tax:} Partitioning $t$ tools disjointly across $n$ agents ($t/n$ tools per
+agent) without a shared directory replaces $O(t)$ local lookup by up to $t(n-1) = \Theta(t \cdot n)$ peer
+queries to resolve second-order capability knowledge $\bigvee_{j \in G} K_i(K_j(\mathrm{has}(\mathrm{tool}_m)))$.
+\item \textbf{Multiscale tissue coarse-graining:} Encapsulating sub-diagram $D_{\mathrm{sub}}$ inside a
+tissue boundary $B$ with external ports $(I_B, O_B)$ and capability ceiling $C_B$ induces a quotient box
+$M_B$ whose external epistemic cone factors strictly through $(I_B, O_B)$ with capabilities bounded by
+$C_B$.
 \end{enumerate}
 \end{proposition}
 
-\begin{proof}[Proof sketch]
-Parts (1)--(3) follow directly from the Kripke partition refinements established in the epistemic-topology
-scaling theorems (union bound on independent failure events, hub partition refinement, and all-pairs
-capability lookup over partitioned toolsets; qualitatively consistent with the 180-configuration empirical
-scaling study of Kim et al.~\cite{kim2025scaling}). Part~(4) follows immediately from operadic
-substitution in $\mathbf{WAgent}$: substituting $D_{\mathrm{sub}}$ into an outer box $M_B$ restricts all
-external wires to $I_B$ and $O_B$, so any external observer factors through $\mathrm{obs}_{M_B}$ and no
-internal agent can acquire capabilities outside $C_B$.
+\begin{proof}
+(1)~By the union bound, $P(\bigcup_{i=1}^n \mathcal{E}_i) \le \sum_{i=1}^n e_i \le n e_*$; when independent
+branches share rate $e_*$, $1 - (1 - e_*)^n = n e_* - O(n^2 e_*^2)$.
+(2)~With hub detection rate $d$, branch $i$'s undetected failure has probability $e_i(1-d)$, so the union
+bound gives $P(\mathcal{E}_{\mathrm{hub}}) \le \sum_{i=1}^n e_i(1-d) \le n(1-d)e_*$. Serial execution takes
+$\sum_{i=1}^n c_i$, whereas concurrent workers gated by dispatch $c_{\mathrm{assign}}$ and synthesis
+$c_{\mathrm{agg}}$ complete in $\max_i c_i + c_{\mathrm{assign}} + c_{\mathrm{agg}}$ (qualitatively
+matching the 180-configuration empirical study of Kim et al.~\cite{kim2025scaling}; see also~\cite{banu2026motifs}).
+(3)~Agent $i$ directly observes only its local $t/n$ tools; locating the remaining $t(1 - 1/n)$ tools across
+$n-1$ peers without broadcast indexing requires up to $(n-1)$ point-to-point queries per non-local tool in
+the worst case, totaling $t(1 - 1/n)(n - 1) = \Theta(t \cdot n)$ messages.
+(4)~Operadic substitution of $D_{\mathrm{sub}}$ into $M_B \in \mathbf{WAgent}$ restricts all external wires
+to $(I_B, O_B)$ and intersects internal capability grants with $C_B$.
 \end{proof}
 
-\subsection{Polycomputing as Realization Fibers Over a Shared Substrate}
+\subsection{Ingression Fibers: Unprogrammed Bottom-Up Competencies and Polycomputing}
 
-Bongard and Levin~\cite{bongard2023polycomputing} define \emph{polycomputing} as the capacity of a single
-physical substrate to simultaneously carry out multiple distinct computations depending on which observer
-or interface interacts with it. In our functorial semantics, polycomputing requires no new primitive:
+Finally, we resolve the central conceptual tension between engineering specification and Levin's
+\emph{bottom-up ingression}~\cite{levin2026ingressing,bongard2023polycomputing}. Why do Xenobots,
+Anthrobots, or minimal sorting loops exhibit coherent goal-directed competencies they were never explicitly
+evolved or programmed for? Because ingression is the \emph{inverse problem} to compilation:
 
-\begin{definition}[Polycomputing Fiber]\label{def:p7-polycomputing}
-Given a concrete substrate object $X \in \mathcal{S}$, its \emph{polycomputing fiber} is the collection
-of distinct pattern realizations whose underlying carrier is $X$:
+\begin{definition}[Approximate Ingression and Polycomputing Fiber]\label{def:p7-polycomputing}
+Given a concrete substrate assembly $X \in \mathcal{S}$ with state space $S_X$ and defect tolerance
+$\varepsilon \ge 0$, its \emph{$\varepsilon$-ingression fiber} (generalizing exact polycomputing at
+$\varepsilon = 0$) is
 \begin{equation}
-\mathrm{Fib}(X) \;=\; \Bigl\{ (\mathcal{P}_\alpha, \Phi_\alpha, \ell_\alpha) \;\Big|\;
-\Phi_\alpha \text{ realizes } \mathcal{P}_\alpha \text{ on } X \text{ via optic/lens } \ell_\alpha \Bigr\}.
+\mathrm{Fib}_\varepsilon(X) \;=\; \Bigl\{ (\mathcal{P}_\alpha, \Phi_\alpha, \ell_\alpha) \;\Big|\;
+\ell_\alpha\colon S_X \twoheadrightarrow S_{\Phi_\alpha(D_\alpha)} \text{ is a lens and }
+\max_{a \in \mathcal{A}_\alpha} \delta_a(\Phi_\alpha) \le \varepsilon \Bigr\}.
 \end{equation}
 \end{definition}
 
+Definition~\ref{def:p7-polycomputing} unifies three core phenomena in \emph{Ingressing Minds} without
+adding ad-hoc primitives:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Top-down compilation vs.\ bottom-up ingression:} Engineering fixes $\mathcal{P}$ and builds
+$X$ so $(\mathcal{P}, \Phi, \mathrm{id}) \in \mathrm{Fib}_\varepsilon(X)$. Conversely, when cells or
+minimal rules self-assemble into a novel body $X \in \mathcal{S}$ with no prior selection for $\mathcal{P}$,
+any pattern $(\mathcal{P}, \Phi, \ell) \in \mathrm{Fib}_\varepsilon(X)$ that $X$'s physics happens to
+satisfy automatically confers $\mathcal{P}$'s invariants (Theorems~\ref{thm:p7-strict}--\ref{thm:p7-lax})
+and macro-eigenforms $\mathrm{get}_\ell^{-1}(E)$ (Theorem~\ref{thm:p7-eigenform}) onto $X$---formalizing
+unselected ``free-lunch'' competencies.
+\item \textbf{Bi-directional pointer--pattern coupling:} Although each functor $\Phi\colon \mathbf{Syn}(D) \to \mathcal{S}$
+maps syntax to substrate, the coupled pair $(X, \mathrm{Fib}_\varepsilon(X))$ interacts bi-directionally:
+(i)~\emph{upward pointer shift}---physical assembly, bioelectric modulation, or prompt/tool editing mutates
+$X \mapsto X'$, re-indexing which patterns inhabit $\mathrm{Fib}_\varepsilon(X')$; and
+(ii)~\emph{downward trajectory constraint}---every $(\mathcal{P}, \Phi, \ell) \in \mathrm{Fib}_\varepsilon(X)$
+confines $X$'s reachable macro-trajectories to the pulled-back homeostatic tube $E_{X,\varepsilon}$
+(Theorem~\ref{thm:p7-eigenform}).
+\item \textbf{Non-interfering polycomputing:} Multiple patterns in $\mathrm{Fib}_\varepsilon(X)$ coexist on
+one physical carrier $X$ whenever their lenses commute:
+\end{itemize}
+
 \begin{proposition}[Non-Interfering Polycomputing]\label{prop:p7-poly-noninterference}
-Two pattern realizations $(\mathcal{P}_1, \Phi_1, \ell_1)$ and $(\mathcal{P}_2, \Phi_2, \ell_2)$ in
-$\mathrm{Fib}(X)$ execute without mutual interference whenever their lenses commute on the shared state
-$S_X$:
-\[
-\mathrm{get}_1\bigl(\mathrm{put}_2(s, v_2)\bigr) = \mathrm{get}_1(s)
-\quad\text{and}\quad
-\mathrm{get}_2\bigl(\mathrm{put}_1(s, v_1)\bigr) = \mathrm{get}_2(s)
-\]
-for all reachable $s \in S_X$ and admissible local updates $v_1, v_2$.
+Two realizations $(\mathcal{P}_1, \Phi_1, \ell_1)$ and $(\mathcal{P}_2, \Phi_2, \ell_2)$ in
+$\mathrm{Fib}_\varepsilon(X)$ execute without mutual interference whenever their lenses satisfy
+$\mathrm{get}_1(\mathrm{put}_2(s, v_2)) = \mathrm{get}_1(s)$ and
+$\mathrm{get}_2(\mathrm{put}_1(s, v_1)) = \mathrm{get}_2(s)$ for all reachable $s \in S_X$ and admissible
+updates $v_1, v_2$.
 \end{proposition}
 
 \begin{proof}
-Commuting put--get cross-laws guarantee that transitions in realization $\Phi_2$ leave the observable
-projection $\mathrm{get}_1$ invariant (and vice versa). Hence the joint coalgebra on $S_X$ factors
-observationally as the product $[\![ \mathcal{P}_1 ]\!] \times [\![ \mathcal{P}_2 ]\!]$
-for observers restricted to $\ell_1$ and $\ell_2$, preserving each pattern's invariants independently.
+Cross-lens put--get commutativity ensures updates via $\Phi_2$ leave $\mathrm{get}_1$ invariant (and vice
+versa), so the induced dynamics on $(\mathrm{get}_1(S_X), \mathrm{get}_2(S_X))$ factor observationally as
+$[\![ \mathcal{P}_1 ]\!] \times [\![ \mathcal{P}_2 ]\!]$, preserving each pattern's certificate and
+eigenform bounds independently.
 \end{proof}
-
-Concrete instances in \texttt{operon-ai} include: (i)~an append-only \texttt{BiTemporalMemory} store
-simultaneously serving a live workflow stage (current valid-time view) and a compliance auditor
-(historical $(t_v, t_r)$ belief-state reconstruction), and (ii)~a single frozen base model differentiated
-into multiple non-interfering \texttt{CellType} roles through orthogonal system-prompt/context lenses.

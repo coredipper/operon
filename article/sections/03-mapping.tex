@@ -210,55 +210,57 @@ maps, hence preserving observable behavior in the sense of Eq.~\ref{eq:bisimulat
 \end{definition}
 
 \begin{definition}[Pattern Specification and Realization Functor]\label{def:pattern-realization}
-A \emph{pattern specification} is a pair $\mathcal{P} = (D, \mathcal{K})$, where $D \in \mathbf{WAgent}$ is a
-typed wiring diagram specifying interface ports and composition structure, and $\mathcal{K}$ is a finite set of
-\emph{invariant obligations} (certificates $(\tau, \sigma, \mathrm{evds})$ in the sense of
-\S\ref{sec:archagents} that hold for any implementation satisfying the interface axioms of $D$).
-Given a concrete substrate category $\mathcal{S}$---for instance biological realizations
-$\mathcal{S}_{\mathsf{Nat}}$, software/LLM harnesses $\mathcal{S}_{\mathsf{Art}}$, or hybrid
-neuro-symbolic/bio-digital composites $\mathcal{S}_{\mathsf{Hyb}}$, each equipped with a
-forgetful interpretation into $\mathbf{Coalg}(\mathbf{Poly})$---a \emph{realization} (or
-\emph{pointer}, in the vocabulary of~\cite{levin2026ingressing}) is a lax monoidal functor
+A \emph{pattern specification} is a triple $\mathcal{P} = (D, \mathcal{A}, \mathcal{K})$, where
+$D \in \mathbf{WAgent}$ is a typed wiring diagram generating a free traced symmetric monoidal syntax
+$\mathbf{Syn}(D)$, $\mathcal{A}$ is a finite set of semantic interface axioms, and $\mathcal{K}$ is a
+finite set of \emph{invariant obligations} (certificates $k = (\tau, \sigma, \mathrm{evds})$ in the sense
+of \S\ref{sec:archagents} invoking axiom subset $\mathcal{A}(k) \subseteq \mathcal{A}$).
+Given a symmetric monoidal substrate category $(\mathcal{S}, \otimes, I)$---for instance biological
+realizations $\mathcal{S}_{\mathsf{Nat}}$, software/LLM harnesses $\mathcal{S}_{\mathsf{Art}}$, or hybrid
+neuro-symbolic/bio-digital composites $\mathcal{S}_{\mathsf{Hyb}}$, each equipped with a symmetric
+monoidal behavioral functor into $\mathbf{Coalg}(\mathbf{Poly})$---a \emph{realization} (or
+\emph{pointer}, in the vocabulary of~\cite{levin2026ingressing}) is a symmetric monoidal functor
 \[
-\Phi\colon \mathcal{P} \longrightarrow \mathcal{S}
+\Phi\colon \mathbf{Syn}(D) \longrightarrow \mathcal{S}
 \]
 assigning a concrete substrate component to each box of $D$ and a channel implementation to each
-wire, equipped with a \emph{laxator} $\lambda_\Phi$ measuring any structural defect between the
-ideal operadic composition in $D$ and the realized substrate composition (e.g., error correlation
-$\rho > 0$ breaking independence in parallel branches, mutual-information loss $\Delta I > 0$
-across lossy wires, or shared mutable state breaking $\otimes$-disjointness).
-We call $\Phi$ \emph{strict} on an invariant $k \in \mathcal{K}$ when every axiom invoked by $k$'s
-derivation holds identically in $\Phi(D)$ ($\lambda_\Phi|_k = \mathrm{id}$).
+wire, equipped with an \emph{axiom-indexed defect profile}
+$\vec{\delta}_\Phi = (\delta_a(\Phi))_{a \in \mathcal{A}} \in \mathbb{R}_{\ge 0}^{\mathcal{A}}$ quantifying
+any departure of $\Phi(D)$ from the semantic axioms in $\mathcal{A}$ (e.g., Markov parallel-coupling
+correlation $|\rho| > 0$ breaking product-state independence, serial mutual-information loss $\Delta I > 0$
+across lossy wire optics, or readout compression distorting semantic distance).
+We call $\Phi$ \emph{exact (strict)} on an invariant $k \in \mathcal{K}$ when
+$\delta_k(\Phi) := \max_{a \in \mathcal{A}(k)} \delta_a(\Phi) = 0$.
 \end{definition}
 
-\begin{proposition}[Strict-vs.-Lax Certificate Transfer]\label{prop:substrate-independence}
-Let $\mathcal{P} = (D, \mathcal{K})$ be a pattern specification and $\Phi\colon \mathcal{P} \to \mathcal{S}$
-a realization functor into any substrate $\mathcal{S} \in \{\mathcal{S}_{\mathsf{Nat}}, \mathcal{S}_{\mathsf{Art}}, \mathcal{S}_{\mathsf{Hyb}}\}$.
+\begin{proposition}[Exact-vs.-Approximate Certificate Transfer]\label{prop:substrate-independence}
+Let $\mathcal{P} = (D, \mathcal{A}, \mathcal{K})$ be a pattern specification and
+$\Phi\colon \mathbf{Syn}(D) \to \mathcal{S}$ a realization functor into any symmetric monoidal substrate
+$(\mathcal{S}, \otimes, I)$ with $\mathcal{S} \in \{\mathcal{S}_{\mathsf{Nat}}, \mathcal{S}_{\mathsf{Art}}, \mathcal{S}_{\mathsf{Hyb}}\}$.
 \begin{enumerate}[leftmargin=*]
-\item \textbf{Strict transfer (structural ``free lunch''):} For every certificate
-$k = (\tau, \sigma, \mathrm{evds}) \in \mathcal{K}$ on which $\Phi$ is strict, the conclusion
-$\tau(\Phi(\sigma))$ holds in $\Phi(D)$ without substrate-specific re-derivation, and is
-preserved by any subsequent strict compiler functor $F\colon \mathcal{S} \to \mathcal{S}'$
+\item \textbf{Exact transfer (structural ``free lunch''):} For every certificate
+$k = (\tau, \sigma, \mathrm{evds}) \in \mathcal{K}$ on which $\Phi$ is exact ($\delta_k(\Phi) = 0$), the
+conclusion $\tau(\Phi(\sigma))$ holds in $\Phi(D)$ without substrate-specific re-derivation, and is
+preserved by any subsequent non-expansive symmetric monoidal compiler functor $F\colon \mathcal{S} \to \mathcal{S}'$
 (cf.\ Proposition~5.1 of~\cite{delosriscos2026categorical}).
-\item \textbf{Lax degradation:} Whenever $\Phi$ is lax on an assumption of $k$ with measurable
-defect $\lambda_\Phi$, the structural guarantee degrades continuously with $\lambda_\Phi$ rather
-than transferring unconditionally; in particular, in the conjunctive verification gate
-(Theorem~\ref{thm:cffl-error-suppression}), correlation defect $\rho \in [0, 1]$ interpolates
-failure probability between $p^2$ (strict, $\rho = 0$) and $p$ (degenerate, $\rho \to 1$), and
-in sequential pipelines (Theorem~\ref{thm:sequential-penalty}), wire loss $\Delta I_j > 0$
-imposes a strictly positive epistemic reconstruction overhead.
+\item \textbf{Quantitative defect degradation:} Whenever $\delta_k(\Phi) > 0$, the structural guarantee
+degrades continuously as a function of $\vec{\delta}_\Phi$ rather than transferring unconditionally; in
+particular, in the conjunctive verification gate (Theorem~\ref{thm:cffl-error-suppression}), correlation
+defect $\rho \in [0, 1]$ interpolates failure probability between $p^2$ (exact, $\rho = 0$) and $p$
+(degenerate, $\rho \to 1$), and in sequential pipelines (Theorem~\ref{thm:sequential-penalty}), serial wire
+loss $\Delta I_j > 0$ imposes a strictly positive epistemic reconstruction overhead.
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-For (1), strictness on $k$ means $\Phi$ preserves the port-typing, state-disjointness, and
-algebraic constraints referenced by the replayable derivation $\mathrm{evds}$ over parameter
-binding $\sigma$. Evaluating $\mathrm{evds}$ at $\Phi(\sigma)$ therefore reproduces the proof
-witness in $\mathcal{S}$; composing with a strict functor $F\colon \mathcal{S} \to \mathcal{S}'$
-yields a strict composite $F \circ \Phi$, preserving the witness identically. For (2), the
-explicit laxator bounds follow directly from Theorem~\ref{thm:cffl-error-suppression}
-(Bernoulli covariance term $\rho\sqrt{p(1-p)q(1-q)}$) and Theorem~\ref{thm:sequential-penalty}
-(Data Processing Inequality loss $\Delta I_j$).
+For (1), $\delta_k(\Phi) = 0$ ensures $\Phi(D)$ satisfies every axiom in $\mathcal{A}(k)$ referenced by
+the replayable derivation $\mathrm{evds}$ over parameter binding $\sigma$. Evaluating $\mathrm{evds}$ at
+$\Phi(\sigma)$ therefore reproduces the proof witness in $\mathcal{S}$; composing with a non-expansive
+symmetric monoidal functor $F\colon \mathcal{S} \to \mathcal{S}'$ preserves $\delta_k(F \circ \Phi) = 0$
+and $(F \circ \Phi)(\sigma)$, retaining the witness identically. For (2), the explicit quantitative bounds
+follow directly from Theorem~\ref{thm:cffl-error-suppression} (Bernoulli covariance term
+$\rho\sqrt{p(1-p)q(1-q)}$) and Theorem~\ref{thm:sequential-penalty} (Data Processing Inequality loss
+$\Delta I_j$).
 \end{proof}
 
 \paragraph{What this asserts, and what it does not.}
@@ -268,8 +270,10 @@ $\mathcal{S}_{\mathsf{Art}}$ are isomorphic or share physical kinetics. Instead,
 \emph{both} halves of the empirical record (\S\ref{sec:discussion}): why purely structural
 invariants (state-integrity checksums, priority-gated metabolic queues, channel-enforced
 provenance) transfer at $100\%$ fidelity across substrates as genuine ``free lunches,'' and why
-signal-dependent or independence-dependent motifs degrade whenever a substrate's laxator
-$\lambda_\Phi$ is non-trivial.
+signal-dependent or independence-dependent motifs degrade whenever a substrate's defect profile
+$\vec{\delta}_\Phi$ is non-zero. Conversely, given an unprogrammed assembly $X \in \mathcal{S}$,
+its $\varepsilon$-approximate ingression fiber $\mathrm{Fib}_\varepsilon(X)$ collects all patterns
+realized on $X$ within defect $\varepsilon$, accounting for unselected bottom-up competencies.
 
 \begin{figure}[h]
 \centering
