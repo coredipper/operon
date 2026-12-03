@@ -215,34 +215,36 @@ $D \in \mathbf{WAgent}$ is a typed wiring diagram generating a free traced symme
 $\mathbf{Syn}(D)$, $\mathcal{A}$ is a finite set of semantic interface axioms, and $\mathcal{K}$ is a
 finite set of \emph{invariant obligations} (certificates $k = (\tau, \sigma, \mathrm{evds})$ in the sense
 of \S\ref{sec:archagents} invoking axiom subset $\mathcal{A}(k) \subseteq \mathcal{A}$).
-Given a symmetric monoidal substrate category $(\mathcal{S}, \otimes, I)$---for instance biological
-realizations $\mathcal{S}_{\mathsf{Nat}}$, software/LLM harnesses $\mathcal{S}_{\mathsf{Art}}$, or hybrid
-neuro-symbolic/bio-digital composites $\mathcal{S}_{\mathsf{Hyb}}$, each equipped with a symmetric
-monoidal behavioral functor into $\mathbf{Coalg}(\mathbf{Poly})$---a \emph{realization} (or
-\emph{pointer}, in the vocabulary of~\cite{levin2026ingressing}) is a symmetric monoidal functor
+Given a traced symmetric monoidal substrate category $(\mathcal{S}, \otimes, I, \mathrm{Tr})$---for
+instance biological realizations $\mathcal{S}_{\mathsf{Nat}}$, software/LLM harnesses
+$\mathcal{S}_{\mathsf{Art}}$, or hybrid neuro-symbolic/bio-digital composites
+$\mathcal{S}_{\mathsf{Hyb}}$, each equipped with a traced symmetric monoidal behavioral functor into
+$\mathbf{Coalg}(\mathbf{Poly})$---a \emph{realization} (or \emph{pointer}, in the vocabulary
+of~\cite{levin2026ingressing}) is a traced symmetric monoidal functor
 \[
 \Phi\colon \mathbf{Syn}(D) \longrightarrow \mathcal{S}
 \]
-assigning a concrete substrate component to each box of $D$ and a channel implementation to each
-wire, equipped with an \emph{axiom-indexed defect profile}
-$\vec{\delta}_\Phi = (\delta_a(\Phi))_{a \in \mathcal{A}} \in \mathbb{R}_{\ge 0}^{\mathcal{A}}$ quantifying
-any departure of $\Phi(D)$ from the semantic axioms in $\mathcal{A}$ (e.g., Markov parallel-coupling
-correlation $|\rho| > 0$ breaking product-state independence, serial mutual-information loss $\Delta I > 0$
-across lossy wire optics, or readout compression distorting semantic distance).
+assigning a concrete substrate component to each box of $D$, preserving feedback trace
+$\Phi(\mathrm{Tr}(f)) = \mathrm{Tr}(\Phi(f))$, and equipping the composite with an \emph{axiom-indexed
+defect profile} $\vec{\delta}_\Phi = (\delta_a(\Phi))_{a \in \mathcal{A}} \in \mathbb{R}_{\ge 0}^{\mathcal{A}}$
+quantifying any departure of $\Phi(D)$ from the semantic axioms in $\mathcal{A}$ (e.g., Markov
+fan-out/latent-prior correlation $|\rho| > 0$~\cite{fritz2020synthetic} breaking marginal failure
+independence, serial mutual-information loss $\Delta I > 0$ across lossy wire optics, or readout
+compression distorting semantic distance).
 We call $\Phi$ \emph{exact (strict)} on an invariant $k \in \mathcal{K}$ when
 $\delta_k(\Phi) := \max_{a \in \mathcal{A}(k)} \delta_a(\Phi) = 0$.
 \end{definition}
 
 \begin{proposition}[Exact-vs.-Approximate Certificate Transfer]\label{prop:substrate-independence}
 Let $\mathcal{P} = (D, \mathcal{A}, \mathcal{K})$ be a pattern specification and
-$\Phi\colon \mathbf{Syn}(D) \to \mathcal{S}$ a realization functor into any symmetric monoidal substrate
-$(\mathcal{S}, \otimes, I)$ with $\mathcal{S} \in \{\mathcal{S}_{\mathsf{Nat}}, \mathcal{S}_{\mathsf{Art}}, \mathcal{S}_{\mathsf{Hyb}}\}$.
+$\Phi\colon \mathbf{Syn}(D) \to \mathcal{S}$ a traced symmetric monoidal realization into
+$(\mathcal{S}, \otimes, I, \mathrm{Tr})$ with $\mathcal{S} \in \{\mathcal{S}_{\mathsf{Nat}}, \mathcal{S}_{\mathsf{Art}}, \mathcal{S}_{\mathsf{Hyb}}\}$.
 \begin{enumerate}[leftmargin=*]
 \item \textbf{Exact transfer (structural ``free lunch''):} For every certificate
 $k = (\tau, \sigma, \mathrm{evds}) \in \mathcal{K}$ on which $\Phi$ is exact ($\delta_k(\Phi) = 0$), the
 conclusion $\tau(\Phi(\sigma))$ holds in $\Phi(D)$ without substrate-specific re-derivation, and is
-preserved by any subsequent non-expansive symmetric monoidal compiler functor $F\colon \mathcal{S} \to \mathcal{S}'$
-(cf.\ Proposition~5.1 of~\cite{delosriscos2026categorical}).
+preserved by any subsequent non-expansive traced symmetric monoidal compiler functor
+$F\colon \mathcal{S} \to \mathcal{S}'$ (cf.\ Proposition~5.1 of~\cite{delosriscos2026categorical}).
 \item \textbf{Quantitative defect degradation:} Whenever $\delta_k(\Phi) > 0$, the structural guarantee
 degrades continuously as a function of $\vec{\delta}_\Phi$ rather than transferring unconditionally; in
 particular, in the conjunctive verification gate (Theorem~\ref{thm:cffl-error-suppression}), correlation
@@ -272,8 +274,10 @@ invariants (state-integrity checksums, priority-gated metabolic queues, channel-
 provenance) transfer at $100\%$ fidelity across substrates as genuine ``free lunches,'' and why
 signal-dependent or independence-dependent motifs degrade whenever a substrate's defect profile
 $\vec{\delta}_\Phi$ is non-zero. Conversely, given an unprogrammed assembly $X \in \mathcal{S}$,
-its $\varepsilon$-approximate ingression fiber $\mathrm{Fib}_\varepsilon(X)$ collects all patterns
-realized on $X$ within defect $\varepsilon$, accounting for unselected bottom-up competencies.
+its counterfactually compatible $\varepsilon$-ingression fiber $\mathrm{Fib}_\varepsilon(X)$ collects all
+patterns simulated by $X$'s dynamics within defect $\varepsilon$ across counterfactual perturbations
+(excluding Putnam--Searle state-relabeling triviality~\cite{putnam1988representation,searle1992rediscovery}),
+accounting for unselected bottom-up competencies.
 
 \begin{figure}[h]
 \centering

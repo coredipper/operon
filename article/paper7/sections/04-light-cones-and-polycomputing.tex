@@ -56,9 +56,10 @@ synthesis cost $c_{\mathrm{agg}}$ yields pooled-output knowledge at the hub, sup
 to $A_{\circ} \le n(1 - d)$, and achieves critical-path speedup
 $S = (\sum_{i=1}^n c_i) / (\max_i c_i + c_{\mathrm{assign}} + c_{\mathrm{agg}})$ on epistemically
 independent subtasks.
-\item \textbf{Tool fragmentation tax:} Partitioning $t$ tools disjointly across $n$ agents ($t/n$ tools per
-agent) without a shared directory replaces $O(t)$ local lookup by up to $t(n-1) = \Theta(t \cdot n)$ peer
-queries to resolve second-order capability knowledge $\bigvee_{j \in G} K_i(K_j(\mathrm{has}(\mathrm{tool}_m)))$.
+\item \textbf{Tool fragmentation tax:} Partitioning $t$ tools disjointly across $n \ge 2$ agents ($t/n$
+tools per agent) without a shared directory replaces $O(t)$ local lookup by up to
+$t(1 - 1/n)(n - 1) = \Theta(t \cdot n)$ peer queries to resolve second-order capability knowledge
+$\bigvee_{j \in G} K_i(K_j(\mathrm{has}(\mathrm{tool}_m)))$.
 \item \textbf{Multiscale tissue coarse-graining:} Encapsulating sub-diagram $D_{\mathrm{sub}}$ inside a
 tissue boundary $B$ with external ports $(I_B, O_B)$ and capability ceiling $C_B$ induces a quotient box
 $M_B$ whose external epistemic cone factors strictly through $(I_B, O_B)$ with capabilities bounded by
@@ -88,16 +89,37 @@ Finally, we resolve the central conceptual tension between engineering specifica
 Anthrobots, or minimal sorting loops exhibit coherent goal-directed competencies they were never explicitly
 evolved or programmed for? Because ingression is the \emph{inverse problem} to compilation:
 
-\begin{definition}[Approximate Ingression and Polycomputing Fiber]\label{def:p7-polycomputing}
-Given a concrete substrate assembly $X \in \mathcal{S}$ with state space $S_X$ and defect tolerance
-$\varepsilon \ge 0$, its \emph{$\varepsilon$-ingression fiber} (generalizing exact polycomputing at
-$\varepsilon = 0$) is
+\begin{definition}[Counterfactually Compatible Ingression and Polycomputing Fiber]\label{def:p7-polycomputing}
+Let $X \in \mathcal{S}$ be a concrete substrate assembly with state space $S_X$, closed-loop dynamics
+$T_X\colon S_X + \bot_X \to S_X + \bot_X$, admissible counterfactual state/perturbation domain
+$\Omega_X \subseteq S_X$ (containing $\Delta_X(E_X)$ whenever an eigenform is specified), and defect
+tolerance $\varepsilon \ge 0$. Its \emph{$\varepsilon$-ingression fiber} is
 \begin{equation}
 \mathrm{Fib}_\varepsilon(X) \;=\; \Bigl\{ (\mathcal{P}_\alpha, \Phi_\alpha, \ell_\alpha) \;\Big|\;
-\ell_\alpha\colon S_X \twoheadrightarrow S_{\Phi_\alpha(D_\alpha)} \text{ is a lens and }
-\max_{a \in \mathcal{A}_\alpha} \delta_a(\Phi_\alpha) \le \varepsilon \Bigr\}.
+\max_{a \in \mathcal{A}_\alpha} \delta_a(\Phi_\alpha) \le \varepsilon \;\text{ and }\;
+\delta_{\mathrm{sim}}(\ell_\alpha; \Omega_X) \le \varepsilon \Bigr\},
 \end{equation}
+where $\ell_\alpha = (\mathrm{get}_\alpha, \mathrm{put}_\alpha)\colon S_X + \bot_X \twoheadrightarrow S_\alpha + \bot$
+is a $\bot$-reflecting coalgebraic lens into $S_\alpha := S_{\Phi_\alpha(D_\alpha)}$ (with pattern dynamics
+$T_\alpha := T_{\Phi_\alpha(D_\alpha)}$) satisfying uniform counterfactual simulation
+\[
+\delta_{\mathrm{sim}}(\ell_\alpha; \Omega_X) \;:=\; \sup_{x \in \Omega_X} d_\alpha\Bigl(\mathrm{get}_\alpha\bigl(T_X(x)\bigr),\; T_\alpha\bigl(\mathrm{get}_\alpha(x)\bigr)\Bigr) \;\le\; \varepsilon,
+\]
+with $d_\alpha$ denoting the discrete metric at $\varepsilon = 0$ (exact coalgebra homomorphism) or the
+Lyapunov discrepancy $|V_\alpha(\cdot) - V_\alpha(\cdot)|$ of Theorem~\ref{thm:p7-eigenform}(2) for
+$\varepsilon > 0$.
 \end{definition}
+
+\begin{remark}[Excluding Putnam--Searle Triviality]\label{rem:p7-putnam-searle}
+A classic objection in philosophy of computation holds that any sufficiently rich physical medium trivially
+``implements'' every finite automaton if arbitrary post-hoc state relabelings along a single historical
+trajectory are permitted~\cite{putnam1988representation,searle1992rediscovery}. Requiring
+$\delta_{\mathrm{sim}}(\ell_\alpha; \Omega_X) \le \varepsilon$ uniformly across off-trajectory
+counterfactual states and physical perturbations $\Delta_X(E_X) \subseteq \Omega_X$ blocks relabeling
+triviality: $X$ belongs to $\mathcal{P}_\alpha$'s realization class only if counterfactual interventions on
+$X$ induce the same state-restoration transitions as $T_\alpha$---directly mirroring experimental
+perturbation assays in synthetic morphology~\cite{levin2022tame,levin2026ingressing}.
+\end{remark}
 
 Definition~\ref{def:p7-polycomputing} unifies three core phenomena in \emph{Ingressing Minds} without
 adding ad-hoc primitives:

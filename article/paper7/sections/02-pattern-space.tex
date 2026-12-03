@@ -51,8 +51,9 @@ $(D, \mathcal{A})$ prior to choosing molecules, silicon, or neural weights.
 
 Levin~\cite{levin2022tame,levin2026ingressing} emphasizes that morphogenetic and cognitive patterns define
 \emph{target morphologies} or von Foerster \emph{eigenforms}---macro-states actively maintained against
-perturbation despite micro-level turnover. Let $T\colon S \to S + \bot$ denote the closed-loop step map
-induced on a coalgebra state space $S$ under feedback trace $\mathrm{Tr}$ and nominal environment inputs.
+perturbation despite micro-level turnover. Let $T\colon S + \bot \to S + \bot$ (with $T(\bot) := \bot$)
+denote the closed-loop step map induced on coalgebra state space $S$ under feedback trace $\mathrm{Tr}$ and
+nominal environment inputs.
 
 \begin{definition}[Coalgebraic Eigenform]\label{def:p7-eigenform}
 Given closed-loop dynamics $(S, T)$ and a perturbation class $\Delta \subseteq \mathrm{End}(S)$ with
@@ -69,54 +70,67 @@ noise), and graph Laplacian morphogen equilibria. Crucially, eigenforms satisfy 
 transfer law and a sharp breakdown threshold under substrate perturbation:
 
 \begin{theorem}[Eigenform Pullback and Defect-Driven Breakdown]\label{thm:p7-eigenform}
-Let $(S, T)$ possess a $\Delta$-stable eigenform $E \subseteq S$ with horizon $k$, and let $(S_X, T_X)$ be
-a concrete substrate dynamics equipped with a surjective macro-readout $\mathrm{get}\colon S_X \twoheadrightarrow S$
-(with $\mathrm{get}(\bot_X) = \bot$). Define the lifted macro-target $E_X := \mathrm{get}^{-1}(E)$ and
-lifted perturbations $\Delta_X := \{\delta_X \in \mathrm{End}(S_X) \mid \forall x \in E_X,\, \mathrm{get}(\delta_X(x)) \in \Delta(E)\}$.
+Let $(S, T)$ possess a $\Delta$-stable eigenform $E \subseteq S$ with horizon $k$, and let $(S_X, T_X)$
+(with $T_X(\bot_X) := \bot_X$) be a concrete substrate dynamics equipped with a surjective macro-readout
+$\mathrm{get}\colon S_X + \bot_X \twoheadrightarrow S + \bot$ that reflects termination
+($\mathrm{get}^{-1}(\{\bot\}) = \{\bot_X\}$). Define the lifted macro-target
+$E_X := \mathrm{get}^{-1}(E) \subseteq S_X$ and lifted perturbations
+$\Delta_X := \{\delta_X \in \mathrm{End}(S_X) \mid \forall x \in E_X,\, \mathrm{get}(\delta_X(x)) \in \Delta(E)\}$.
 \begin{enumerate}[leftmargin=*]
 \item \textbf{Exact macro-scale transfer (multiple realizability):} If $\mathrm{get}$ is a coalgebraic
-simulation ($\mathrm{get}(T_X(x)) = T(\mathrm{get}(x))$ for all $x \in S_X$), then $E_X$ is a
+simulation ($\mathrm{get}(T_X(x)) = T(\mathrm{get}(x))$ for all $x \in S_X + \bot_X$), then $E_X$ is a
 $\Delta_X$-stable eigenform of $(S_X, T_X)$ with \emph{identical} recovery horizon $k$, invariant under
 arbitrary micro-state degeneracy within the fibers $\mathrm{get}^{-1}(s)$.
-\item \textbf{Quantitative horizon stretching and critical breakdown:} Suppose $E = V^{-1}(0)$ is witnessed
-by a Lyapunov potential $V\colon S \to \mathbb{R}_{\ge 0}$ satisfying $V(T(s)) \le \max(0, V(s) - \gamma)$
-with restoration rate $\gamma > 0$ and perturbation radius $R := \sup_{s \in \Delta(E)} V(s) < \infty$
-(nominal horizon $k = \lceil R/\gamma \rceil$). If $(S_X, T_X)$ incurs per-step dynamical defect
+\item \textbf{Quantitative horizon stretching and critical breakdown:} Suppose $E = V^{-1}(0) \cap S$ is
+witnessed by a Lyapunov potential $V\colon S + \bot \to \mathbb{R}_{\ge 0}$ (extended via $V(\bot) := 0$)
+satisfying $V(T(s)) \le \max(0, V(s) - \gamma)$ on $S$ with restoration rate $\gamma > 0$ and perturbation
+radius $R := \sup_{s \in \Delta(E)} V(s) < \infty$ (nominal horizon $k = \lceil R/\gamma \rceil$). If
+$(S_X, T_X)$ incurs per-step dynamical defect
 \[
 \delta_{\mathrm{dyn}} \;:=\; \sup_{x \in S_X} \bigl(V(\mathrm{get}(T_X(x))) - V(T(\mathrm{get}(x)))\bigr)_+ \;\ge\; 0,
 \]
-then: (a)~whenever $\delta_{\mathrm{dyn}} < \gamma$, every $x_0 \in \Delta_X(E_X)$ enters the positively
-invariant $\delta_{\mathrm{dyn}}$-tube $E_{X,\delta_{\mathrm{dyn}}} := \{x \in S_X \mid V(\mathrm{get}(x)) \le \delta_{\mathrm{dyn}}\}$
-within stretched horizon
+then: (a)~whenever $\delta_{\mathrm{dyn}} < \gamma$, every $x_0 \in \Delta_X(E_X)$ enters
+$E_{X,\delta_{\mathrm{dyn}}} \cup \{\bot_X\}$---where
+$E_{X,\delta_{\mathrm{dyn}}} := \{x \in S_X \mid V(\mathrm{get}(x)) \le \delta_{\mathrm{dyn}}\}$---within
+stretched horizon
 \begin{equation}
-k(\delta_{\mathrm{dyn}}) \;\le\; \left\lceil \frac{\max(0,\, R - \delta_{\mathrm{dyn}})}{\gamma - \delta_{\mathrm{dyn}}} \right\rceil,
+k(\delta_{\mathrm{dyn}}) \;\le\; \left\lceil \frac{\max(0,\, R - \delta_{\mathrm{dyn}})}{\gamma - \delta_{\mathrm{dyn}}} \right\rceil
 \end{equation}
-recovering $E_X$ at $\delta_{\mathrm{dyn}} = 0$; whereas (b)~at the critical threshold
-$\delta_{\mathrm{dyn}} \ge \gamma$, homeostatic contraction fails and realizations with defect
-$\delta_{\mathrm{dyn}}$ admit trajectories in $\Delta_X(E_X)$ that diverge permanently from $E_X$.
+and remains in $E_{X,\delta_{\mathrm{dyn}}} \cup \{\bot_X\}$ thereafter (recovering $E_X \cup \{\bot_X\}$
+at $\delta_{\mathrm{dyn}} = 0$); whereas (b)~at the critical threshold $\delta_{\mathrm{dyn}} \ge \gamma$,
+homeostatic contraction fails and realizations with defect $\delta_{\mathrm{dyn}}$ admit trajectories in
+$\Delta_X(E_X)$ that fail to return to $E_X$ (remaining bounded away at $\delta_{\mathrm{dyn}} = \gamma$
+and diverging unboundedly when $\delta_{\mathrm{dyn}} > \gamma$).
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-For (1), induction on $t \ge 0$ gives $\mathrm{get}(T_X^t(x)) = T^t(\mathrm{get}(x))$ up to absorption at
-$\bot_X$. If $x \in E_X$, then $\mathrm{get}(T_X(x)) = T(\mathrm{get}(x)) \in E$, so $T_X(x) \in E_X$. If
-$x_0 = \delta_X(x)$ with $x \in E_X$ and $\delta_X \in \Delta_X$, then $s_0 := \mathrm{get}(x_0) \in \Delta(E)$,
-so $T^t(s_0) \in E \cup \{\bot\}$ for some $t \le k$; hence $\mathrm{get}(T_X^t(x_0)) \in E \cup \{\bot\}$,
-placing $T_X^t(x_0) \in E_X \cup \{\bot_X\}$.
+For (1), induction on $t \ge 0$ gives $\mathrm{get}(T_X^t(x)) = T^t(\mathrm{get}(x))$ for all
+$x \in S_X + \bot_X$. If $x \in E_X$, then $\mathrm{get}(T_X(x)) = T(\mathrm{get}(x)) \in E$, so
+$T_X(x) \in E_X$. If $x_0 = \delta_X(x)$ with $x \in E_X$ and $\delta_X \in \Delta_X$, then
+$s_0 := \mathrm{get}(x_0) \in \Delta(E)$, so $T^t(s_0) \in E \cup \{\bot\}$ for some $t \le k$; since
+$\mathrm{get}^{-1}(\{\bot\}) = \{\bot_X\}$, $\mathrm{get}(T_X^t(x_0)) \in E \cup \{\bot\}$ implies
+$T_X^t(x_0) \in \mathrm{get}^{-1}(E \cup \{\bot\}) = E_X \cup \{\bot_X\}$.
 
-For (2), set $v_t := V(\mathrm{get}(T_X^t(x_0)))$ with $v_0 \le R$. By definition of $\delta_{\mathrm{dyn}}$
-and contraction of $T$,
+For (2), if $T_X^t(x_0) = \bot_X$ at some step $t$, absorption $T_X(\bot_X) = \bot_X$ places all subsequent
+iterates in $E_{X,\delta_{\mathrm{dyn}}} \cup \{\bot_X\}$. Along non-terminal steps ($T_X^t(x_0) \in S_X$,
+so $\mathrm{get}(T_X^t(x_0)) \in S$ by $\bot$-reflection), set $v_t := V(\mathrm{get}(T_X^t(x_0)))$ with
+$v_0 \le R$. By definition of $\delta_{\mathrm{dyn}}$ and contraction of $T$ (including $V(\bot) = 0$ if
+$T(\mathrm{get}(T_X^t(x_0))) = \bot$),
 \[
 v_{t+1} \;\le\; V\bigl(T(\mathrm{get}(T_X^t(x_0)))\bigr) + \delta_{\mathrm{dyn}} \;\le\; \max(0,\, v_t - \gamma) + \delta_{\mathrm{dyn}}.
 \]
 Assume $\delta_{\mathrm{dyn}} < \gamma$. If $v_t \ge \gamma$, then $v_{t+1} \le v_t - (\gamma - \delta_{\mathrm{dyn}})$;
 if $v_t \in (\delta_{\mathrm{dyn}}, \gamma)$, then $v_{t+1} \le \delta_{\mathrm{dyn}}$ in one step; and if
 $v_t \le \delta_{\mathrm{dyn}}$, then $v_{t+1} \le \max(0, \delta_{\mathrm{dyn}} - \gamma) + \delta_{\mathrm{dyn}} = \delta_{\mathrm{dyn}}$,
-establishing positive invariance of $E_{X,\delta_{\mathrm{dyn}}}$. Thus each step prior to entering
-$E_{X,\delta_{\mathrm{dyn}}}$ decreases $v_t$ by at least $\gamma - \delta_{\mathrm{dyn}}$ (or lands inside
-$E_{X,\delta_{\mathrm{dyn}}}$ immediately), reaching $v_t \le \delta_{\mathrm{dyn}}$ in at most
-$\lceil \max(0, R - \delta_{\mathrm{dyn}})/(\gamma - \delta_{\mathrm{dyn}}) \rceil$ steps. Conversely, if
-$\delta_{\mathrm{dyn}} \ge \gamma$, take $S = S_X = \mathbb{R}_{\ge 0}$, $\mathrm{get} = \mathrm{id}$,
+establishing positive invariance of $E_{X,\delta_{\mathrm{dyn}}} \cup \{\bot_X\}$. Each non-terminal step
+prior to $E_{X,\delta_{\mathrm{dyn}}}$ decreases $v_t$ by at least $\gamma - \delta_{\mathrm{dyn}}$ (or
+enters $E_{X,\delta_{\mathrm{dyn}}}$ directly), reaching $v_t \le \delta_{\mathrm{dyn}}$ (or $\bot_X$) in at
+most $\lceil \max(0, R - \delta_{\mathrm{dyn}})/(\gamma - \delta_{\mathrm{dyn}}) \rceil$ steps. Conversely,
+if $\delta_{\mathrm{dyn}} \ge \gamma$, take $S = S_X = \mathbb{R}_{\ge 0}$, $\mathrm{get} = \mathrm{id}$,
 $V(s) = s$, $T(s) = \max(0, s - \gamma)$, and $T_X(s) = T(s) + \delta_{\mathrm{dyn}}$: for any
-$v_0 \ge \gamma$, $v_{t+1} = v_t + (\delta_{\mathrm{dyn}} - \gamma) \ge v_0 > 0$ for all $t \ge 0$.
+$v_0 \ge 0$, $v_1 = \max(0, v_0 - \gamma) + \delta_{\mathrm{dyn}} \ge \delta_{\mathrm{dyn}} \ge \gamma > 0$,
+and inductively $v_{t+1} = v_t + (\delta_{\mathrm{dyn}} - \gamma) \ge \gamma > 0$ for all $t \ge 1$
+(staying constant at $\delta_{\mathrm{dyn}} = \gamma$ and diverging to $+\infty$ when
+$\delta_{\mathrm{dyn}} > \gamma$).
 \end{proof}

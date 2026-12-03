@@ -4,34 +4,38 @@ We now answer \textbf{Q2} (top-down semantics) and \textbf{Q3}: what makes a bio
 agent harness, or a neuro-symbolic composite a well-typed realization of $\mathcal{P}$, and when do
 structural ``free lunches'' hold?
 
-\subsection{Symmetric Monoidal Substrate Categories and Defect-Indexed Realizations}
+\subsection{Traced Symmetric Monoidal Substrates and Defect-Indexed Realizations}
 
 Following Marom et al.~\cite{marom2026category} and Levin~\cite{levin2026ingressing}, we model concrete
-execution domains as symmetric monoidal categories $(\mathcal{S}, \otimes, I)$ equipped with a symmetric
-monoidal behavioral functor $U\colon (\mathcal{S}, \otimes, I) \to (\mathbf{Coalg}(\mathbf{Poly}), \otimes, \mathbf{1})$
-(enriching over Markov kernels when transitions are stochastic):
+execution domains as traced symmetric monoidal categories $(\mathcal{S}, \otimes, I, \mathrm{Tr})$ equipped
+with a traced symmetric monoidal behavioral functor
+$U\colon (\mathcal{S}, \otimes, I, \mathrm{Tr}) \to (\mathbf{Coalg}(\mathbf{Poly}), \otimes, \mathbf{1}, \mathrm{Tr})$
+(enriching over Markov kernels~\cite{fritz2020synthetic} when transitions are stochastic):
 \begin{itemize}[leftmargin=*]
-\item $(\mathcal{S}_{\mathsf{Nat}}, \otimes, I)$: biological substrates (gene regulatory networks,
-bioelectric cell collectives, organoids, synthetic biobots), where $\otimes$ is parallel co-culture or
-concurrent pathway execution and $I$ is the trivial ambient interface;
-\item $(\mathcal{S}_{\mathsf{Art}}, \otimes, I)$: engineered software substrates (Python/LLM harnesses,
-LangGraph state graphs, deterministic tool runtimes), where $\otimes$ is concurrent module execution over
-product state spaces and $I$ is the unit state/port interface; and
-\item $(\mathcal{S}_{\mathsf{Hyb}}, \otimes, I)$: hybrid embodiments coupling heterogeneous carriers
-(neuro-symbolic loops $\mathrm{Tr}(\mathrm{LLM} \circ \mathrm{REPL})$, human-in-the-loop gates, or
+\item $(\mathcal{S}_{\mathsf{Nat}}, \otimes, I, \mathrm{Tr})$: biological substrates (gene regulatory
+networks, bioelectric cell collectives, organoids, synthetic biobots), where $\otimes$ is parallel
+co-culture or concurrent pathway execution, $I$ is the trivial ambient interface, and $\mathrm{Tr}$ is
+biochemical/bioelectric feedback;
+\item $(\mathcal{S}_{\mathsf{Art}}, \otimes, I, \mathrm{Tr})$: engineered software substrates (Python/LLM
+harnesses, LangGraph state graphs, deterministic tool runtimes), where $\otimes$ is concurrent module
+execution over product state spaces, $I$ is the unit interface, and $\mathrm{Tr}$ is guarded loop
+iteration; and
+\item $(\mathcal{S}_{\mathsf{Hyb}}, \otimes, I, \mathrm{Tr})$: hybrid embodiments coupling heterogeneous
+carriers (neuro-symbolic loops $\mathrm{Tr}(\mathrm{LLM} \circ \mathrm{REPL})$, human-in-the-loop gates, or
 bio-digital closed-loop controllers).
 \end{itemize}
 
 \begin{definition}[Functorial Realization and Quantitative Defect Profile]\label{def:p7-realization}
 Given a pattern specification $\mathcal{P} = (D, \mathcal{A}, \mathcal{K})$ with generated syntax
-$\mathbf{Syn}(D)$ and a symmetric monoidal substrate $(\mathcal{S}, \otimes, I)$, a \emph{realization}
-(or \emph{pointer}) of $\mathcal{P}$ in $\mathcal{S}$ is a symmetric monoidal functor
+$\mathbf{Syn}(D)$ and a traced symmetric monoidal substrate $(\mathcal{S}, \otimes, I, \mathrm{Tr})$, a
+\emph{realization} (or \emph{pointer}) of $\mathcal{P}$ in $\mathcal{S}$ is a traced symmetric monoidal
+functor
 \[
 \Phi\colon \mathbf{Syn}(D) \longrightarrow \mathcal{S}
 \]
 mapping port lists to substrate interfaces, generating boxes $m \in M$ to concrete components $\Phi(m)$,
-and the composite presentation $[D]$ to $\Phi([D]) \in \mathcal{S}$ (abbreviated $\Phi(D)$), equipped with
-an \emph{axiom-indexed defect profile}
+feedback loops via $\Phi(\mathrm{Tr}(f)) = \mathrm{Tr}(\Phi(f))$, and the composite presentation $[D]$ to
+$\Phi([D]) \in \mathcal{S}$ (abbreviated $\Phi(D)$), equipped with an \emph{axiom-indexed defect profile}
 \[
 \vec{\delta}_\Phi \;=\; \bigl(\delta_a(\Phi)\bigr)_{a \in \mathcal{A}} \;\in\; \mathbb{R}_{\ge 0}^{\mathcal{A}},
 \]
@@ -44,14 +48,15 @@ $\delta_k(\Phi) \le \varepsilon$.
 
 \begin{remark}[Categorical Distinction Among Defect Channels]\label{rem:p7-defect-types}
 Indexing defects by $a \in \mathcal{A}$ avoids conflating categorically distinct failure mechanisms under a
-single ``monoidal laxator'' label:
-(i)~\emph{parallel stochastic coupling} ($\delta_{\mathrm{ind}}(\Phi) = |\rho|$) arises when $\mathcal{S}$
-factors through a Markov category and shared latent context replaces an independent product kernel
-$\Phi(m_1) \otimes \Phi(m_2)$ by a correlated joint kernel (failure of strong monoidality on joint
-distributions);
+single ``monoidal laxator'' label while keeping $\Phi$ strictly a traced symmetric monoidal functor:
+(i)~\emph{parallel stochastic coupling} ($\delta_{\mathrm{ind}}(\Phi) = |\rho|$) arises in Markov
+categories~\cite{fritz2020synthetic} not because $\Phi$ fails monoidality on boxes
+($\Phi(m_1 \otimes m_2) = \Phi(m_1) \otimes \Phi(m_2)$ holds strictly), but because feeding a shared input
+via comultiplication $\mathrm{copy}_X\colon X \to X \otimes X$ (or conditioning on an unmodeled latent
+prior $Z$, such as shared model-family weights) correlates marginal branch failure indicators, since
+$\mathrm{copy}_X$ is not natural for stochastic kernels;
 (ii)~\emph{serial channel loss} ($\delta_{\mathrm{ser}}(\Phi) = \Delta I$) occurs along ordinary serial
-composition $\Phi(g \circ f) = \Phi(g) \circ \Phi(f)$ as a quantitative/enriched data-processing slack on
-wires; and
+composition $\Phi(g \circ f) = \Phi(g) \circ \Phi(f)$ as a quantitative data-processing slack on wires; and
 (iii)~\emph{readout compression} ($\delta_{\mathrm{emb}}(\Phi)$) measures metric distortion of an
 individual observation morphism rather than a compositional discrepancy.
 \end{remark}
@@ -88,13 +93,13 @@ identify unselected patterns realized by an unprogrammed assembly $X$.}
 
 \begin{theorem}[Exact Ingression and Compiler Portability]\label{thm:p7-strict}
 Let $\mathcal{P} = (D, \mathcal{A}, \mathcal{K})$ be a pattern specification and
-$\Phi\colon \mathbf{Syn}(D) \to \mathcal{S}$ a realization functor that is exact on obligation
-$k = (\tau, \sigma, \mathrm{evds}) \in \mathcal{K}$ ($\delta_k(\Phi) = 0$). Then:
+$\Phi\colon \mathbf{Syn}(D) \to \mathcal{S}$ a traced symmetric monoidal realization that is exact on
+obligation $k = (\tau, \sigma, \mathrm{evds}) \in \mathcal{K}$ ($\delta_k(\Phi) = 0$). Then:
 \begin{enumerate}[leftmargin=*]
 \item \textbf{Substrate-independent free lunch:} The guarantee $\tau$ holds in $\Phi(D)$ via direct replay
 of $\mathrm{evds}(\Phi(\sigma))$ across $\mathcal{S}_{\mathsf{Nat}}$, $\mathcal{S}_{\mathsf{Art}}$, or
 $\mathcal{S}_{\mathsf{Hyb}}$ without task-specific parameter search or retraining.
-\item \textbf{Functorial portability:} For any symmetric monoidal compiler functor
+\item \textbf{Functorial portability:} For any traced symmetric monoidal compiler functor
 $F\colon \mathcal{S} \to \mathcal{S}'$ that is non-expansive on $\mathcal{A}(k)$
 ($\delta_a(F \circ \Phi) \le \delta_a(\Phi)$) and preserves $\sigma$, the composite realization
 $F \circ \Phi\colon \mathbf{Syn}(D) \to \mathcal{S}'$ is exact on $k$ and replays $\mathrm{evds}$
@@ -105,9 +110,10 @@ identically (recovering Proposition~5.1 of~\cite{delosriscos2026categorical}).
 \begin{proof}
 Since $\delta_k(\Phi) = 0$, every axiom $a \in \mathcal{A}(k)$ holds identically in $\Phi(D)$ and the
 realized parameters $\Phi(\sigma)$ satisfy the preconditions of the deterministic verifier $\mathrm{evds}$,
-producing a valid witness for $\tau$. Under a symmetric monoidal functor $F\colon \mathcal{S} \to \mathcal{S}'$
-with $\delta_a(F \circ \Phi) \le \delta_a(\Phi) = 0$, we have $\delta_k(F \circ \Phi) = 0$ and
-$(F \circ \Phi)(\sigma) = F(\Phi(\sigma))$ preserves the algebraic witness conditions identically.
+producing a valid witness for $\tau$. Under a traced symmetric monoidal functor
+$F\colon \mathcal{S} \to \mathcal{S}'$ with $\delta_a(F \circ \Phi) \le \delta_a(\Phi) = 0$, the composite
+$F \circ \Phi$ preserves $\otimes$, $I$, and $\mathrm{Tr}$, satisfies $\delta_k(F \circ \Phi) = 0$, and maps
+$(F \circ \Phi)(\sigma) = F(\Phi(\sigma))$ to an identical valid witness.
 \end{proof}
 
 When noisy physical or LLM substrates violate ideal axioms ($\delta_a(\Phi) > 0$), structural guarantees do
@@ -136,8 +142,9 @@ with $\Delta I_j > 0$ whenever $\mathrm{obs}_b(S_a)$ is not a sufficient statist
 $\hat{\mathbf{e}}\colon \mathrm{Msg} \to \mathbb{S}^{d-1}$ be a unit-sphere message embedding driving
 cosine novelty $N_{\hat{\mathbf{e}}}(m, m') := \tfrac{1}{2}(1 - \langle \hat{\mathbf{e}}(m), \hat{\mathbf{e}}(m')\rangle)$
 with stagnation alarm threshold $\tau \in (0, 1)$. For semantically distinct pairs
-$\mathcal{D}_\eta \subseteq \mathrm{Msg}^2$ separated at reference scale $\eta > 2\sqrt{\tau}$, define the
-compression defect
+$\mathcal{D}_\eta \subseteq \mathrm{Msg}^2$ separated at reference scale
+$\eta \in (2\sqrt{\tau},\, 2]$ (matching the unit-sphere diameter $\max_{\mathbf{u},\mathbf{v} \in \mathbb{S}^{d-1}} \|\mathbf{u}-\mathbf{v}\|_2 = 2$),
+define the compression defect
 \[
 \delta_{\mathrm{emb}}(\Phi) \;:=\; \sup_{(m,m') \in \mathcal{D}_\eta} \Bigl(1 - \frac{\|\hat{\mathbf{e}}(m) - \hat{\mathbf{e}}(m')\|_2}{\eta}\Bigr)_+ \;\in\; [0, 1].
 \]

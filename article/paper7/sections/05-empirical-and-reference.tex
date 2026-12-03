@@ -15,42 +15,43 @@ certificate/eigenform verifier, or a light-cone/fiber projection.
 Applying this criterion in our reference implementation (\texttt{operon-ai} v0.40, refactoring an earlier
 240-export surface~\cite{banu2026motifs} into five layers: \texttt{core}, \texttt{memory}, \texttt{motifs},
 \texttt{runtime}, and \texttt{adapters}) makes Definitions~\ref{def:p7-pattern-spec},
-\ref{def:p7-realization}, and~\ref{def:p7-lightcone} directly executable. Listing~1 contrasts an exact
-deterministic certificate (\texttt{priority\_gating}, replayed directly from an \texttt{ATP\_Store} state machine)
-against an empirically measured correlation defect $\hat{\rho}$ computed from paired generator/reviewer
-evaluation traces:
+\ref{def:p7-realization}, and~\ref{def:p7-lightcone} directly executable. Listing~1 builds a three-module
+CFFL review topology (\texttt{generator}, \texttt{reviewer}, and conjunctive sink \texttt{gate}) and
+separates exact deterministic certificate replay (\texttt{priority\_gating}, replayed from an
+\texttt{ATP\_Store} state machine before statistical measurement) from an empirically measured correlation
+defect $\hat{\rho}$ computed over paired evaluation traces:
 
-\begin{lstlisting}[caption={Exact certificate replay vs.\ trace-measured correlation defect in \texttt{operon-ai} v0.40.}]
+\begin{lstlisting}[caption={Exact certificate replay vs.\ trace-measured CFFL correlation defect in \texttt{operon-ai} v0.40.}]
 from operon_ai import (
     PatternSpec, Realization, CognitiveLightCone,
     WiringDiagram, ModuleSpec, PortType, DataType, ATP_Store,
 )
 
-# 1. Pattern specification P = (D, A, K) in Pattern Space
+# 1. Three-node CFFL pattern P = (D, A, K) with conjunctive gate sink
+txt, js = PortType(DataType.TEXT), PortType(DataType.JSON)
 diagram = WiringDiagram()
-diagram.add_module(ModuleSpec("generator", outputs={"draft": PortType(DataType.TEXT)}))
-diagram.add_module(ModuleSpec("reviewer", inputs={"draft": PortType(DataType.TEXT)}))
+diagram.add_module(ModuleSpec("generator", outputs={"draft": txt}))
+diagram.add_module(ModuleSpec("reviewer", inputs={"draft": txt}, outputs={"ok": js}))
+diagram.add_module(ModuleSpec("gate", inputs={"draft": txt, "ok": js}))
 diagram.connect("generator", "draft", "reviewer", "draft")
+diagram.connect("generator", "draft", "gate", "draft")
+diagram.connect("reviewer", "ok", "gate", "ok")
 
 pattern = PatternSpec(
-    name="conjunctive_review_gate",
-    diagram=diagram,
-    obligations=("priority_gating",),
-    axioms=("independent_verifier",),
+    name="conjunctive_review_gate", diagram=diagram,
+    obligations=("priority_gating",), axioms=("independent_verifier",),
 )
 
-# 2. Deterministic priority_gating replays strictly with zero defect
+# 2. Replay deterministic ATP_Store proof (unmeasured statistical axioms default to 0)
 budget = ATP_Store(budget=100, silent=True)
 realization = Realization(
-    pattern=pattern,
-    substrate_kind="hybrid",
-    bindings={"generator": "llm:gemma", "reviewer": "llm:gemma-critic"},
-    certificates=(budget.certify(),),
+    pattern=pattern, substrate_kind="hybrid", certificates=(budget.certify(),),
+    bindings={"generator": "llm:gemma", "reviewer": "llm:critic", "gate": "det:and"},
 )
-exact = realization.verify_ingression()  # replays ATP_Store proof verifier
-assert exact.strict and exact.all_certificates_hold
+nominal = realization.verify_ingression()  # deterministic check; measure axioms below
+assert nominal.strict and nominal.all_certificates_hold
 
-# 3. Paired trace indicators reveal shared-family correlation rho_hat = 0.375
+# 3. Supply trace-measured Bernoulli correlation rho_hat = 0.375 on shared model family
 gen_err  = [1, 0, 1, 0, 0, 0, 0, 0, 0, 0]  # p_hat = 0.20
 rev_miss = [1, 0, 0, 1, 0, 0, 0, 0, 0, 0]  # q_hat = 0.20, joint = 0.10
 n = len(gen_err)
@@ -58,12 +59,14 @@ p_hat, q_hat = sum(gen_err) / n, sum(rev_miss) / n
 joint = sum(g and r for g, r in zip(gen_err, rev_miss)) / n
 rho_hat = (joint - p_hat * q_hat) / ((p_hat * (1 - p_hat) * q_hat * (1 - q_hat)) ** 0.5)
 
-approx = realization.verify_ingression(lax_defects={"verifier_correlation_rho": rho_hat})
-assert not approx.strict and approx.all_certificates_hold
-assert round(approx.effective_cffl_failure(p_hat, q_hat), 4) == 0.10  # > p*q = 0.04
+defects = {"verifier_correlation_rho": rho_hat}
+measured = realization.verify_ingression(lax_defects=defects)
+assert not measured.strict and measured.all_certificates_hold
+assert round(measured.effective_cffl_failure(p_hat, q_hat), 4) == 0.10  # > p*q = 0.04
 
-# 4. Epistemic light cone induced for the reviewer module
-cone = CognitiveLightCone.from_diagram(diagram, "reviewer")
+# 4. Epistemic light cone for conjunctive gate (observes both generator and reviewer)
+cone = CognitiveLightCone.from_diagram(diagram, "gate")
+assert cone.spatial_width == 2
 \end{lstlisting}
 
 \subsection{Empirical Calibration of Exact vs.\ Defect-Bounded Regimes}

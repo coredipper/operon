@@ -14,7 +14,7 @@ Each `paperN/` directory is a standalone paper with its own `main.tex`,
 | [`paper4`](paper4/) | Do Biological Structural Guarantees Earn Their Complexity? | Three deep benchmarks (metabolic gating, quorum sensing, Bayesian stagnation) vs. naive baselines at 10M+ trials | Complete (16pp, arXiv zip prepared) |
 | [`paper5`](paper5/) | Harness Engineering as Categorical Architecture | ArchAgents triple $(G, \mathrm{Know}, \Phi)$ as formalization for agent harnesses; 100% certificate preservation across 5 compiler targets | Complete (15pp, arXiv zip committed in v0.34.4) |
 | [`paper6`](paper6/) | Counterexample-Guided Reflective Evolution | GEPA with binary-plus-obligations evaluator vs scalar reward; Gemma 4, 10 seeds × 3 arms | Complete (10pp) — all placeholders resolved (2026-05-27); **Null** verdict for the binarization hypothesis (certificate value is variance reduction, not convergence speedup) |
-| [`paper7`](paper7/) | Categorical Semantics of Ingressing Patterns | Category-theoretic formalization of Levin (2026) (*Ingressing Minds*): Pattern Space operads (`Syn(D)`), coalgebraic eigenform transfer/breakdown, defect-indexed realization functors across natural/synthetic/hybrid substrates, epistemic+teleological cognitive light cones, and bottom-up ingression/polycomputing fibers | Complete (14pp, arXiv zip prepared) — methodological structuralism with explicit roadmap for future consciousness inquiry |
+| [`paper7`](paper7/) | Categorical Semantics of Ingressing Patterns | Category-theoretic formalization of Levin (2026) (*Ingressing Minds*): Pattern Space operads (`Syn(D)`), coalgebraic eigenform transfer/breakdown, defect-indexed realization functors across natural/synthetic/hybrid substrates, epistemic+teleological cognitive light cones, and bottom-up ingression/polycomputing fibers | Complete (15pp, arXiv zip prepared) — methodological structuralism with explicit roadmap for future consciousness inquiry |
 
 ## Monograph
 
@@ -41,7 +41,7 @@ cd article && tectonic monograph.tex
 
 - `paper4/arxiv-submission.zip` — prepared, not yet in git (LaTeX build artifacts ignored per `.gitignore`)
 - `paper5/arxiv-submission.zip` — committed in `v0.34.4` (`84c3bcd`)
-- `paper7/arxiv-submission.zip` — prepared and committed (14pp, 17-entry `main.bbl`, ASCII-clean for arXiv pdfLaTeX)
+- `paper7/arxiv-submission.zip` — prepared and committed (15pp, 20-entry `main.bbl`, ASCII-clean for arXiv pdfLaTeX)
 
 To rebuild a submission zip from a fresh checkout:
 
