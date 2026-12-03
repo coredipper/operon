@@ -7,6 +7,7 @@ If you are new to Operon, start with these 12 focused examples spanning the five
 | # | Example | Concept / Layer |
 |---|---|---|
 | 1 | [`123_functorial_ingression_and_light_cones.py`](123_functorial_ingression_and_light_cones.py) | `PatternSpec`, strict vs. lax `Realization`, `PolycomputingFiber`, `CognitiveLightCone` |
+| 1b | [`124_levin_sorting_morphogenesis.py`](124_levin_sorting_morphogenesis.py) | Paper 7 experimental suite on Zhang–Goldstein–Levin sorting morphogenesis (Lyapunov vs. adjacent lens, Theorem 1(2) frozen vs. wall breakdown, `Fib_eps(X)` rate-asymmetry & `PolycomputingFiber` non-interference) |
 | 2 | [`66_epistemic_topology.py`](66_epistemic_topology.py) | Epistemic observation partitions & the 4 multi-agent scaling bounds |
 | 3 | [`67_pattern_first_api.py`](67_pattern_first_api.py) | `advise_topology`, `reviewer_gate` (CFFL), `specialist_swarm` |
 | 4 | [`68_skill_organism_runtime.py`](68_skill_organism_runtime.py) | `skill_organism` composable runtime with fast/deep models & telemetry |
@@ -127,6 +128,10 @@ reconstructing past belief states:
   live evaluation with real LLM providers (Gemini API, Claude CLI, Codex CLI)
 - [`108_meta_evolution.py`](108_meta_evolution.py) —
   meta-evolution of organism configurations with optional LLM proposer
+- [`123_functorial_ingression_and_light_cones.py`](123_functorial_ingression_and_light_cones.py) —
+  functorial pattern realization, polycomputing fibers, and bi-temporal cognitive light cones (Paper 7)
+- [`124_levin_sorting_morphogenesis.py`](124_levin_sorting_morphogenesis.py) —
+  distributed sorting morphogenesis experiments testing readout lenses, Theorem 1(2) breakdown, and rate-asymmetric clustering controls (Paper 7)
 
 ## Import Style Guide
 
