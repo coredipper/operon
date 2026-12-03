@@ -7,7 +7,8 @@ If you are new to Operon, start with these 12 focused examples spanning the five
 | # | Example | Concept / Layer |
 |---|---|---|
 | 1 | [`123_functorial_ingression_and_light_cones.py`](123_functorial_ingression_and_light_cones.py) | `PatternSpec`, strict vs. lax `Realization`, `PolycomputingFiber`, `CognitiveLightCone` |
-| 1b | [`124_levin_sorting_morphogenesis.py`](124_levin_sorting_morphogenesis.py) | Paper 7 experimental suite on Zhang–Goldstein–Levin sorting morphogenesis (Lyapunov vs. adjacent lens, Theorem 1(2) frozen vs. wall breakdown, `Fib_eps(X)` rate-asymmetry & `PolycomputingFiber` non-interference) |
+| 1b | [`124_levin_sorting_morphogenesis.py`](124_levin_sorting_morphogenesis.py) | Paper 7/8 experimental suite on Zhang–Goldstein–Levin sorting morphogenesis (Bubble/Insertion/Selection lens audit, Theorem 1(2) ordered vs. inverted passive trapping & wall breakdown, `Fib_eps(X)` rate-asymmetry across $N \in \{32,64\}$) |
+| 1c | [`125_cancer_light_cone_reconnection.py`](125_cancer_light_cone_reconnection.py) | Paper 7/8 computational oncology experiment (`Tissue` + `DiffusionField` + `CognitiveLightCone`: mutation-free defection via gap-junction severance & Theorem 1(2) bioelectric reconnection threshold) |
 | 2 | [`66_epistemic_topology.py`](66_epistemic_topology.py) | Epistemic observation partitions & the 4 multi-agent scaling bounds |
 | 3 | [`67_pattern_first_api.py`](67_pattern_first_api.py) | `advise_topology`, `reviewer_gate` (CFFL), `specialist_swarm` |
 | 4 | [`68_skill_organism_runtime.py`](68_skill_organism_runtime.py) | `skill_organism` composable runtime with fast/deep models & telemetry |
@@ -131,7 +132,9 @@ reconstructing past belief states:
 - [`123_functorial_ingression_and_light_cones.py`](123_functorial_ingression_and_light_cones.py) —
   functorial pattern realization, polycomputing fibers, and bi-temporal cognitive light cones (Paper 7)
 - [`124_levin_sorting_morphogenesis.py`](124_levin_sorting_morphogenesis.py) —
-  distributed sorting morphogenesis experiments testing readout lenses, Theorem 1(2) breakdown, and rate-asymmetric clustering controls (Paper 7)
+  distributed sorting morphogenesis experiments testing Bubble/Insertion/Selection readout lenses, Theorem 1(2) ordered vs. inverted passive trapping, and rate-asymmetric clustering across scales
+- [`125_cancer_light_cone_reconnection.py`](125_cancer_light_cone_reconnection.py) —
+  mutation-free light-cone shrinkage and Theorem 1(2) gap-junction reconnection on a 4x4 epithelial Tissue + DiffusionField
 
 ## Import Style Guide
 

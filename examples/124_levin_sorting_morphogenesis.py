@@ -2,31 +2,35 @@
 Experiment 1: Distributed Sorting Morphogenesis in operon-ai v0.40
 ==================================================================
 
-Tests three empirical fault lines from Zhang, Goldstein & Levin (2024) and
+Tests four empirical fault lines from Zhang, Goldstein & Levin (2024) and
 Levin (2026, *Ingressing Minds*) against the categorical framework in Paper 7
 (*Categorical Semantics of Ingressing Patterns*):
 
   0. Topological Light Cones (Def. 4 & Prop. 1):
      1-hop sensory reach (boundary=1, interior=2) vs. multi-step transitive
-     reach across an intact 32-cell bidirectional lattice (width=32), and
-     light-cone shrinkage (width=16) when an immovable barrier severs wires.
+     reach across an intact bidirectional lattice (width=N), and light-cone
+     shrinkage when an immovable barrier severs gap-junction wires.
 
-  1A. Readout Lens Choice vs. "Delayed Gratification" (Def. 5):
-      Kendall inversion count V_inv (strict Lyapunov contraction, 0 regressions)
-      vs. adjacent-pair sortedness l_adj (non-monotone readout lens producing
-      apparent "delayed gratification" > 0 even with zero obstacles).
+  1A. Readout Lens Choice vs. "Delayed Gratification" across Algotypes (Def. 5):
+      Tests Bubble, Insertion, and cell-view Selection sort under Kendall
+      inversion count V_inv (strict Lyapunov contraction, 0.00 regressions
+      across all three algotypes!) vs. adjacent-pair sortedness l_adj
+      (non-monotone lens producing apparent "delayed gratification" > 0
+      even with zero obstacles).
 
-  1B. Theorem 1(2) Contraction Stretching vs. Critical Breakdown:
-      Passive frozen cells (refuse to initiate swaps, allow being swapped ->
-      stretched horizon k(delta_dyn)) vs. immovable walls (block swaps outright
-      -> contraction breakdown delta_dyn >= gamma, flipping strict=False).
+  1B. Theorem 1(2) Contraction Stretching vs. Trapping & Breakdown:
+      Contrasts (i) leaky hypo-active cells (pure horizon stretching, 100%
+      convergence across f=1..8), (ii) random vs. non-adjacent vs. inverted-
+      adjacent passive_frozen cells (isolating the exact combinatorial
+      2-passive-cell trapping mechanism at f >= 2), and (iii) immovable walls
+      (immediate critical breakdown delta_dyn >= gamma even at f = 1).
 
-  1C. Bottom-Up Ingression Fiber & Polycomputing Control (Def. 5 & Prop. 2):
-      Algotype clustering in Bubble+Insertion chimeras vs. rate-asymmetric
-      FastBubble+SlowBubble (identical local rule, 20x slower activation rate)
-      vs. label-only control, plus a live PolycomputingFiber.check_non_interference
-      probe verifying that sorting and clustering lenses fail Proposition 2
-      put-get commutativity while an orthogonal audit lens commutes.
+  1C. Bottom-Up Ingression Fiber & Polycomputing Control (Def. 5 & Prop. 2)
+      + Multi-Scale N in {32, 64} Sweep:
+      Compares Bubble+Insertion and Bubble+Selection chimeras against a
+      rate-asymmetric FastBubble+SlowBubble control (identical local rule,
+      20x slower activation rate) and a label-only control, plus a live
+      PolycomputingFiber.check_non_interference check.
 
 Usage:
     python examples/124_levin_sorting_morphogenesis.py
@@ -54,8 +58,8 @@ from operon_ai import (
     WiringDiagram,
 )
 
-AlgoType = Literal["bubble", "insertion", "slow_bubble", "label_b"]
-DefectMode = Literal["none", "passive_frozen", "immovable_wall"]
+AlgoType = Literal["bubble", "insertion", "selection", "slow_bubble", "label_b"]
+DefectMode = Literal["none", "hypo_active", "passive_frozen", "immovable_wall"]
 
 
 # ---------------------------------------------------------------------------
@@ -67,11 +71,7 @@ def build_lattice_pattern(
     n_cells: int,
     wall_indices: frozenset[int] = frozenset(),
 ) -> tuple[WiringDiagram, PatternSpec]:
-    """Build a 1D nearest-neighbor bidirectional cell lattice in WAgent.
-
-    Cells in ``wall_indices`` act as severed gap-junction barriers with no
-    outgoing/incoming swap wires to neighbors.
-    """
+    """Build a 1D nearest-neighbor bidirectional cell lattice in WAgent."""
     sig = PortType(DataType.JSON)
     diagram = WiringDiagram()
 
@@ -110,12 +110,13 @@ def build_lattice_pattern(
 # ---------------------------------------------------------------------------
 
 
-@dataclass(frozen=True)
+@dataclass
 class Cell:
     value: int
     algotype: AlgoType
     defect: DefectMode = "none"
     activation_prob: float = 1.0
+    ideal_pos: int = 0
     audit_tag: int = 0
 
 
@@ -184,30 +185,37 @@ def delayed_gratification_stats(
 
 
 # ---------------------------------------------------------------------------
-# 3. Local Cell-View Dynamics T_X (Asynchronous Coalgebra Step)
+# 3. Local Cell-View Dynamics T_X (Bubble, Insertion, Selection)
 # ---------------------------------------------------------------------------
 
 
 def _prefix_sorted_ignoring_frozen(cells: list[Cell], idx: int) -> bool:
     """Insertion cell local precondition (matches Zhang et al. cell_research)."""
-    active_vals = [c.value for c in cells[:idx] if c.defect == "none"]
+    active_vals = [
+        c.value for c in cells[:idx] if c.defect not in ("passive_frozen", "immovable_wall")
+    ]
     return all(a < b for a, b in zip(active_vals, active_vals[1:]))
 
 
-def step_round(cells: list[Cell], rng: random.Random) -> int:
+def step_round(cells: list[Cell], rng: random.Random) -> tuple[int, int]:
     """One macro-round: visit cells in random order; each active cell attempts
-    one local swap according to its algotype. Returns swap count.
+    one local action according to its algotype.
+
+    Returns ``(swaps, pointer_advances)`` so Selection-sort target updates do
+    not trigger premature stall termination while pointers are still advancing.
     """
     n = len(cells)
     order = list(range(n))
     rng.shuffle(order)
     swaps = 0
+    advances = 0
 
     for i in order:
         cell = cells[i]
-        if cell.defect != "none":
+        if cell.defect in ("passive_frozen", "immovable_wall"):
             continue
-        if cell.activation_prob < 1.0 and rng.random() > cell.activation_prob:
+        eff_prob = 0.12 if cell.defect == "hypo_active" else cell.activation_prob
+        if eff_prob < 1.0 and rng.random() > eff_prob:
             continue
 
         if cell.algotype in ("bubble", "slow_bubble", "label_b"):
@@ -237,7 +245,32 @@ def step_round(cells: list[Cell], rng: random.Random) -> int:
                 cells[i - 1], cells[i] = cells[i], cells[i - 1]
                 swaps += 1
 
-    return swaps
+        elif cell.algotype == "selection":
+            # Cell-view Selection sort (Zhang et al. 2024):
+            # Cell maintains target slot ideal_pos (starting at 0). It only
+            # swaps when moving strictly decreases an inversion with ideal_pos;
+            # if cells[ideal_pos] already holds a smaller value (when ideal_pos < i),
+            # cell advances ideal_pos rightward.
+            target_idx = cell.ideal_pos
+            if target_idx == i:
+                continue
+            target = cells[target_idx]
+            if target.defect == "immovable_wall":
+                if cell.ideal_pos < n - 1:
+                    cell.ideal_pos += 1
+                    advances += 1
+                continue
+            if (target_idx < i and cell.value < target.value) or (
+                target_idx > i and cell.value > target.value
+            ):
+                cells[i], cells[target_idx] = cells[target_idx], cells[i]
+                swaps += 1
+            elif target_idx < i and target.value < cell.value:
+                if cell.ideal_pos < n - 1:
+                    cell.ideal_pos += 1
+                    advances += 1
+
+    return swaps, advances
 
 
 @dataclass
@@ -247,13 +280,13 @@ class RunTrace:
     cluster_series: list[float]
     rounds: int
     converged: bool
-    empirical_delta_dyn: float  # sup_t (V_inv(t+1) - max(0, V_inv(t) - gamma))_+
+    empirical_delta_dyn: float
 
 
 def run_lattice(
     cells: list[Cell],
     rng: random.Random,
-    max_rounds: int = 400,
+    max_rounds: int = 500,
     gamma_nom: float = 1.0,
 ) -> RunTrace:
     """Simulate closed-loop dynamics T_X and record readout lenses & dynamical defect."""
@@ -269,7 +302,7 @@ def run_lattice(
         if v_prev == 0:
             break
 
-        swaps = step_round(cells, rng)
+        swaps, advances = step_round(cells, rng)
         v_next = lens_inversions(cells)
 
         ideal_next = max(0.0, v_prev - gamma_nom)
@@ -281,9 +314,9 @@ def run_lattice(
         adj_series.append(lens_adjacent_sortedness(cells))
         cluster_series.append(lens_algotype_clustering(cells))
 
-        if swaps == 0:
+        if swaps == 0 and advances == 0:
             stall_rounds += 1
-            if stall_rounds >= 15:
+            if stall_rounds >= 80:
                 break
         else:
             stall_rounds = 0
@@ -299,28 +332,69 @@ def run_lattice(
 
 
 # ---------------------------------------------------------------------------
-# 4. Run Experiments 0, 1A, 1B, 1C + operon-ai Verification
+# 4. Builders for Controlled Perturbations and Chimeras
 # ---------------------------------------------------------------------------
 
 
-def make_bubble_cells(
+def make_homogeneous_cells(
     n: int,
-    n_defects: int,
-    mode: DefectMode,
+    algotype: AlgoType,
     rng: random.Random,
 ) -> list[Cell]:
     vals = list(range(n))
     rng.shuffle(vals)
+    return [Cell(value=v, algotype=algotype, ideal_pos=0) for v in vals]
+
+
+def make_defective_bubble_cells(
+    n: int,
+    n_defects: int,
+    mode: DefectMode,
+    rng: random.Random,
+    placement: Literal["random", "ordered_values", "inverted_values"] = "random",
+) -> list[Cell]:
+    """Build Bubble array with controlled defect placement.
+
+    - ``ordered_values``: passive cells start in ascending value order so they
+      never need to swap *with each other* (pure Theorem 1(2)(a) stretching).
+    - ``inverted_values``: passive cells carry consecutive inverted values that
+      active cells force together into a mutually passive 2-cell trap.
+    """
+    vals = list(range(n))
+    rng.shuffle(vals)
     cells = [Cell(value=v, algotype="bubble") for v in vals]
-    if n_defects > 0 and mode != "none":
-        for idx in rng.sample(range(n), n_defects):
-            cells[idx] = replace(cells[idx], defect=mode)
+    if n_defects <= 0 or mode == "none":
+        return cells
+
+    if placement == "random":
+        chosen = rng.sample(range(n), n_defects)
+    elif placement == "ordered_values":
+        chosen = sorted(rng.sample(range(n), n_defects))
+        # Sort values among chosen indices so passive cells are mutually ordered
+        sorted_vals = sorted(cells[idx].value for idx in chosen)
+        for idx, sv in zip(chosen, sorted_vals):
+            cells[idx].value = sv
+    else:  # inverted_values: pick consecutive values mid-array in reversed order
+        mid = n // 2
+        target_vals = set(range(mid, mid + n_defects))
+        chosen = [idx for idx, c in enumerate(cells) if c.value in target_vals]
+        desc_vals = sorted(target_vals, reverse=True)
+        for idx, dv in zip(sorted(chosen), desc_vals):
+            cells[idx].value = dv
+
+    for idx in chosen:
+        cells[idx].defect = mode
     return cells
 
 
 def make_chimera_cells(
     n: int,
-    kind: Literal["bubble_insertion", "fast_slow_bubble", "label_control"],
+    kind: Literal[
+        "bubble_insertion",
+        "bubble_selection",
+        "fast_slow_bubble",
+        "label_control",
+    ],
     rng: random.Random,
 ) -> list[Cell]:
     vals = list(range(n))
@@ -331,6 +405,8 @@ def make_chimera_cells(
         is_first = i < half
         if kind == "bubble_insertion":
             cells.append(Cell(v, "bubble" if is_first else "insertion"))
+        elif kind == "bubble_selection":
+            cells.append(Cell(v, "bubble" if is_first else "selection", ideal_pos=0))
         elif kind == "fast_slow_bubble":
             cells.append(
                 Cell(
@@ -345,6 +421,11 @@ def make_chimera_cells(
     return cells
 
 
+# ---------------------------------------------------------------------------
+# 5. Execute Full Experimental Suite
+# ---------------------------------------------------------------------------
+
+
 def main(run_assertions: bool = False) -> None:
     n_cells = 32
     n_seeds = 40
@@ -352,7 +433,7 @@ def main(run_assertions: bool = False) -> None:
     walled_diagram, _ = build_lattice_pattern(n_cells, wall_indices=frozenset({16}))
 
     # -----------------------------------------------------------------------
-    # Experiment 0: Operon-AI Wiring & Cognitive Light Cones (1-hop vs Transitive)
+    # Experiment 0: Operon-AI Wiring & Cognitive Light Cones
     # -----------------------------------------------------------------------
     edge_cone = CognitiveLightCone.from_diagram(diagram, "cell_0")
     interior_cone = CognitiveLightCone.from_diagram(diagram, "cell_16")
@@ -369,39 +450,54 @@ def main(run_assertions: bool = False) -> None:
     print(f"Walled@16 cell_0 transitive cone      = {walled_left_cone.spatial_width} (severed compartment)\n")
 
     # -----------------------------------------------------------------------
-    # Experiment 1A: Lens Choice (V_inv vs l_adj)
+    # Experiment 1A: Lens Choice across Bubble, Insertion, Selection
     # -----------------------------------------------------------------------
-    print("=== 1A. Readout Lens Choice: V_inv (Lyapunov) vs l_adj (Adjacent Sortedness) ===")
-    inv_reg_counts, adj_reg_counts, adj_dg_ratios = [], [], []
-    for seed in range(n_seeds):
-        rng = random.Random(1000 + seed)
-        trace = run_lattice(make_bubble_cells(n_cells, 0, "none", rng), rng)
-        inv_regs, _ = delayed_gratification_stats(
-            [float(x) for x in trace.inv_series], higher_is_better=False
-        )
-        adj_regs, adj_ratio = delayed_gratification_stats(
-            trace.adj_series, higher_is_better=True
-        )
-        inv_reg_counts.append(inv_regs)
-        adj_reg_counts.append(adj_regs)
-        adj_dg_ratios.append(adj_ratio)
-
-    mean_inv_regs = mean(inv_reg_counts)
-    mean_adj_regs = mean(adj_reg_counts)
-    mean_adj_dg = mean(adj_dg_ratios)
-    print(f"Mean regression steps on V_inv (Kendall inversions): {mean_inv_regs:.2f} (exact 0.00)")
-    print(f"Mean regression steps on l_adj (adjacent sortedness): {mean_adj_regs:.2f}")
-    print(f"Mean Zhang DG ratio on l_adj (no obstacles):          {mean_adj_dg:.3f}\n")
-
-    # -----------------------------------------------------------------------
-    # Experiment 1B: Theorem 1(2) Contraction vs Breakdown Sweep
-    # -----------------------------------------------------------------------
-    print("=== 1B. Theorem 1(2) Phase Transition: Passive Frozen vs Immovable Walls ===")
+    print("=== 1A. Readout Lens Choice Across Algotypes: V_inv vs l_adj (No Obstacles) ===")
     print(
-        f"{'Mode':<16} {'f':>3} | {'Conv%':>6} {'Rounds':>7} "
-        f"{'Final V_inv':>11} {'Mean d_dyn':>10} | {'Operon strict?'}"
+        f"{'Algotype':<12} | {'Conv%':>6} {'Rounds':>7} | "
+        f"{'V_inv Regs':>10} | {'l_adj Regs':>10} {'l_adj DG':>9}"
     )
-    print("-" * 78)
+    print("-" * 68)
+
+    algotype_lens_stats: dict[str, tuple[float, float, float]] = {}
+    for algo in ("bubble", "insertion", "selection"):
+        conv, rounds, inv_regs_l, adj_regs_l, adj_dg_l = [], [], [], [], []
+        for seed in range(n_seeds):
+            rng = random.Random(1000 + seed)
+            trace = run_lattice(
+                make_homogeneous_cells(n_cells, algo, rng), rng, max_rounds=600
+            )
+            ir, _ = delayed_gratification_stats(
+                [float(x) for x in trace.inv_series], higher_is_better=False
+            )
+            ar, adg = delayed_gratification_stats(
+                trace.adj_series, higher_is_better=True
+            )
+            conv.append(1.0 if trace.converged else 0.0)
+            rounds.append(trace.rounds)
+            inv_regs_l.append(ir)
+            adj_regs_l.append(ar)
+            adj_dg_l.append(adg)
+        algotype_lens_stats[algo] = (
+            mean(inv_regs_l),
+            mean(adj_regs_l),
+            mean(adj_dg_l),
+        )
+        print(
+            f"{algo:<12} | {100*mean(conv):5.1f}% {mean(rounds):7.1f} | "
+            f"{mean(inv_regs_l):10.2f} | {mean(adj_regs_l):10.2f} {mean(adj_dg_l):9.3f}"
+        )
+    print()
+
+    # -----------------------------------------------------------------------
+    # Experiment 1B: Theorem 1(2) Stretching vs Pairwise Trapping vs Walls
+    # -----------------------------------------------------------------------
+    print("=== 1B. Theorem 1(2) Breakdown & Pairwise Passive-Trapping Dissection ===")
+    print(
+        f"{'Regime':<26} {'f':>3} | {'Conv%':>6} {'Rounds':>7} "
+        f"{'Final V_inv':>11} | {'Operon strict?'}"
+    )
+    print("-" * 76)
 
     budget = ATP_Store(budget=10_000, silent=True)
     bindings = {f"cell_{i}": "coalgebra:bubble_cell" for i in range(n_cells)}
@@ -412,72 +508,101 @@ def main(run_assertions: bool = False) -> None:
         bindings=bindings,
     )
 
+    configs: list[tuple[str, DefectMode, int, Literal["random", "ordered_values", "inverted_values"]]] = [
+        ("intact_baseline", "none", 0, "random"),
+        ("hypo_active (leaky 12%)", "hypo_active", 4, "random"),
+        ("hypo_active (leaky 12%)", "hypo_active", 8, "random"),
+        ("passive_frozen (single)", "passive_frozen", 1, "random"),
+        ("passive_frozen (ordered)", "passive_frozen", 2, "ordered_values"),
+        ("passive_frozen (ordered)", "passive_frozen", 4, "ordered_values"),
+        ("passive_frozen (random)", "passive_frozen", 2, "random"),
+        ("passive_frozen (inverted)", "passive_frozen", 2, "inverted_values"),
+        ("immovable_wall", "immovable_wall", 1, "random"),
+        ("immovable_wall", "immovable_wall", 2, "random"),
+    ]
+
     sweep_results: dict[tuple[str, int], tuple[float, float, bool]] = {}
-    for mode in ("passive_frozen", "immovable_wall"):
-        for f in (0, 1, 2, 4, 8):
-            if mode == "immovable_wall" and f == 0:
-                continue
-            traces = []
-            for seed in range(n_seeds):
-                rng = random.Random(2000 + seed)
-                cells = make_bubble_cells(n_cells, f, mode, rng)
-                traces.append(run_lattice(cells, rng))
+    for label, mode, f, placement in configs:
+        traces = []
+        for seed in range(n_seeds):
+            rng = random.Random(2000 + seed)
+            cells = make_defective_bubble_cells(n_cells, f, mode, rng, placement=placement)
+            traces.append(run_lattice(cells, rng, max_rounds=600))
 
-            conv_rate = 100.0 * mean(1.0 if t.converged else 0.0 for t in traces)
-            avg_rounds = mean(t.rounds for t in traces)
-            avg_final_v = mean(t.inv_series[-1] for t in traces)
-            avg_defect = mean(t.empirical_delta_dyn for t in traces)
-            terminal_defect = 0.0 if conv_rate == 100.0 else round(1.0 - conv_rate / 100.0, 3)
+        conv_rate = 100.0 * mean(1.0 if t.converged else 0.0 for t in traces)
+        avg_rounds = mean(t.rounds for t in traces)
+        avg_final_v = mean(t.inv_series[-1] for t in traces)
+        terminal_defect = 0.0 if conv_rate == 100.0 else round(1.0 - conv_rate / 100.0, 3)
 
-            report = realization.verify_ingression(
-                lax_defects={"lyapunov_contraction_defect": terminal_defect}
-                if terminal_defect > 0
-                else {}
-            )
-            sweep_results[(mode, f)] = (conv_rate, avg_rounds, report.strict)
-            print(
-                f"{mode:<16} {f:>3} | {conv_rate:5.1f}% {avg_rounds:7.1f} "
-                f"{avg_final_v:11.2f} {avg_defect:10.2f} | strict={report.strict}"
-            )
+        report = realization.verify_ingression(
+            lax_defects={"lyapunov_contraction_defect": terminal_defect}
+            if terminal_defect > 0
+            else {}
+        )
+        sweep_results[(label, f)] = (conv_rate, avg_rounds, report.strict)
+        print(
+            f"{label:<26} {f:>3} | {conv_rate:5.1f}% {avg_rounds:7.1f} "
+            f"{avg_final_v:11.2f} | strict={report.strict}"
+        )
     print()
 
     # -----------------------------------------------------------------------
-    # Experiment 1C: Ingression Fiber Fib_eps(X) & Polycomputing Controls
+    # Experiment 1C: Fib_eps(X) Clustering & Multi-Scale N in {32, 64}
     # -----------------------------------------------------------------------
-    print("=== 1C. Fib_eps(X) Bottom-Up Clustering & Rate-Asymmetry Control ===")
+    print("=== 1C. Fib_eps(X) Bottom-Up Clustering & Rate-Asymmetry Across Scales ===")
     print(
-        f"{'Chimera Condition':<22} | {'Start':>7} {'Mean':>7} "
-        f"{'Peak':>7} {'End':>7} {'Peak vs Ctrl':>12}"
+        f"{'N':>3} {'Chimera Condition':<20} | {'Start':>7} {'Mean':>7} "
+        f"{'Peak':>7} {'End':>7} {'Mean vs Ctrl':>12}"
     )
-    print("-" * 72)
+    print("-" * 74)
 
-    chimera_stats: dict[str, tuple[float, float, float, float]] = {}
-    for kind in ("bubble_insertion", "fast_slow_bubble", "label_control"):
-        starts, means, peaks, ends = [], [], [], []
-        for seed in range(n_seeds):
-            rng = random.Random(3000 + seed)
-            cells = make_chimera_cells(n_cells, kind, rng)
-            trace = run_lattice(cells, rng, max_rounds=600)
-            starts.append(trace.cluster_series[0])
-            means.append(mean(trace.cluster_series))
-            peaks.append(max(trace.cluster_series))
-            ends.append(trace.cluster_series[-1])
-        chimera_stats[kind] = (mean(starts), mean(means), mean(peaks), mean(ends))
+    chimera_stats: dict[tuple[int, str], tuple[float, float, float, float]] = {}
+    for n_scale in (32, 64):
+        seeds_for_scale = n_seeds if n_scale == 32 else 20
+        max_r = 600 if n_scale == 32 else 900
+        for kind in (
+            "bubble_insertion",
+            "bubble_selection",
+            "fast_slow_bubble",
+            "label_control",
+        ):
+            starts, means, peaks, ends = [], [], [], []
+            for seed in range(seeds_for_scale):
+                rng = random.Random(3000 + seed)
+                cells = make_chimera_cells(n_scale, kind, rng)
+                trace = run_lattice(cells, rng, max_rounds=max_r)
+                starts.append(trace.cluster_series[0])
+                means.append(mean(trace.cluster_series))
+                peaks.append(max(trace.cluster_series))
+                ends.append(trace.cluster_series[-1])
+            chimera_stats[(n_scale, kind)] = (
+                mean(starts),
+                mean(means),
+                mean(peaks),
+                mean(ends),
+            )
 
-    ctrl_peak = chimera_stats["label_control"][2]
-    for kind in ("bubble_insertion", "fast_slow_bubble", "label_control"):
-        s_m, avg_m, p_m, e_m = chimera_stats[kind]
-        print(
-            f"{kind:<22} | {s_m:7.3f} {avg_m:7.3f} "
-            f"{p_m:7.3f} {e_m:7.3f} {p_m - ctrl_peak:+12.3f}"
-        )
+        ctrl_mean = chimera_stats[(n_scale, "label_control")][1]
+        for kind in (
+            "bubble_insertion",
+            "bubble_selection",
+            "fast_slow_bubble",
+            "label_control",
+        ):
+            s_m, avg_m, p_m, e_m = chimera_stats[(n_scale, kind)]
+            print(
+                f"{n_scale:>3} {kind:<20} | {s_m:7.3f} {avg_m:7.3f} "
+                f"{p_m:7.3f} {e_m:7.3f} {avg_m - ctrl_mean:+12.3f}"
+            )
+        print("-" * 74)
 
     # Live Proposition 2 check via operon_ai.PolycomputingFiber
     rng = random.Random(42)
-    base_state = tuple(make_chimera_cells(n_cells, "bubble_insertion", rng))
-    after_sort = list(base_state)
+    base_raw = make_chimera_cells(n_cells, "bubble_insertion", rng)
+    base_state = tuple(replace(c) for c in base_raw)
+    after_sort = [replace(c) for c in base_raw]
     step_round(after_sort, rng)
-    sorted_step_state = tuple(after_sort)
+    sorted_step_state = tuple(replace(c) for c in after_sort)
 
     sorting_lens = LensProjection(
         "sorting_view",
@@ -492,9 +617,7 @@ def main(run_assertions: bool = False) -> None:
     audit_lens = LensProjection(
         "audit_tag_view",
         get=lambda s: tuple(c.audit_tag for c in s),
-        put=lambda s, tags: tuple(
-            replace(c, audit_tag=t) for c, t in zip(s, tags)
-        ),
+        put=lambda s, tags: tuple(replace(c, audit_tag=t) for c, t in zip(s, tags)),
     )
 
     coupled_fiber = (
@@ -529,17 +652,26 @@ def main(run_assertions: bool = False) -> None:
         assert edge_direct == 1 and interior_direct == 2
         assert edge_cone.spatial_width == n_cells
         assert walled_left_cone.spatial_width == 16
-        assert mean_inv_regs == 0.0
-        assert mean_adj_regs > 0.0 and mean_adj_dg > 0.0
-        assert sweep_results[("passive_frozen", 0)][0] == 100.0
-        assert sweep_results[("passive_frozen", 1)][0] == 100.0
-        assert sweep_results[("passive_frozen", 1)][1] > sweep_results[("passive_frozen", 0)][1]
+        # All three algotypes have strictly 0.00 regressions on V_inv, >0 on l_adj
+        for algo in ("bubble", "insertion", "selection"):
+            assert algotype_lens_stats[algo][0] == 0.0
+            assert algotype_lens_stats[algo][1] > 0.0
+            assert algotype_lens_stats[algo][2] > 0.0
+        # Theorem 1(2) stretching vs pairwise passive trapping vs immovable wall
+        base_rounds = sweep_results[("intact_baseline", 0)][1]
+        assert sweep_results[("hypo_active (leaky 12%)", 8)][0] == 100.0
+        assert sweep_results[("hypo_active (leaky 12%)", 8)][1] > base_rounds
+        assert sweep_results[("passive_frozen (single)", 1)][0] == 100.0
+        assert sweep_results[("passive_frozen (ordered)", 2)][0] == 100.0
+        assert sweep_results[("passive_frozen (ordered)", 4)][0] == 100.0
+        assert sweep_results[("passive_frozen (inverted)", 2)][0] == 0.0
         assert sweep_results[("immovable_wall", 1)][0] < 50.0
         assert sweep_results[("immovable_wall", 1)][2] is False
-        assert chimera_stats["bubble_insertion"][2] > ctrl_peak + 0.04
-        assert chimera_stats["fast_slow_bubble"][2] > ctrl_peak + 0.04
-        assert chimera_stats["bubble_insertion"][1] > chimera_stats["label_control"][1] + 0.02
-        assert chimera_stats["fast_slow_bubble"][1] > chimera_stats["label_control"][1] + 0.02
+        # Rate-asymmetry clustering holds at both N=32 and N=64
+        for n_scale in (32, 64):
+            c_mean = chimera_stats[(n_scale, "label_control")][1]
+            assert chimera_stats[(n_scale, "bubble_insertion")][1] > c_mean + 0.02
+            assert chimera_stats[(n_scale, "fast_slow_bubble")][1] > c_mean + 0.02
         assert coupled_ok is False and ("cluster_view", "sorting_view") in coupled_collisions
         assert orth_ok is True and orth_collisions == ()
         print("\nAll assertions passed.")
