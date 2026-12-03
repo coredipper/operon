@@ -91,34 +91,38 @@ evolved or programmed for? Because ingression is the \emph{inverse problem} to c
 
 \begin{definition}[Counterfactually Compatible Ingression and Polycomputing Fiber]\label{def:p7-polycomputing}
 Let $X \in \mathcal{S}$ be a concrete substrate assembly with state space $S_X$, closed-loop dynamics
-$T_X\colon S_X + \bot_X \to S_X + \bot_X$, admissible counterfactual state/perturbation domain
-$\Omega_X \subseteq S_X$ (containing $\Delta_X(E_X)$ whenever an eigenform is specified), and defect
-tolerance $\varepsilon \ge 0$. Its \emph{$\varepsilon$-ingression fiber} is
+$T_X\colon S_X + \bot_X \to S_X + \bot_X$, forward-invariant counterfactual state/perturbation domain
+$\Omega_X \subseteq S_X$ ($T_X(\Omega_X) \subseteq \Omega_X \cup \{\bot_X\}$, containing $\Delta_X(E_X)$
+whenever an eigenform is specified), and defect tolerance $\varepsilon \ge 0$. Its
+\emph{$\varepsilon$-ingression fiber} is
 \begin{equation}
-\mathrm{Fib}_\varepsilon(X) \;=\; \Bigl\{ (\mathcal{P}_\alpha, \Phi_\alpha, \ell_\alpha) \;\Big|\;
-\max_{a \in \mathcal{A}_\alpha} \delta_a(\Phi_\alpha) \le \varepsilon \;\text{ and }\;
-\delta_{\mathrm{sim}}(\ell_\alpha; \Omega_X) \le \varepsilon \Bigr\},
+\mathrm{Fib}_\varepsilon(X) \;=\; \Bigl\{ (\mathcal{P}_r, \Phi_r, \ell_r) \;\Big|\;
+\max_{a \in \mathcal{A}_r} \delta_a(\Phi_r) \le \varepsilon \;\text{ and }\;
+\delta_{\mathrm{sim}}(\ell_r; \Omega_X) \le \varepsilon \Bigr\},
 \end{equation}
-where $\ell_\alpha = (\mathrm{get}_\alpha, \mathrm{put}_\alpha)\colon S_X + \bot_X \twoheadrightarrow S_\alpha + \bot$
-is a $\bot$-reflecting coalgebraic lens into $S_\alpha := S_{\Phi_\alpha(D_\alpha)}$ (with pattern dynamics
-$T_\alpha := T_{\Phi_\alpha(D_\alpha)}$) satisfying uniform counterfactual simulation
+where $\ell_r = (\mathrm{get}_r, \mathrm{put}_r)\colon S_X + \bot_X \twoheadrightarrow S_r + \bot$ is a
+surjective, $\bot$-reflecting coalgebraic lens into $S_r := S_{\Phi_r(D_r)}$ (with
+$\mathrm{get}_r(\Omega_X) = S_r$ and pattern dynamics $T_r := T_{\Phi_r(D_r)}$) satisfying uniform
+counterfactual simulation
 \[
-\delta_{\mathrm{sim}}(\ell_\alpha; \Omega_X) \;:=\; \sup_{x \in \Omega_X} d_\alpha\Bigl(\mathrm{get}_\alpha\bigl(T_X(x)\bigr),\; T_\alpha\bigl(\mathrm{get}_\alpha(x)\bigr)\Bigr) \;\le\; \varepsilon,
+\delta_{\mathrm{sim}}(\ell_r; \Omega_X) \;:=\; \sup_{x \in \Omega_X} d_r\Bigl(\mathrm{get}_r\bigl(T_X(x)\bigr),\; T_r\bigl(\mathrm{get}_r(x)\bigr)\Bigr) \;\le\; \varepsilon,
 \]
-with $d_\alpha$ denoting the discrete metric at $\varepsilon = 0$ (exact coalgebra homomorphism) or the
-Lyapunov discrepancy $|V_\alpha(\cdot) - V_\alpha(\cdot)|$ of Theorem~\ref{thm:p7-eigenform}(2) for
-$\varepsilon > 0$.
+with $d_r$ denoting the discrete metric at $\varepsilon = 0$ (exact coalgebra simulation) or the two-sided
+Lyapunov discrepancy $|V_r(\cdot) - V_r(\cdot)|$ for $\varepsilon > 0$ (since $(u - v)_+ \le |u - v|$, this
+implies $\delta_{\mathrm{dyn}} \le \delta_{\mathrm{sim}}(\ell_r; \Omega_X) \le \varepsilon$, so
+Theorem~\ref{thm:p7-eigenform}(2) applies directly whenever $\varepsilon < \gamma_r$).
 \end{definition}
 
-\begin{remark}[Excluding Putnam--Searle Triviality]\label{rem:p7-putnam-searle}
+\begin{remark}[Excluding Putnam--Searle and Constant-Map Triviality]\label{rem:p7-putnam-searle}
 A classic objection in philosophy of computation holds that any sufficiently rich physical medium trivially
 ``implements'' every finite automaton if arbitrary post-hoc state relabelings along a single historical
-trajectory are permitted~\cite{putnam1988representation,searle1992rediscovery}. Requiring
-$\delta_{\mathrm{sim}}(\ell_\alpha; \Omega_X) \le \varepsilon$ uniformly across off-trajectory
-counterfactual states and physical perturbations $\Delta_X(E_X) \subseteq \Omega_X$ blocks relabeling
-triviality: $X$ belongs to $\mathcal{P}_\alpha$'s realization class only if counterfactual interventions on
-$X$ induce the same state-restoration transitions as $T_\alpha$---directly mirroring experimental
-perturbation assays in synthetic morphology~\cite{levin2022tame,levin2026ingressing}.
+trajectory are permitted~\cite{putnam1988representation,searle1992rediscovery}. Requiring surjectivity
+$\mathrm{get}_r(\Omega_X) = S_r$ rules out degenerate collapse onto a single fixed point, while requiring
+$\delta_{\mathrm{sim}}(\ell_r; \Omega_X) \le \varepsilon$ uniformly across off-trajectory counterfactual
+states and physical perturbations $\Delta_X(E_X) \subseteq \Omega_X$ blocks relabeling triviality: $X$
+belongs to $\mathcal{P}_r$'s realization class only if counterfactual interventions on $X$ induce the same
+state-restoration transitions as $T_r$---directly mirroring perturbation assays in synthetic
+morphology~\cite{levin2022tame,levin2026ingressing}.
 \end{remark}
 
 Definition~\ref{def:p7-polycomputing} unifies three core phenomena in \emph{Ingressing Minds} without
@@ -153,6 +157,7 @@ updates $v_1, v_2$.
 \begin{proof}
 Cross-lens put--get commutativity ensures updates via $\Phi_2$ leave $\mathrm{get}_1$ invariant (and vice
 versa), so the induced dynamics on $(\mathrm{get}_1(S_X), \mathrm{get}_2(S_X))$ factor observationally as
-$[\![ \mathcal{P}_1 ]\!] \times [\![ \mathcal{P}_2 ]\!]$, preserving each pattern's certificate and
+$[\![ \mathcal{P}_1 ]\!] \times [\![ \mathcal{P}_2 ]\!]$ (identically at $\varepsilon = 0$, and up to each
+factor's $\varepsilon$-simulation bound for $\varepsilon > 0$), preserving each pattern's certificate and
 eigenform bounds independently.
 \end{proof}

@@ -18,7 +18,11 @@ readout $\mathrm{readout}\colon S \to O$ and a state update
 $\mathrm{update}\colon \sum_{s \in S} I_{\mathrm{readout}(s)} \to S$. Resource-bounded execution enriches
 $S \cong L \times \mathcal{R}$ over an ordered commutative monoid $(\mathcal{R}, +, 0, \ge)$ with partial
 transitions $\alpha\colon S \to P(S) + \bot$~\cite{nakov2021quantitative}, making metabolic or budget
-exhaustion an explicit typed terminal state $\bot$.
+exhaustion an explicit typed terminal state $\bot$. On fixed port interfaces $(I, O)$ (monomial functors
+$O y^I$), Moore coalgebras $(S, \mathrm{readout}\colon S \to O, \mathrm{update}\colon S \times I \to S + \bot)$
+(extended strictly on $\bot$) form the morphisms $I \to O$ of a traced symmetric monoidal category
+$(\mathbf{OpenCoalg}, \otimes, \mathbf{1}, \mathrm{Tr})$~\cite{vagner2015algebras}, where state-delayed
+readout renders feedback trace $\mathrm{Tr}$ total and deadlock-free.
 
 \subsection{Free Traced Symmetric Monoidal Syntax and Pattern Specifications}
 
@@ -84,10 +88,11 @@ arbitrary micro-state degeneracy within the fibers $\mathrm{get}^{-1}(s)$.
 \item \textbf{Quantitative horizon stretching and critical breakdown:} Suppose $E = V^{-1}(0) \cap S$ is
 witnessed by a Lyapunov potential $V\colon S + \bot \to \mathbb{R}_{\ge 0}$ (extended via $V(\bot) := 0$)
 satisfying $V(T(s)) \le \max(0, V(s) - \gamma)$ on $S$ with restoration rate $\gamma > 0$ and perturbation
-radius $R := \sup_{s \in \Delta(E)} V(s) < \infty$ (nominal horizon $k = \lceil R/\gamma \rceil$). If
-$(S_X, T_X)$ incurs per-step dynamical defect
+radius $R := \sup_{s \in \Delta(E)} V(s) < \infty$ (nominal horizon $k = \lceil R/\gamma \rceil$). If over
+a forward-invariant domain $\Omega_X \subseteq S_X$ ($T_X(\Omega_X) \subseteq \Omega_X \cup \{\bot_X\}$,
+$\Delta_X(E_X) \subseteq \Omega_X$), $(S_X, T_X)$ incurs per-step dynamical defect
 \[
-\delta_{\mathrm{dyn}} \;:=\; \sup_{x \in S_X} \bigl(V(\mathrm{get}(T_X(x))) - V(T(\mathrm{get}(x)))\bigr)_+ \;\ge\; 0,
+\delta_{\mathrm{dyn}} \;:=\; \sup_{x \in \Omega_X} \bigl(V(\mathrm{get}(T_X(x))) - V(T(\mathrm{get}(x)))\bigr)_+ \;\ge\; 0,
 \]
 then: (a)~whenever $\delta_{\mathrm{dyn}} < \gamma$, every $x_0 \in \Delta_X(E_X)$ enters
 $E_{X,\delta_{\mathrm{dyn}}} \cup \{\bot_X\}$---where
@@ -113,10 +118,10 @@ $\mathrm{get}^{-1}(\{\bot\}) = \{\bot_X\}$, $\mathrm{get}(T_X^t(x_0)) \in E \cup
 $T_X^t(x_0) \in \mathrm{get}^{-1}(E \cup \{\bot\}) = E_X \cup \{\bot_X\}$.
 
 For (2), if $T_X^t(x_0) = \bot_X$ at some step $t$, absorption $T_X(\bot_X) = \bot_X$ places all subsequent
-iterates in $E_{X,\delta_{\mathrm{dyn}}} \cup \{\bot_X\}$. Along non-terminal steps ($T_X^t(x_0) \in S_X$,
-so $\mathrm{get}(T_X^t(x_0)) \in S$ by $\bot$-reflection), set $v_t := V(\mathrm{get}(T_X^t(x_0)))$ with
-$v_0 \le R$. By definition of $\delta_{\mathrm{dyn}}$ and contraction of $T$ (including $V(\bot) = 0$ if
-$T(\mathrm{get}(T_X^t(x_0))) = \bot$),
+iterates in $E_{X,\delta_{\mathrm{dyn}}} \cup \{\bot_X\}$. Along non-terminal steps ($T_X^t(x_0) \in \Omega_X$
+by forward invariance, so $\mathrm{get}(T_X^t(x_0)) \in S$ by $\bot$-reflection), set
+$v_t := V(\mathrm{get}(T_X^t(x_0)))$ with $v_0 \le R$. By definition of $\delta_{\mathrm{dyn}}$ and
+contraction of $T$ (including $V(\bot) = 0$ if $T(\mathrm{get}(T_X^t(x_0))) = \bot$),
 \[
 v_{t+1} \;\le\; V\bigl(T(\mathrm{get}(T_X^t(x_0)))\bigr) + \delta_{\mathrm{dyn}} \;\le\; \max(0,\, v_t - \gamma) + \delta_{\mathrm{dyn}}.
 \]
@@ -127,7 +132,7 @@ establishing positive invariance of $E_{X,\delta_{\mathrm{dyn}}} \cup \{\bot_X\}
 prior to $E_{X,\delta_{\mathrm{dyn}}}$ decreases $v_t$ by at least $\gamma - \delta_{\mathrm{dyn}}$ (or
 enters $E_{X,\delta_{\mathrm{dyn}}}$ directly), reaching $v_t \le \delta_{\mathrm{dyn}}$ (or $\bot_X$) in at
 most $\lceil \max(0, R - \delta_{\mathrm{dyn}})/(\gamma - \delta_{\mathrm{dyn}}) \rceil$ steps. Conversely,
-if $\delta_{\mathrm{dyn}} \ge \gamma$, take $S = S_X = \mathbb{R}_{\ge 0}$, $\mathrm{get} = \mathrm{id}$,
+if $\delta_{\mathrm{dyn}} \ge \gamma$, take $S = S_X = \Omega_X = \mathbb{R}_{\ge 0}$, $\mathrm{get} = \mathrm{id}$,
 $V(s) = s$, $T(s) = \max(0, s - \gamma)$, and $T_X(s) = T(s) + \delta_{\mathrm{dyn}}$: for any
 $v_0 \ge 0$, $v_1 = \max(0, v_0 - \gamma) + \delta_{\mathrm{dyn}} \ge \delta_{\mathrm{dyn}} \ge \gamma > 0$,
 and inductively $v_{t+1} = v_t + (\delta_{\mathrm{dyn}} - \gamma) \ge \gamma > 0$ for all $t \ge 1$

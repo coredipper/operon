@@ -218,8 +218,9 @@ of \S\ref{sec:archagents} invoking axiom subset $\mathcal{A}(k) \subseteq \mathc
 Given a traced symmetric monoidal substrate category $(\mathcal{S}, \otimes, I, \mathrm{Tr})$---for
 instance biological realizations $\mathcal{S}_{\mathsf{Nat}}$, software/LLM harnesses
 $\mathcal{S}_{\mathsf{Art}}$, or hybrid neuro-symbolic/bio-digital composites
-$\mathcal{S}_{\mathsf{Hyb}}$, each equipped with a traced symmetric monoidal behavioral functor into
-$\mathbf{Coalg}(\mathbf{Poly})$---a \emph{realization} (or \emph{pointer}, in the vocabulary
+$\mathcal{S}_{\mathsf{Hyb}}$, each equipped with a traced symmetric monoidal behavioral functor into the
+category $(\mathbf{OpenCoalg}, \otimes, \mathbf{1}, \mathrm{Tr})$ of open Moore
+coalgebras~\cite{vagner2015algebras}---a \emph{realization} (or \emph{pointer}, in the vocabulary
 of~\cite{levin2026ingressing}) is a traced symmetric monoidal functor
 \[
 \Phi\colon \mathbf{Syn}(D) \longrightarrow \mathcal{S}

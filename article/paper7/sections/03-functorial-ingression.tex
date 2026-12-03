@@ -7,10 +7,12 @@ structural ``free lunches'' hold?
 \subsection{Traced Symmetric Monoidal Substrates and Defect-Indexed Realizations}
 
 Following Marom et al.~\cite{marom2026category} and Levin~\cite{levin2026ingressing}, we model concrete
-execution domains as traced symmetric monoidal categories $(\mathcal{S}, \otimes, I, \mathrm{Tr})$ equipped
-with a traced symmetric monoidal behavioral functor
-$U\colon (\mathcal{S}, \otimes, I, \mathrm{Tr}) \to (\mathbf{Coalg}(\mathbf{Poly}), \otimes, \mathbf{1}, \mathrm{Tr})$
-(enriching over Markov kernels~\cite{fritz2020synthetic} when transitions are stochastic):
+execution domains as traced symmetric monoidal categories $(\mathcal{S}, \otimes, I, \mathrm{Tr})$---with
+objects as typed interfaces and morphisms as open interactive components---equipped with a traced symmetric
+monoidal behavioral functor
+$U\colon (\mathcal{S}, \otimes, I, \mathrm{Tr}) \to (\mathbf{OpenCoalg}, \otimes, \mathbf{1}, \mathrm{Tr})$
+into open Moore coalgebras~\cite{vagner2015algebras} (enriching updates over Markov
+kernels~\cite{fritz2020synthetic} when transitions are stochastic):
 \begin{itemize}[leftmargin=*]
 \item $(\mathcal{S}_{\mathsf{Nat}}, \otimes, I, \mathrm{Tr})$: biological substrates (gene regulatory
 networks, bioelectric cell collectives, organoids, synthetic biobots), where $\otimes$ is parallel
@@ -64,8 +66,8 @@ individual observation morphism rather than a compositional discrepancy.
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}[>=Latex]
-  \node[draw, rounded corners, align=center, fill=blue!6, minimum width=54mm, minimum height=12mm] (P) at (0, 0)
-    {\textbf{Pattern Space} $\mathcal{P}=(D,\mathcal{A},\mathcal{K})$\\{\small Free SMC $\mathbf{Syn}(D)$ + Invariants}};
+  \node[draw, rounded corners, align=center, fill=blue!6, minimum width=60mm, minimum height=12mm] (P) at (0, 0)
+    {\textbf{Pattern Space} $\mathcal{P}=(D,\mathcal{A},\mathcal{K})$\\{\small Free Traced SMC $\mathbf{Syn}(D)$ + Invariants}};
   \node[draw, rounded corners, align=center, fill=green!6, minimum width=36mm, minimum height=11mm] (Nat) at (-5.0, -2.2)
     {$\mathcal{S}_{\mathsf{Nat}}$\\{\footnotesize GRNs / Biobots $X$}};
   \node[draw, rounded corners, align=center, fill=orange!8, minimum width=36mm, minimum height=11mm] (Art) at (0, -2.2)
