@@ -1,0 +1,64 @@
+\section{Categorical Audit Primitives}\label{sec:p8-framework}
+
+We briefly recall four constructions from our companion categorical treatise~\cite{banu2026ingressing}
+(implemented in \texttt{operon-ai} v0.40~\cite{banu2026motifs}) that govern all proofs and experiments below.
+
+\paragraph{1. Traced wiring syntax and open Moore realizations.}
+A pattern specification $\mathcal{P} = (D, \mathcal{A}, \mathcal{K})$ consists of a typed wiring diagram
+$D = (M, W) \in \mathbf{WAgent}$ generating a free traced symmetric monoidal category $\mathbf{Syn}(D)$, a
+finite set $\mathcal{A}$ of semantic interface axioms, and replayable certificate obligations $\mathcal{K}$.
+Concrete embodiments in natural ($\mathcal{S}_{\mathsf{Nat}}$), synthetic ($\mathcal{S}_{\mathsf{Art}}$),
+or hybrid ($\mathcal{S}_{\mathsf{Hyb}}$) substrates are traced symmetric monoidal functors
+$\Phi\colon \mathbf{Syn}(D) \to (\mathcal{S}, \otimes, I, \mathrm{Tr})$ interpreted behaviorally in open
+Moore coalgebras $(\mathbf{OpenCoalg}, \otimes, \mathbf{1}, \mathrm{Tr})$~\cite{vagner2015algebras}, paired
+with an axiom-indexed defect profile $\vec{\delta}_\Phi = (\delta_a(\Phi))_{a \in \mathcal{A}} \in \mathbb{R}_{\ge 0}^{\mathcal{A}}$.
+Realization $\Phi$ is \emph{exact (strict)} on obligation $k \in \mathcal{K}$ iff
+$\delta_k(\Phi) := \max_{a \in \mathcal{A}(k)} \delta_a(\Phi) = 0$.
+
+\paragraph{2. Coalgebraic eigenforms, horizon stretching, and critical breakdown.}
+Given closed-loop dynamics $T\colon S + \bot \to S + \bot$ and perturbations $\Delta \subseteq \mathrm{End}(S)$,
+a non-empty target set $E \subseteq S$ is a \emph{$\Delta$-stable eigenform} with horizon $k$ if $T(E) \subseteq E$
+and every $s_0 \in \Delta(E)$ enters $E \cup \{\bot\}$ within $k$ steps. When $E = V^{-1}(0) \cap S$ is
+witnessed by a Lyapunov potential $V\colon S + \bot \to \mathbb{R}_{\ge 0}$ satisfying
+$V(T(s)) \le \max(0, V(s) - \gamma)$ ($\gamma > 0$, radius $R = \sup_{s \in \Delta(E)} V(s)$) and a
+substrate $(S_X, T_X)$ observed through a surjective, $\bot$-reflecting readout
+$\mathrm{get}\colon S_X + \bot_X \twoheadrightarrow S + \bot$ incurs per-step dynamical defect
+\begin{equation}\label{eq:p8-delta-dyn}
+\delta_{\mathrm{dyn}} \;:=\; \sup_{x \in \Omega_X} \Bigl(V\bigl(\mathrm{get}(T_X(x))\bigr) - V\bigl(T(\mathrm{get}(x))\bigr)\Bigr)_+
+\end{equation}
+over a forward-invariant domain $\Omega_X \subseteq S_X$ ($T_X(\Omega_X) \subseteq \Omega_X \cup \{\bot_X\}$,
+$\Delta_X(E_X) \subseteq \Omega_X$), Theorem~1(2) of~\cite{banu2026ingressing} establishes a sharp dichotomy:
+\begin{itemize}[leftmargin=*]
+\item \emph{Sub-threshold stretching ($\delta_{\mathrm{dyn}} < \gamma$):} every trajectory starting in
+$\Delta_X(E_X)$ enters the positively invariant tube
+$E_{X,\delta_{\mathrm{dyn}}} \cup \{\bot_X\} = \{x \mid V(\mathrm{get}(x)) \le \delta_{\mathrm{dyn}}\} \cup \{\bot_X\}$
+within stretched horizon
+\begin{equation}\label{eq:p8-stretched}
+k(\delta_{\mathrm{dyn}}) \;\le\; \left\lceil \frac{\max(0,\, R - \delta_{\mathrm{dyn}})}{\gamma - \delta_{\mathrm{dyn}}} \right\rceil;
+\end{equation}
+\item \emph{Critical breakdown ($\delta_{\mathrm{dyn}} \ge \gamma$):} homeostatic restoration fails and
+trajectories can stall permanently outside $E_X$ or diverge.
+\end{itemize}
+
+\paragraph{3. Epistemic and teleological cognitive light cones.}
+For module $i \in M$ in diagram $D$, incoming wires induce a Kripke observation profile $\mathrm{obs}_i$
+characterizing both its \emph{1-hop sensory reach} $|\mathrm{direct\_sources}(i)|$ and its \emph{transitive
+topological reach} $\mathrm{width}(i) = |\mathrm{transitive\_sources}(i)|$~\cite{fagin1995reasoning}.
+Paired with bi-temporal memory horizons $(V_i, t_r)$~\cite{snodgrass2000temporal} and its closed-loop
+eigenform basin $(E_i, \Delta_i, k_i)$, module $i$'s full cognitive light cone is
+$\mathbf{LC}_i = (\mathrm{LC}_i^{\mathrm{ep}}(V_i, t_r),\, \mathrm{LC}_i^{\mathrm{tel}}(E_i, \Delta_i, k_i))$.
+
+\paragraph{4. Counterfactually compatible ingression fibers and polycomputing.}
+For an unprogrammed substrate assembly $X \in \mathcal{S}$, its $\varepsilon$-ingression fiber
+\begin{equation}\label{eq:p8-fiber}
+\mathrm{Fib}_\varepsilon(X) \;=\; \Bigl\{ (\mathcal{P}_r, \Phi_r, \ell_r) \;\Big|\;
+\max_{a \in \mathcal{A}_r} \delta_a(\Phi_r) \le \varepsilon \;\text{ and }\;
+\delta_{\mathrm{sim}}(\ell_r; \Omega_X) \le \varepsilon \Bigr\}
+\end{equation}
+collects all patterns realized on $X$ via surjective, $\bot$-reflecting lenses
+$\ell_r = (\mathrm{get}_r, \mathrm{put}_r)$ ($\mathrm{get}_r(\Omega_X) = S_r$) whose macro-readout simulates
+$T_r$ uniformly across counterfactual states $\Omega_X$ (blocking Putnam--Searle and constant-map
+triviality~\cite{putnam1988representation,searle1992rediscovery}). Two coexisting patterns in
+$\mathrm{Fib}_\varepsilon(X)$ constitute \emph{non-interfering polycomputing}~\cite{bongard2023polycomputing}
+when $\mathrm{get}_1(\mathrm{put}_2(s, v_2)) = \mathrm{get}_1(s)$ and
+$\mathrm{get}_2(\mathrm{put}_1(s, v_1)) = \mathrm{get}_2(s)$ (Proposition~2 of~\cite{banu2026ingressing}).

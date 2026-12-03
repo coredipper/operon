@@ -1,0 +1,74 @@
+\section{Introduction}\label{sec:p8-intro}
+
+A central empirical pillar of Michael Levin's diverse-intelligence program~\cite{levin2022tame,levin2026ingressing}
+is the observation that simple cellular and algorithmic collectives exhibit coherent, unprogrammed
+competencies---navigating around defects, temporarily sacrificing local metrics, clustering into chimeric
+domains, and maintaining tissue-scale order without central supervision. Beyond synthetic biobots such as
+Xenobots~\cite{kriegman2020scalable} and Anthrobots~\cite{gumuskaya2024motile}, Zhang, Goldstein, and
+Levin~\cite{zhang2024sorting} introduced \emph{distributed cell-view sorting arrays} (where individual
+elements execute local Bubble, Insertion, or Selection rules without a global loop counter) as a minimal,
+fully transparent testbed for morphogenetic agency. In parallel, Levin's computational oncology
+framework~\cite{chernet2014transmembrane,levin2019computational,levin2021bioelectric} models cancer not as
+an obligatorily genetic lesion, but as a reversible shrinkage of a cell's \emph{cognitive light cone} when
+gap-junctional and bioelectric coupling to surrounding tissue is lost.
+
+Precisely because cell-view sorting and bioelectric network models are mathematically explicit, they expose
+a sharp methodological tension. Skeptical audits ask whether apparent ``basal competencies''---such as
+\emph{delayed gratification} (temporary decreases in sortedness en route to global order), robustness to
+frozen cells, or spontaneous algotype aggregation in chimeric arrays---reflect genuine higher-order
+problem-solving or merely artifacts of summary metrics and elementary local kinetics. Conversely, purely
+deflationary critiques risk missing why unprogrammed macro-patterns reliably emerge across substrates and
+when gap-junction restoration suffices to normalize defected subsystems without modifying internal rules.
+
+In a companion theoretical paper~\cite{banu2026ingressing}, we formalized the structural core of Levin's
+\emph{Ingressing Minds}~\cite{levin2026ingressing} using Lawvere functorial semantics, traced symmetric
+monoidal wiring categories $\mathbf{Syn}(D) \to \mathbf{OpenCoalg}$, coalgebraic eigenforms, bi-temporal
+teleological light cones, and counterfactually compatible $\varepsilon$-ingression fibers
+$\mathrm{Fib}_\varepsilon(X)$. In this paper, we turn that categorical apparatus into an \emph{exact
+analytical and empirical microscope} on both distributed sorting morphogenesis and cellular light-cone
+defection, answering four concrete questions:
+\begin{itemize}[leftmargin=*]
+\item \textbf{R1 (Readout lens vs.\ intrinsic delayed gratification):} Does distributed Bubble, Insertion,
+or Selection sort ever temporarily regress on its true contracting Lyapunov potential, or is apparent
+``delayed gratification'' strictly an artifact of choosing a non-monotone observation lens?
+\item \textbf{R2 (Passive cells, $1/f!$ subword invariants, and hard barriers):} Why does one passive
+``frozen'' cell stretch sorting time without preventing convergence, why do multiple passive cells stall at
+specific intermediate frequencies, and how do passive cells differ categorically from immovable walls?
+\item \textbf{R3 (Unselected algotype clustering vs.\ polycomputing):} Is chimeric algotype clustering in
+$\mathrm{Fib}_\varepsilon(X)$ driven by algotype recognition or by swap-rate asymmetry, and does it
+commute with sorting as non-interfering polycomputing?
+\item \textbf{R4 (Mutation-free defection and reconnection thresholds):} When gap-junction severance
+collapses a cell collective's cognitive light cone on an \emph{unmutated} genome, what quantitative
+condition governs whether channel reconnection restores tissue homeostasis?
+\end{itemize}
+
+\paragraph{Contributions.}
+We pair self-contained theorems with high-power ($200$--$400$ seed) reproducible experiments implemented
+in \texttt{operon-ai} v0.40:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Exact lens disentanglement (Proposition~\ref{prop:p8-kendall}):} We prove that every valid
+swap across Bubble, Insertion, and long-range Selection sort strictly decreases Kendall inversion distance
+$V_{\mathrm{inv}}$ by $1 + 2m \ge 1$ ($0.00$ regressions across $600/600$ runs), whereas Zhang et al.'s
+adjacent-sortedness observable $\ell_{\mathrm{adj}}$ suffers frequent obstacle-free regressions
+($\mathrm{DG} = 0.12$--$0.40$) because $\ell_{\mathrm{adj}}$ fails coalgebraic simulation of monotone
+contraction ($\delta_{\mathrm{sim}}(\ell_{\mathrm{adj}}) > 0$).
+\item \textbf{The $1/f!$ passive subword-invariance theorem (Theorem~\ref{thm:p8-factorial}):} We prove
+that in adjacent-swap lattices with $f$ mobile \texttt{passive\_frozen} cells, the left-to-right subword of
+passive values is an exact coalgebraic invariant partitioning the state space into $f!$ disconnected
+forward-invariant basins. Global sorting succeeds with probability $1$ on the unique ascending basin and
+$0$ on all $f! - 1$ others---yielding an exact, scale-invariant convergence probability of $\mathbf{1/f!}$
+($100\%, 50\%, 16.67\%, 4.17\%$ for $f = 1, 2, 3, 4$), verified across $400$-seed sweeps at $N = 32$ and
+$N = 48$, in sharp contrast to both leaky hypo-active cells ($100\%$ convergence with stretched horizons)
+and immovable walls ($1.0\%$ boundary-only convergence at $f = 1$, $0.0\%$ at $f = 2$).
+\item \textbf{Kinetic rate-asymmetry in $\mathrm{Fib}_\varepsilon(X)$ (Proposition~\ref{prop:p8-kinetic},
+\S\ref{sec:p8-sorting-exp}):} Using a \texttt{FastBubble+SlowBubble} control (identical swap logic, $20:1$
+activation asymmetry), we show chimeric clustering is a genuine unselected member of
+$\mathrm{Fib}_\varepsilon(X)$ driven by kinetic segregation ($+0.056$ to $+0.064$ paired excess clustering
+over label controls across $N \in \{32, 64\}$) while failing cross-lens put--get commutativity with sorting.
+\item \textbf{Mutation-free light-cone defection and reconnection phase boundary (\S\ref{sec:p8-oncology}):}
+On $4\times 4$ and $6\times 6$ epithelial \texttt{Tissue} + \texttt{DiffusionField} sheets with
+cryptographically identical \texttt{Genome} hashes, severing gap junctions collapses transitive light-cone
+width ($16 \to 4 \to 0$ and $36 \to 4 \to 0$) and induces runaway proliferation; reconnecting wires at
+$t = 25$ restores $100\%$ homeostasis above the critical contraction threshold with textbook horizon
+stretching ($5.8 \to 10.9 \to 18.6 \to 29.4 \to \infty$ steps).
+\end{enumerate}

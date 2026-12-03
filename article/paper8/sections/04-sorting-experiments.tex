@@ -1,0 +1,164 @@
+\section{Empirical Audit I: Distributed Sorting Morphogenesis}\label{sec:p8-sorting-exp}
+
+We implemented the 1D bidirectional cell lattice in \texttt{operon-ai} v0.40
+(\texttt{examples/\allowbreak 124\_\allowbreak levin\_\allowbreak sorting\_\allowbreak morphogenesis.py}
+and \texttt{eval/\allowbreak paper8\_\allowbreak morphogenesis\_\allowbreak bench.py}).
+Each cell $i \in \{0, \dots, N-1\}$ is a \texttt{ModuleSpec} wired bidirectionally to immediate neighbors
+in $\mathbf{WAgent}$. Evaluating \texttt{CognitiveLightCone.\allowbreak from\_diagram} immediately separates
+local sensing from collective coupling: boundary cell \texttt{cell\_0} and interior cell \texttt{cell\_16}
+have 1-hop sensory reach $|\mathrm{direct\_sources}| = 1$ and $2$, respectively, yet both possess transitive
+light-cone width $\mathrm{spatial\_width} = 32$ across the intact recurrent array---shrinking instantaneously
+to $16$ when an \texttt{immovable\_wall} severs gap-junction wires at index $16$.
+
+\subsection{Experiment 1A: Readout Lens Disentanglement Across Algotypes}
+
+Table~\ref{tab:p8-exp1a} reports $200$ independent random permutations ($N = 32$, zero obstacles) for
+homogeneous cell-view Bubble, Insertion, and Selection arrays, recording both Kendall inversions
+$V_{\mathrm{inv}}$ and adjacent-pair sortedness $\ell_{\mathrm{adj}}$ after each asynchronous round.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Algotype ($N=32$)} & \textbf{Conv.\ [95\% CI]} & \textbf{Rounds ($\pm$CI)} & \textbf{$V_{\mathrm{inv}}$ Regs.} & \textbf{$\ell_{\mathrm{adj}}$ Regs.} & \textbf{Zhang $\mathrm{DG}(\ell_{\mathrm{adj}})$} \\
+\midrule
+Bubble ($n=200$)    & $100.0\%$ $[98.1, 100.0]$ & $30.2 \pm 0.6$  & $\mathbf{0.00 \pm 0.00}$ & $7.20 \pm 0.27$ & $0.402 \pm 0.011$ \\
+Insertion ($n=200$) & $100.0\%$ $[98.1, 100.0]$ & $145.6 \pm 2.8$ & $\mathbf{0.00 \pm 0.00}$ & $6.99 \pm 0.29$ & $0.309 \pm 0.011$ \\
+Selection ($n=200$) & $100.0\%$ $[98.1, 100.0]$ & $47.6 \pm 0.9$  & $\mathbf{0.00 \pm 0.00}$ & $2.14 \pm 0.23$ & $0.121 \pm 0.012$ \\
+\bottomrule
+\end{tabular}
+\caption{Readout lens audit on obstacle-free sorting ($N=32$, $200$ seeds/algotype). Every algotype exhibits
+strictly zero backward steps on the true Lyapunov potential $V_{\mathrm{inv}}$ while displaying substantial
+apparent ``delayed gratification'' under the non-monotone lens $\ell_{\mathrm{adj}}$.}
+\label{tab:p8-exp1a}
+\end{table}
+
+Confirming Proposition~\ref{prop:p8-kendall}, all $600$ runs exhibit \emph{identically zero} regressions on
+$V_{\mathrm{inv}}$, while the same trajectories register $2.14$--$7.20$ regressions per run ($\mathrm{DG} = 0.121$--$0.402$)
+when projected through $\ell_{\mathrm{adj}}$. In categorical terms, obstacle-free ``delayed gratification''
+is not non-greedy barrier navigation by the underlying coalgebra; it is the positive simulation defect
+$\delta_{\mathrm{sim}}(\ell_{\mathrm{adj}}) > 0$ of a non-Lyapunov readout map.
+
+\subsection{Experiment 1B: Testing the $1/f!$ Subword Law vs.\ Leaky Cells and Walls}
+
+Figure~\ref{fig:p8-basins} contrasts the three defect architectures of Remark~\ref{rem:p8-three-regimes},
+and Table~\ref{tab:p8-exp1b} evaluates $400$ random seeds per condition across $N = 32$ and $N = 48$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=Latex]
+  \node[draw, rounded corners, align=center, fill=green!7, minimum width=43mm, minimum height=15mm] (Leaky) at (-5.1, 0)
+    {\textbf{Hypo-Active ($\epsilon_{\mathrm{act}} > 0$)}\\[2pt]{\footnotesize Single basin $\Omega_X = S_X$}\\{\footnotesize $100\%$ conv., stretched $k(\delta_{\mathrm{dyn}})$}};
+  \node[draw, rounded corners, align=center, fill=blue!7, minimum width=48mm, minimum height=15mm] (Passive) at (0, 0)
+    {\textbf{Mobile Passive ($\epsilon_{\mathrm{act}} = 0$)}\\[2pt]{\small $S_X = \bigsqcup_{\sigma \in S_f} \Omega_\sigma$}{\footnotesize\ ($f!$ basins)}\\{\footnotesize $\Omega_{\mathrm{id}}$ ($1/f!$) sorts; $f!-1$ trap}};
+  \node[draw, rounded corners, align=center, fill=red!7, minimum width=43mm, minimum height=15mm] (Wall) at (5.1, 0)
+    {\textbf{Immovable Wall}\\[2pt]{\footnotesize Severed diagram $D_{\setminus w}$}\\{\footnotesize Cone splits; $\delta_{\mathrm{dyn}} \ge \gamma$}};
+
+  \node[draw, rounded corners, align=center, fill=gray!8, minimum width=68mm, minimum height=9mm] (Cert) at (0, -2.35)
+    {\texttt{Realization.verify\_ingression()}: \texttt{strict=True} iff $\delta_{\mathrm{dyn}} = 0$ on $\Omega_X$};
+
+  \draw[->] (Leaky.south) -- node[below left, inner sep=2pt, pos=0.48]{\footnotesize $\delta_{\mathrm{dyn}} < \gamma$} ([xshift=-24mm]Cert.north);
+  \draw[->] (Passive.south) -- node[right, inner sep=3pt, pos=0.48]{\footnotesize $\sigma = \mathrm{id}$ vs.\ $\sigma \neq \mathrm{id}$} (Cert.north);
+  \draw[->] (Wall.south) -- node[below right, inner sep=2pt, pos=0.48]{\footnotesize $\delta_{\mathrm{dyn}} \ge \gamma$} ([xshift=24mm]Cert.north);
+\end{tikzpicture}
+\caption{Three categorical defect regimes in cell-view sorting: leaky contraction ($\epsilon_{\mathrm{act}} > 0$),
+symmetric-group basin splitting ($1/f!$ subword invariance at $\epsilon_{\mathrm{act}} = 0$), and topological
+wire severance (immovable walls).}
+\label{fig:p8-basins}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcrrccc@{}}
+\toprule
+\textbf{Defect Regime} & $N$ & $f$ & \textbf{Theory} & \textbf{Empirical Conv.\ [95\% CI]} & \textbf{Rounds ($\pm$CI)} & \textbf{Final $V_{\mathrm{inv}}$} \\
+\midrule
+Intact baseline                    & 32 & 0 & $100.00\%$ & $100.00\%$ $[99.05, 100.00]$ & $30.2 \pm 0.4$  & $0.00 \pm 0.00$ \\
+Hypo-active ($12\%$ leaky)         & 32 & 4 & $100.00\%$ & $100.00\%$ $[99.05, 100.00]$ & $50.3 \pm 1.3$  & $0.00 \pm 0.00$ \\
+Hypo-active ($12\%$ leaky)         & 32 & 8 & $100.00\%$ & $100.00\%$ $[99.05, 100.00]$ & $83.0 \pm 2.3$  & $0.00 \pm 0.00$ \\
+\midrule
+Passive frozen (ordered values)    & 32 & 2 & $100.00\%$ & $100.00\%$ $[99.05, 100.00]$ & $34.2 \pm 0.5$  & $0.00 \pm 0.00$ \\
+Passive frozen (ordered values)    & 32 & 4 & $100.00\%$ & $100.00\%$ $[99.05, 100.00]$ & $34.3 \pm 0.5$  & $0.00 \pm 0.00$ \\
+Passive frozen (consec.\ inverted) & 32 & 2 &   $0.00\%$ &   $0.00\%$ $[0.00, 0.95]$    & $114.5 \pm 0.5$ & $\mathbf{1.00 \pm 0.00}$ \\
+\midrule
+Passive frozen (random, $1/1!$)    & 32 & 1 & $100.00\%$ & $100.00\%$ $[99.05, 100.00]$ & $33.2 \pm 0.5$  & $0.00 \pm 0.00$ \\
+Passive frozen (random, $1/2!$)    & 32 & 2 &  $50.00\%$ &  $52.50\%$ $[47.61, 57.35]$  & $71.4 \pm 4.1$  & $11.93 \pm 1.73$ \\
+Passive frozen (random, $1/3!$)    & 32 & 3 &  $16.67\%$ &  $17.75\%$ $[14.32, 21.80]$  & $98.8 \pm 3.0$  & $24.82 \pm 2.28$ \\
+Passive frozen (random, $1/4!$)    & 32 & 4 &   $4.17\%$ &   $5.25\%$ $[3.46, 7.89]$    & $108.7 \pm 1.8$ & $39.13 \pm 2.66$ \\
+Passive frozen (random, $1/2!$)    & 48 & 2 &  $50.00\%$ &  $52.25\%$ $[47.36, 57.10]$  & $87.4 \pm 3.7$  & $17.37 \pm 2.65$ \\
+Passive frozen (random, $1/3!$)    & 48 & 3 &  $16.67\%$ &  $14.75\%$ $[11.61, 18.56]$  & $116.7 \pm 2.9$ & $48.67 \pm 4.21$ \\
+\midrule
+Immovable wall                     & 32 & 1 &   $0.21\%$ &   $1.00\%$ $[0.39, 2.54]$    & $101.6 \pm 0.7$ & $89.84 \pm 5.56$ \\
+Immovable wall                     & 32 & 2 &  $<0.01\%$ &   $0.00\%$ $[0.00, 0.95]$    & $98.0 \pm 0.4$  & $135.25 \pm 5.79$ \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Empirical test of Theorem~\ref{thm:p8-factorial} ($400$ seeds per row; Wilson $95\%$ CIs on
+convergence). Every random \texttt{passive\_frozen} arm contains $1/f!$ inside its $95\%$ CI across both
+$N=32$ and $N=48$, while pre-ordering passive values restores $100\%$ convergence and inverting two
+consecutive passive values traps the array at exactly $V_{\mathrm{inv}} = 1.00 \pm 0.00$.}
+\label{tab:p8-exp1b}
+\end{table}
+
+Every prediction of Theorem~\ref{thm:p8-factorial} holds quantitatively:
+\begin{enumerate}[leftmargin=*]
+\item \emph{Pure horizon stretching under leaky excitability:} At $12\%$ activation probability, even $f=8$
+defective cells converge $100.0\%$ of the time ($400/400$), stretching mean completion from $30.2$ to
+$83.0$ rounds (Eq.~\eqref{eq:p8-stretched}).
+\item \emph{Surgical verification of subword invariance:} Conditioning $f=4$ passive cells to start in
+ascending value order ($\Omega_{\mathrm{id}}$) restores $100.0\%$ convergence ($34.3$ rounds), whereas two
+consecutive values placed in reversed passive order ($\Omega_{(21)}$) converge $0.0\%$ of the time, halting
+at $V_{\mathrm{inv}} = \mathbf{1.00 \pm 0.00}$ across all $400$ seeds ($495$ of $496$ pairs sorted, trapped
+solely on the mutual passive inversion).
+\item \emph{Scale-invariant $1/f!$ decay:} Unconditioned random passive placement yields $100.0\%$,
+$52.50\%$, $17.75\%$, and $5.25\%$ at $N=32$ ($f=1,2,3,4$) and $52.25\%$ and $14.75\%$ at $N=48$ ($f=2,3$),
+capturing $1/f!$ within every $95\%$ Wilson interval, whereas a single immovable wall collapses convergence
+to $1.00\%$ ($4/400$ boundary-partitioned seeds).
+\end{enumerate}
+
+\subsection{Experiment 1C: Algotype Clustering as Kinetic Segregation in $\mathrm{Fib}_\varepsilon(X)$}
+
+Table~\ref{tab:p8-exp1c} evaluates mixed $50/50$ chimeric arrays at $N = 32$ ($200$ seeds) and $N = 64$
+($120$ seeds), comparing \texttt{Bubble+Insertion} and \texttt{Bubble+Selection} against
+\texttt{FastBubble+SlowBubble} (identical Bubble swap logic, $1.0$ vs.\ $0.05$ activation rate) and a
+\texttt{LabelControl} baseline (identical Bubble logic, identical $1.0$ activation rate).
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}clcccc@{}}
+\toprule
+$N$ & \textbf{Chimera Condition} & \textbf{Start} & \textbf{Traj.\ Mean ($\pm$CI)} & \textbf{Peak ($\pm$CI)} & \textbf{Paired $\Delta\bar{C}$ vs.\ Ctrl} \\
+\midrule
+32 & Bubble + Insertion        & $0.476$ & $0.539 \pm 0.008$ & $0.672 \pm 0.008$ & $\mathbf{+0.062 \pm 0.007}$ \\
+32 & Bubble + Selection        & $0.476$ & $0.510 \pm 0.006$ & $0.671 \pm 0.008$ & $\mathbf{+0.033 \pm 0.006}$ \\
+32 & Fast + Slow Bubble (20:1) & $0.476$ & $0.535 \pm 0.008$ & $0.684 \pm 0.008$ & $\mathbf{+0.059 \pm 0.006}$ \\
+32 & Label-Only Control (1:1)  & $0.476$ & $0.477 \pm 0.006$ & $0.627 \pm 0.007$ & $+0.000 \pm 0.000$ \\
+\midrule
+64 & Bubble + Insertion        & $0.491$ & $0.560 \pm 0.009$ & $0.673 \pm 0.006$ & $\mathbf{+0.064 \pm 0.006}$ \\
+64 & Bubble + Selection        & $0.491$ & $0.535 \pm 0.006$ & $0.675 \pm 0.006$ & $\mathbf{+0.040 \pm 0.006}$ \\
+64 & Fast + Slow Bubble (20:1) & $0.491$ & $0.551 \pm 0.008$ & $0.677 \pm 0.006$ & $\mathbf{+0.056 \pm 0.004}$ \\
+64 & Label-Only Control (1:1)  & $0.491$ & $0.496 \pm 0.005$ & $0.617 \pm 0.005$ & $+0.000 \pm 0.000$ \\
+\bottomrule
+\end{tabular}
+\caption{Chimeric algotype clustering and kinetic rate-asymmetry controls ($N=32$, $n=200$; $N=64$, $n=120$).
+\texttt{Fast+Slow Bubble} reproduces the clustering elevation of \texttt{Bubble+Insertion} without any
+difference in sorting logic.}
+\label{tab:p8-exp1c}
+\end{table}
+
+Two conclusions emerge immediately. First, transient algotype clustering is \emph{statistically real}
+($+0.056$ to $+0.064$ paired mean elevation above \texttt{LabelControl}, whose trajectory mean sits at the
+exact hypergeometric expectation $(N/2 - 1)/(N - 1) = 0.484$ at $N=32$ and $0.492$ at $N=64$). Second,
+\texttt{Fast+Slow Bubble} reproduces almost the entire \texttt{Bubble+Insertion} effect ($+0.059$ vs.\
+$+0.062$ at $N=32$; $+0.056$ vs.\ $+0.064$ at $N=64$), demonstrating that transient phase separation in
+$\mathrm{Fib}_\varepsilon(X)$ arises from differential swap-initiation kinetics rather than algotype
+sensing. Finally, invoking \texttt{PolycomputingFiber.\allowbreak check\_non\_interference} in
+\texttt{operon-ai} confirms Proposition~\ref{prop:p8-kinetic}: \texttt{(sorting\_view, cluster\_view)}
+reports \texttt{non\_interfering=False}, whereas pairing \texttt{sorting\_view} with an orthogonal per-cell
+metadata lens \texttt{audit\_tag\_view} reports \texttt{non\_interfering=True}.

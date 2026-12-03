@@ -1,0 +1,154 @@
+\section{Mathematical Dissection of Cell-View Sorting Morphogenesis}\label{sec:p8-theorems}
+
+Consider a 1D array of $N \ge 2$ cells carrying distinct integer values
+$v = (v_0, \dots, v_{N-1}) \in S_N$ (a permutation of $\{0, \dots, N-1\}$). Under asynchronous cell-view
+execution~\cite{zhang2024sorting}, cells are visited in random order each macro-round and execute local
+Bubble, Insertion, or Selection rules without any global controller.
+
+\subsection{Readout Lens Disentanglement: Kendall Contraction vs.\ Adjacent Non-Monotonicity}
+
+Zhang et al.~\cite{zhang2024sorting} quantify ``delayed gratification'' (DG) as the ratio of temporary
+backward steps to forward steps on monotonic progress toward sortedness, reporting positive DG when cells
+navigate sorting trajectories. Evaluating Eq.~\eqref{eq:p8-fiber}'s simulation defect across two
+natural readout lenses resolves \textbf{R1} analytically:
+
+\begin{proposition}[Universal Kendall Contraction vs.\ Non-Monotone Adjacent Lens]\label{prop:p8-kendall}
+Let $v \in S_N$ be any permutation, let $V_{\mathrm{inv}}(v) := |\{(i,j) : 0 \le i < j < N,\, v_i > v_j\}|$
+denote Kendall inversion count, and let
+$\ell_{\mathrm{adj}}(v) := \tfrac{1}{N-1}\sum_{i=0}^{N-2} \mathbf{1}[v_i < v_{i+1}]$ denote adjacent-pair
+sortedness.
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Zero delayed gratification on $V_{\mathrm{inv}}$ across all three algotypes:} For \emph{any}
+indices $0 \le a < b < N$ with $v_a > v_b$---covering every valid adjacent swap ($b = a + 1$) in Bubble and
+Insertion sort as well as every long-range target swap in cell-view Selection sort---transposing $a$ and $b$
+strictly reduces $V_{\mathrm{inv}}$ by
+\begin{equation}\label{eq:p8-kendall-drop}
+V_{\mathrm{inv}}(v) - V_{\mathrm{inv}}(\mathrm{swap}_{a,b}(v)) \;=\;
+1 + 2\,\bigl|\{k \in (a, b) \mid v_b < v_k < v_a\}\bigr| \;\ge\; 1.
+\end{equation}
+Hence $V_{\mathrm{inv}}$ is non-increasing on every step and strictly decreasing on every swap, yielding
+identically zero regressions ($\mathrm{DG}(V_{\mathrm{inv}}) = 0$, $\delta_{\mathrm{sim}}(\ell_{\mathrm{inv}}) = 0$
+against monotone descent) on every trajectory.
+\item \textbf{Obstacle-free regressions on $\ell_{\mathrm{adj}}$:} For every $N \ge 4$, there exist
+obstacle-free configurations on which a valid Bubble swap strictly \emph{decreases} $\ell_{\mathrm{adj}}$
+by $\tfrac{1}{N-1}$---specifically whenever an interior pair $(i, i+1)$ ($1 \le i \le N - 3$) satisfies
+$v_{i+1} < v_{i-1} < v_i$ and $v_{i+1} < v_{i+2} < v_i$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), let $v' = \mathrm{swap}_{a,b}(v)$ with $a < b$ and $x := v_a > y := v_b$. Pair $(a, b)$ changes
+from inverted ($x > y$) to ordered ($y < x$), contributing $-1$. Any index $k \notin [a, b]$ lies on the
+same side of both $a$ and $b$, so its inversion count with $\{x, y\}$ is unchanged. For $k \in (a, b)$: if
+$v_k < y < x$ or $y < x < v_k$, exactly one of $(a, k)$ and $(k, b)$ is inverted both before and after the
+swap (net change $0$); if $y < v_k < x$, both $(a, k)$ and $(k, b)$ are inverted before ($x > v_k > y$) and
+neither is inverted after ($y < v_k < x$), contributing $-2$. Summing over $k \in (a, b)$ yields
+Eq.~\eqref{eq:p8-kendall-drop}. Since Bubble, Insertion, and Selection rules only transpose $(a, b)$ when
+$(b - a)(v_a - v_b) > 0$, every swap satisfies $V_{\mathrm{inv}}(v') \le V_{\mathrm{inv}}(v) - 1$.
+
+For (2), swapping $(i, i+1)$ affects at most the three adjacent indicators at $i-1$, $i$, and $i+1$. Under
+$v_{i+1} < v_{i-1} < v_i$ and $v_{i+1} < v_{i+2} < v_i$, before the swap we have $v_{i-1} < v_i$ ($1$),
+$v_i > v_{i+1}$ ($0$), and $v_{i+1} < v_{i+2}$ ($1$), summing to $2$. After swapping $v_i \leftrightarrow v_{i+1}$,
+we obtain $v_{i-1} > v_{i+1}$ ($0$), $v_{i+1} < v_i$ ($1$), and $v_i > v_{i+2}$ ($0$), summing to $1$---a
+net change of $-\tfrac{1}{N-1}$ (concretely, $(2, 3, 0, 1) \mapsto (2, 0, 3, 1)$ drops $\ell_{\mathrm{adj}}$
+from $2/3$ to $1/3$ while reducing $V_{\mathrm{inv}}$ from $4$ to $3$; padding with $4, \dots, N-1$ extends
+to all $N \ge 4$).
+\end{proof}
+
+\subsection{The $1/f!$ Subword-Invariance Law for Mobile Passive Defects}
+
+In Zhang et al.'s defect experiments~\cite{zhang2024sorting}, a ``frozen'' cell comes in two physically
+distinct varieties: (i)~a \emph{mobile passive cell} (\texttt{passive\_frozen}), which never initiates a
+swap on its own turn but permits active neighbors to swap places with it, and (ii)~an \emph{immovable wall}
+(\texttt{immovable\_wall}), which blocks swaps across its position altogether. Resolving \textbf{R2}, we
+prove that mobile passive cells induce an exact symmetric-group partition of the state space:
+
+\begin{theorem}[Passive Subword Invariance and Exact $1/f!$ Reachability Law]\label{thm:p8-factorial}
+Consider an $N$-cell Bubble-sort lattice containing $f$ mobile \texttt{passive\_frozen} cells ($0 \le f \le N$)
+and $N - f$ active Bubble cells, where each step selects an active cell and a random adjacent neighbor and
+swaps them iff their values are inverted. For any state $s$, let $p_1(s) < p_2(s) < \dots < p_f(s)$ be the
+current indices occupied by the $f$ passive cells, and let $\pi_{\mathrm{pas}}(s) \in S_f$ denote the
+standardization (relative rank order) of the passive value subword $(v_{p_1(s)}, \dots, v_{p_f(s)})$.
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Exact subword invariance:} $\pi_{\mathrm{pas}}(s)$ (and indeed the exact tuple
+$(v_{p_1(s)}, \dots, v_{p_f(s)})$) is invariant under every admissible transition, decomposing the state
+space into $f!$ disconnected forward-invariant basins $S_X = \bigsqcup_{\sigma \in S_f} \Omega_\sigma$ where
+$\Omega_\sigma := \pi_{\mathrm{pas}}^{-1}(\sigma)$.
+\item \textbf{Necessary and sufficient convergence criterion:} Starting from $s_0 \in \Omega_\sigma$, the
+Markov chain converges to the globally sorted eigenform $V_{\mathrm{inv}} = 0$ with probability $1$ if and
+only if $\sigma = \mathrm{id}$ (i.e., $v_{p_1(s_0)} < v_{p_2(s_0)} < \dots < v_{p_f(s_0)}$). Whenever
+$\sigma \neq \mathrm{id}$, every reachable state satisfies
+$V_{\mathrm{inv}}(s) \ge V_{\mathrm{inv}}(\sigma) \ge 1$ and the chain absorbs with probability $1$ into a
+stalled plateau containing adjacent inverted passive pairs.
+\item \textbf{Scale-invariant $1/f!$ law:} Under an independent uniform random initial permutation and
+uniform choice of $f$ passive cells (for any $N \ge f$), global convergence probability is identically
+\begin{equation}\label{eq:p8-factorial}
+\mathbb{P}\bigl(\lim_{t \to \infty} V_{\mathrm{inv}}(s_t) = 0\bigr) \;=\; \frac{1}{f!},
+\end{equation}
+equaling $1$ at $f \in \{0, 1\}$, $\tfrac{1}{2}$ at $f = 2$, $\tfrac{1}{6}$ at $f = 3$, and $\tfrac{1}{24}$
+at $f = 4$, independently of array size $N$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1)~Every transition swaps adjacent positions $(i, i+1)$ where at least one cell is active. If neither is
+passive, $(p_1, \dots, p_f)$ is unchanged; if exactly one is passive (say $p_r \in \{i, i+1\}$) and the
+other is active, $p_r$ shifts by $\pm 1$ into the active cell's slot without crossing $p_{r-1}$ or $p_{r+1}$;
+two adjacent passive cells never swap because neither initiates. Hence $(v_{p_1(s)}, \dots, v_{p_f(s)})$ and
+its rank order $\pi_{\mathrm{pas}}(s) \in S_f$ are strictly invariant.
+
+(2)~Since $(v_{p_1}, \dots, v_{p_f})$ is a subword of $(v_0, \dots, v_{N-1})$, every inversion inside
+$\sigma = \pi_{\mathrm{pas}}(s_0)$ is also an inversion of $s$, giving $V_{\mathrm{inv}}(s) \ge V_{\mathrm{inv}}(\sigma)$
+for all reachable $s$. If $\sigma \neq \mathrm{id}$, then $V_{\mathrm{inv}}(\sigma) \ge 1$, so $V_{\mathrm{inv}} = 0$
+is unreachable; because every transition with positive probability strictly reduces $V_{\mathrm{inv}} \in \{0, \dots, \binom{N}{2}\}$,
+the finite-state Markov chain absorbs almost surely into states with zero enabled active swaps. Conversely,
+suppose $\sigma = \mathrm{id}$ and let $s \in \Omega_{\mathrm{id}}$ be any unsorted state ($V_{\mathrm{inv}}(s) > 0$).
+Then $s$ has at least one adjacent inversion $v_i > v_{i+1}$. Crucially, $i$ and $i+1$ \emph{cannot both be
+passive}: if they were, they would be consecutive passive indices $(p_r, p_{r+1})$, contradicting
+$v_{p_r} < v_{p_{r+1}}$ under $\sigma = \mathrm{id}$. Thus at least one of $\{i, i+1\}$ is active, and
+selecting that active cell together with its inverted neighbor occurs with probability at least
+$\tfrac{1}{N} \cdot \tfrac{1}{2} = \tfrac{1}{2N} > 0$, reducing $V_{\mathrm{inv}}$ by $1$. Since no unsorted
+state in $\Omega_{\mathrm{id}}$ is absorbing and $V_{\mathrm{inv}}$ decreases strictly on every move,
+absorption at $V_{\mathrm{inv}} = 0$ occurs with probability $1$.
+
+(3)~For a uniform random permutation of $\{0, \dots, N-1\}$ and any $f$ distinct indices
+$p_1 < \dots < p_f$, the induced relative order $\pi_{\mathrm{pas}}(s_0)$ of the $f$ distinct values at
+those positions is uniformly distributed over $S_f$ ($|S_f| = f!$). By Part~(2), convergence occurs a.s.\
+iff $\pi_{\mathrm{pas}}(s_0) = \mathrm{id}$, which has probability $1/f!$.
+\end{proof}
+
+\begin{remark}[Categorical Contrast: Leaky Contraction vs.\ $1/f!$ Basins vs.\ Immovable Walls]\label{rem:p8-three-regimes}
+Theorem~\ref{thm:p8-factorial} sharpens Theorem~1(2) of~\cite{banu2026ingressing} into three distinct
+physical regimes: (a)~if ``frozen'' cells retain small residual excitability $\epsilon_{\mathrm{act}} > 0$
+(\texttt{hypo\_active}), adjacent low-activity cells eventually swap, merging all $f!$ sectors into one
+contracting basin with $100\%$ convergence and stretched horizon $k(\delta_{\mathrm{dyn}})$;
+(b)~strictly passive mobile cells ($\epsilon_{\mathrm{act}} = 0$) fracture $S_X$ into $f!$ basins where
+$\Omega_{\mathrm{id}}$ contracts ($100\%$ on ordered passive values, $100\%$ at $f=1$) while all other
+sectors trap mutual passive inversions; and (c)~an \texttt{immovable\_wall} at index $w$ severs the
+wiring diagram itself, succeeding only in the rare boundary-partition event of probability
+$\tfrac{1}{N}\binom{N-1}{w}^{-1}$ (averaging $0.21\%$ over uniform $w \in \{0,\dots,31\}$) where $v_w = w$
+and initial values already partition cleanly across the barrier.
+\end{remark}
+
+\subsection{Kinetic Segregation vs.\ Non-Interfering Polycomputing}
+
+\begin{proposition}[Cross-Lens Coupling of Sorting and Algotype Clustering]\label{prop:p8-kinetic}
+On a chimeric state space $S_X = (V \times A)^N$ carrying values $v_i \in \{0, \dots, N-1\}$ and algotype
+labels $a_i \in \{\mathsf{A}, \mathsf{B}\}$, let $\ell_{\mathrm{inv}}$ read out $V_{\mathrm{inv}}(v)$ and
+$\ell_{\mathrm{clust}}$ read out mean neighbor label agreement
+$C(a) = \tfrac{1}{N}\sum_i \tfrac{1}{|\mathcal{N}(i)|}\sum_{j \in \mathcal{N}(i)} \mathbf{1}[a_j = a_i]$.
+Then $(\ell_{\mathrm{inv}}, \ell_{\mathrm{clust}})$ violates Proposition~2's put--get commutativity: any
+adjacent value swap exchanging heterotypic cells ($a_i \neq a_{i+1}$) flanking asymmetric outer labels
+($a_{i-1} \neq a_{i+2}$) alters $C(a)$ by $\pm \tfrac{2}{N}$ (for interior indices), coupling sorting steps
+directly to label clustering.
+\end{proposition}
+
+\begin{proof}
+Consider interior positions $1 \le i \le N-3$ with local label pattern $(\mathsf{A}, \mathsf{A}, \mathsf{B}, \mathsf{B})$
+at $(i-1, i, i+1, i+2)$ and $v_i > v_{i+1}$. Swapping cells $i$ and $i+1$ produces
+$(\mathsf{A}, \mathsf{B}, \mathsf{A}, \mathsf{B})$, reducing neighbor label agreement on $\{i-1, i, i+1, i+2\}$
+from $(1, \tfrac{1}{2}, \tfrac{1}{2}, 1)$ to $(\tfrac{1}{2}, 0, 0, \tfrac{1}{2})$ (or vice versa in reverse).
+Hence $\mathrm{get}_{\mathrm{clust}}(\mathrm{put}_{\mathrm{sort}}(s, s')) \neq \mathrm{get}_{\mathrm{clust}}(s)$:
+transient clustering is an unselected kinetic byproduct in $\mathrm{Fib}_\varepsilon(X)$, not an orthogonal
+polycomputing channel.
+\end{proof}

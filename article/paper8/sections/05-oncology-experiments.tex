@@ -1,0 +1,120 @@
+\section{Empirical Audit II: Cancer as Light-Cone Shrinkage and Reconnection}\label{sec:p8-oncology}
+
+We next test \textbf{R4}---Levin's computational oncology hypothesis~\cite{chernet2014transmembrane,levin2019computational,levin2021bioelectric}---using
+\texttt{operon-ai}'s multicellular stack (\texttt{Tissue}, \texttt{TissueBoundary}, \texttt{CellType},
+\texttt{Genome}, \texttt{DiffusionField}, and \texttt{CognitiveLightCone} in
+\texttt{examples/\allowbreak 125\_\allowbreak cancer\_\allowbreak light\_\allowbreak cone\_\allowbreak reconnection.py}).
+
+\subsection{Experiment 2A: Mutation-Free Defection on $4\times 4$ and $6\times 6$ Epithelial Sheets}
+
+We construct $4\times 4$ ($16$-cell) and $6\times 6$ ($36$-cell) 2D epithelial \texttt{Tissue} grids in
+which every cell is differentiated from an \emph{identical} immutable \texttt{Genome} (verified via
+cryptographic \texttt{Genome.\allowbreak get\_hash()} equality and empty \texttt{Genome.diff()}). Corner
+organizer cells emit polarizing morphogen \texttt{CONFIDENCE} across the tissue's \texttt{DiffusionField},
+while adjacent cells communicate through bidirectional gap-junction wires. Table~\ref{tab:p8-exp2a}
+measures an interior patch cell's 1-hop neighborhood, transitive
+\texttt{CognitiveLightCone.\allowbreak spatial\_width}, and steady-state polarizing morphogen concentration
+across three purely topological states (with zero changes to \texttt{Genome}): (i)~an intact epithelial
+sheet, (ii)~a severed $2\times 2$ micro-island coupled internally but isolated from host tissue, and
+(iii)~completely isolated unicells.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Grid} & \textbf{Gap-Junction Topology} & \textbf{Same \texttt{Genome}?} & \textbf{1-Hop} & \textbf{Cone Width} & \textbf{Morphogen} \\
+\midrule
+$4\times 4$ ($16$) & Intact epithelial sheet       & Yes (\texttt{diff}=\{\}) & $4$ & $\mathbf{16}$ & $0.613$ \\
+$4\times 4$ ($16$) & Severed $2\times 2$ micro-isle & Yes (\texttt{diff}=\{\}) & $2$ & $\mathbf{4}$  & $0.000$ \\
+$4\times 4$ ($16$) & Completely severed unicells   & Yes (\texttt{diff}=\{\}) & $0$ & $\mathbf{0}$  & $0.000$ \\
+\midrule
+$6\times 6$ ($36$) & Intact epithelial sheet       & Yes (\texttt{diff}=\{\}) & $4$ & $\mathbf{36}$ & $0.105$ \\
+$6\times 6$ ($36$) & Severed $2\times 2$ micro-isle & Yes (\texttt{diff}=\{\}) & $2$ & $\mathbf{4}$  & $0.000$ \\
+$6\times 6$ ($36$) & Completely severed unicells   & Yes (\texttt{diff}=\{\}) & $0$ & $\mathbf{0}$  & $0.000$ \\
+\bottomrule
+\end{tabular}
+\caption{Mutation-free cognitive light-cone shrinkage in \texttt{operon-ai}. Severing gap-junction wires
+collapses transitive epistemic reach ($36 \to 4 \to 0$) and starves interior cells of organizer morphogen
+while every cell's \texttt{Genome} remains bit-for-bit identical.}
+\label{tab:p8-exp2a}
+\end{table}
+
+\subsection{Experiment 2B: Bioelectric Reconnection and the $\delta_{\mathrm{dyn}} < \gamma$ Threshold}
+
+Each cell $i$ evolves a depolarization/proliferation state $x_i(t) \in [0, 1]$ around quiescent epithelial
+polarization $x^* = 0.20$ (homeostatic tube $E_{X,\tau} = \{x : \max_i |x_i - x^*| \le 0.08\}$). Isolated
+cells experience autonomous basal growth drift $\delta_{\mathrm{onc}} = 0.075(1 - x_i)$ toward $x_i \to 1.0$,
+whereas gap-junction-coupled cells experience diffusive neighbor restoration plus morphogen-gated setpoint
+pull scaled by coupling gain $\kappa \ge 0$ (Figure~\ref{fig:p8-oncology}).
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[>=Latex]
+  \node[draw, rounded corners, align=center, fill=green!7, minimum width=36mm, minimum height=13mm] (Intact)
+    {\textbf{Intact Sheet}\\[2pt]{\footnotesize Cone width $= 16$}\\{\footnotesize $V(x) \le 0.08$ ($x \approx 0.20$)}};
+  \node[draw, rounded corners, align=center, fill=red!8, right=24mm of Intact, minimum width=38mm, minimum height=13mm] (Sever)
+    {\textbf{Severed ($t < 25$)}\\[2pt]{\footnotesize Cone $\to 0$, morph.\ $= 0$}\\{\footnotesize Defection $x_{\mathrm{patch}} \to 0.99$}};
+  \node[draw, rounded corners, align=center, fill=blue!7, above right=-2mm and 26mm of Sever, minimum width=42mm, minimum height=13mm] (Norm)
+    {\textbf{Reconnected ($\kappa > \kappa_c$)}\\[2pt]{\footnotesize $100\%$ re-normalization}\\{\footnotesize $k(\kappa)$ stretches as $\kappa \downarrow \kappa_c$}};
+  \node[draw, rounded corners, align=center, fill=orange!10, below right=-2mm and 26mm of Sever, minimum width=42mm, minimum height=13mm] (Fail)
+    {\textbf{Sub-Critical ($\kappa \le \kappa_c$)}\\[2pt]{\footnotesize Reconnected, $\delta_{\mathrm{dyn}} \ge \gamma$}\\{\footnotesize Persistent escape ($0\%$)}};
+
+  \draw[->] (Intact.east) -- node[above, inner sep=2pt]{\footnotesize sever wires} node[below, inner sep=2pt]{\footnotesize (same \texttt{Genome})} (Sever.west);
+  \draw[->] ([yshift=2.5mm]Sever.east) -- node[above, sloped, inner sep=2pt]{\footnotesize $\kappa \ge 0.08$} (Norm.west);
+  \draw[->, dashed] ([yshift=-2.5mm]Sever.east) -- node[below, sloped, inner sep=2pt]{\footnotesize $\kappa = 0.04$} (Fail.west);
+\end{tikzpicture}%
+}
+\caption{Mutation-free light-cone defection and gap-junction reconnection phase boundary (Experiment 2B).
+Restoring topology normalizes defected cells without cell killing if and only if coupling gain exceeds the
+critical contraction threshold ($\delta_{\mathrm{dyn}} < \gamma$).}
+\label{fig:p8-oncology}
+\end{figure}
+
+In Experiment~2B ($200$ seeds per regime on the $4\times 4$ sheet), the interior $2\times 2$ patch starts
+severed for $25$ steps (depolarizing toward tumorous proliferation) and gap-junction wires are reconnected
+at $t = 25$ without killing cells or modifying \texttt{Genome}. Table~\ref{tab:p8-exp2b} sweeps coupling
+gain $\kappa$ across the critical restoration threshold.
+
+\begin{table}[h]
+\centering
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcclccc@{}}
+\toprule
+\textbf{Regime (Reconnect at $t=25$)} & $\kappa$ & \textbf{Norm.\ [95\% CI]} & \textbf{Rec.\ Steps} & \textbf{Patch End} & \textbf{Final $V(x)$} & \textbf{Strict?} \\
+\midrule
+Intact control (never severed)     & $0.35$ & $100.0\%$ $[98.1, 100.0]$ & --- (in tube)   & $0.201$ & $0.007 \pm 0.000$ & \texttt{True} \\
+Severed, untreated (no reconnect)  & $0.35$ &   $0.0\%$ $[0.0, 1.9]$    & $\infty$        & $0.994$ & $0.798 \pm 0.000$ & \texttt{False} \\
+\midrule
+Reconnected, sub-critical          & $0.04$ &   $0.0\%$ $[0.0, 1.9]$    & $\infty$        & $0.299$ & $0.108 \pm 0.001$ & \texttt{False} \\
+Reconnected, marginal              & $0.08$ & $100.0\%$ $[98.1, 100.0]$ & $29.4 \pm 0.1$  & $0.219$ & $0.023 \pm 0.000$ & \texttt{True} \\
+Reconnected, near-threshold        & $0.14$ & $100.0\%$ $[98.1, 100.0]$ & $18.6 \pm 0.1$  & $0.205$ & $0.011 \pm 0.000$ & \texttt{True} \\
+Reconnected, moderate              & $0.25$ & $100.0\%$ $[98.1, 100.0]$ & $10.9 \pm 0.0$  & $0.202$ & $0.008 \pm 0.000$ & \texttt{True} \\
+Reconnected, strong bioelectric    & $0.45$ & $100.0\%$ $[98.1, 100.0]$ &  $5.8 \pm 0.1$  & $0.201$ & $0.006 \pm 0.000$ & \texttt{True} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Gap-junction reconnection sweep ($4\times 4$ epithelial \texttt{Tissue}, $200$ seeds/row, total
+horizon $T=70$). Above the critical coupling threshold ($\kappa \ge 0.08$, $\delta_{\mathrm{dyn}} < \gamma$),
+$100\%$ of defected patches re-normalize without cell killing, with recovery time stretching monotonically
+from $5.8$ to $29.4$ steps before diverging to $\infty$ at $\kappa = 0.04$ ($\delta_{\mathrm{dyn}} \ge \gamma$).}
+\label{tab:p8-exp2b}
+\end{table}
+
+Table~\ref{tab:p8-exp2b} confirms both qualitative and quantitative aspects of Levin's bioelectric
+normalization thesis~\cite{chernet2014transmembrane,levin2021bioelectric} alongside Theorem~1(2)
+of~\cite{banu2026ingressing}:
+\begin{itemize}[leftmargin=*]
+\item Untreated severed patches defect monotonically to $x_{\mathrm{patch}} = 0.994$ ($V_{\mathrm{end}} = 0.798$,
+$0\%$ normalization) despite sharing the exact same \texttt{Genome} as intact host cells.
+\item Topological reconnection alone is \emph{necessary but not sufficient}: at sub-critical coupling
+$\kappa = 0.04$, basal proliferation drive exceeds collective restoration ($\delta_{\mathrm{dyn}} \ge \gamma$),
+leaving $V_{\mathrm{end}} = 0.108 > 0.08$ ($0\%$ normalization, \texttt{strict=False}).
+\item Once coupling crosses the contraction threshold ($\kappa \in \{0.08, 0.14, 0.25, 0.45\}$), $100\%$ of
+patches ($200/200$ per arm) re-enter the quiescent tissue eigenform tube without killing or mutating a
+single cell, tracing the hyperbolic horizon-stretching curve $5.8 \to 10.9 \to 18.6 \to 29.4$ steps predicted
+by Eq.~\eqref{eq:p8-stretched}.
+\end{itemize}
