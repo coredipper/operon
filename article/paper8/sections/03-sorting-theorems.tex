@@ -3,7 +3,15 @@
 Consider a 1D array of $N \ge 2$ cells carrying distinct integer values
 $v = (v_0, \dots, v_{N-1}) \in S_N$ (a permutation of $\{0, \dots, N-1\}$). Under asynchronous cell-view
 execution~\cite{zhang2024sorting}, cells are visited in random order each macro-round and execute local
-Bubble, Insertion, or Selection rules without any global controller.
+rules without any global loop counter: (i)~a \emph{Bubble} cell at index $i$ samples a random adjacent slot
+$j \in \{i-1, i+1\} \cap [0, N-1]$ (if not an immovable wall) and transposes $(i, j)$ iff
+$(j - i)(v_i - v_j) > 0$; (ii)~an \emph{Insertion} cell at $i > 0$ transposes with $i - 1$ (if not an
+immovable wall) iff $v_{i-1} > v_i$ and the non-defective prefix left of $i$ is already ascending; and
+(iii)~a \emph{Selection} cell~\cite{zhang2024sorting} maintains an internal target pointer
+$\mathrm{ideal\_pos} \in \{0, \dots, N-1\}$ initialized to $0$, transposing $(i, t)$ ($t := \mathrm{ideal\_pos} \neq i$)
+iff $t$ is not an immovable wall and $(t < i \land v_i < v_t)$ or $(t > i \land v_i > v_t)$, and advancing
+$\mathrm{ideal\_pos} \leftarrow \min(N-1, t + 1)$ whenever $t$ is an immovable wall or $(t < i \land v_t < v_i)$.
+In all three rules, every executed swap at $a = \min(i, j) < b = \max(i, j)$ satisfies $v_a > v_b$.
 
 \subsection{Readout Lens Disentanglement: Kendall Contraction vs.\ Adjacent Non-Monotonicity}
 
@@ -26,7 +34,9 @@ strictly reduces $V_{\mathrm{inv}}$ by
 V_{\mathrm{inv}}(v) - V_{\mathrm{inv}}(\mathrm{swap}_{a,b}(v)) \;=\;
 1 + 2\,\bigl|\{k \in (a, b) \mid v_b < v_k < v_a\}\bigr| \;\ge\; 1.
 \end{equation}
-Hence $V_{\mathrm{inv}}$ is non-increasing on every step and strictly decreasing on every swap, yielding
+Hence $V_{\mathrm{inv}}$ is non-increasing on every step and strictly decreasing on every executed swap---both
+on obstacle-free arrays and in the presence of arbitrary mobile passive, hypo-active, or immovable-wall
+defects (which restrict which swaps are enabled without altering Eq.~\eqref{eq:p8-kendall-drop})---yielding
 identically zero regressions ($\mathrm{DG}(V_{\mathrm{inv}}) = 0$, $\delta_{\mathrm{sim}}(\ell_{\mathrm{inv}}) = 0$
 against monotone descent) on every trajectory.
 \item \textbf{Obstacle-free regressions on $\ell_{\mathrm{adj}}$:} For every $N \ge 4$, there exist
@@ -101,7 +111,11 @@ its rank order $\pi_{\mathrm{pas}}(s) \in S_f$ are strictly invariant.
 $\sigma = \pi_{\mathrm{pas}}(s_0)$ is also an inversion of $s$, giving $V_{\mathrm{inv}}(s) \ge V_{\mathrm{inv}}(\sigma)$
 for all reachable $s$. If $\sigma \neq \mathrm{id}$, then $V_{\mathrm{inv}}(\sigma) \ge 1$, so $V_{\mathrm{inv}} = 0$
 is unreachable; because every transition with positive probability strictly reduces $V_{\mathrm{inv}} \in \{0, \dots, \binom{N}{2}\}$,
-the finite-state Markov chain absorbs almost surely into states with zero enabled active swaps. Conversely,
+the finite-state Markov chain absorbs almost surely into states with zero enabled active swaps. Moreover,
+every absorbing state $s^*$ with $V_{\mathrm{inv}}(s^*) > 0$ possesses at least one adjacent inversion
+$v_i > v_{i+1}$, and neither $i$ nor $i+1$ can be active (otherwise transposing $(i, i+1)$ would remain
+enabled with probability $\ge \tfrac{1}{2N}$), so $s^*$ necessarily contains an adjacent inverted passive
+pair. Conversely,
 suppose $\sigma = \mathrm{id}$ and let $s \in \Omega_{\mathrm{id}}$ be any unsorted state ($V_{\mathrm{inv}}(s) > 0$).
 Then $s$ has at least one adjacent inversion $v_i > v_{i+1}$. Crucially, $i$ and $i+1$ \emph{cannot both be
 passive}: if they were, they would be consecutive passive indices $(p_r, p_{r+1})$, contradicting
@@ -126,8 +140,11 @@ contracting basin with $100\%$ convergence and stretched horizon $k(\delta_{\mat
 $\Omega_{\mathrm{id}}$ contracts ($100\%$ on ordered passive values, $100\%$ at $f=1$) while all other
 sectors trap mutual passive inversions; and (c)~an \texttt{immovable\_wall} at index $w$ severs the
 wiring diagram itself, succeeding only in the rare boundary-partition event of probability
-$\tfrac{1}{N}\binom{N-1}{w}^{-1}$ (averaging $0.21\%$ over uniform $w \in \{0,\dots,31\}$) where $v_w = w$
-and initial values already partition cleanly across the barrier.
+$\tfrac{1}{N}\binom{N-1}{w}^{-1}$ (averaging $\tfrac{1}{32}\sum_{w=0}^{31}\tfrac{1}{32}\binom{31}{w}^{-1} \approx 0.20\%$
+over uniform $w \in \{0,\dots,31\}$, and $\approx 0.0007\% < 0.01\%$ for $f=2$) where $v_w = w$
+and initial values already partition cleanly across the barrier. Finally, Theorem~\ref{thm:p8-factorial}'s
+$1/f!$ partition is specific to nearest-neighbor kinematics: long-range cell-view \texttt{Selection} swaps
+$(i, \mathrm{ideal\_pos})$ can jump across passive cells and reorder their left-to-right subword.
 \end{remark}
 
 \subsection{Kinetic Segregation vs.\ Non-Interfering Polycomputing}
@@ -137,17 +154,24 @@ On a chimeric state space $S_X = (V \times A)^N$ carrying values $v_i \in \{0, \
 labels $a_i \in \{\mathsf{A}, \mathsf{B}\}$, let $\ell_{\mathrm{inv}}$ read out $V_{\mathrm{inv}}(v)$ and
 $\ell_{\mathrm{clust}}$ read out mean neighbor label agreement
 $C(a) = \tfrac{1}{N}\sum_i \tfrac{1}{|\mathcal{N}(i)|}\sum_{j \in \mathcal{N}(i)} \mathbf{1}[a_j = a_i]$.
-Then $(\ell_{\mathrm{inv}}, \ell_{\mathrm{clust}})$ violates Proposition~2's put--get commutativity: any
-adjacent value swap exchanging heterotypic cells ($a_i \neq a_{i+1}$) flanking asymmetric outer labels
-($a_{i-1} \neq a_{i+2}$) alters $C(a)$ by $\pm \tfrac{2}{N}$ (for interior indices), coupling sorting steps
-directly to label clustering.
+Then $(\ell_{\mathrm{inv}}, \ell_{\mathrm{clust}})$ violates the cross-lens put--get commutativity condition
+(Proposition~2 of~\cite{banu2026ingressing}): any interior adjacent value swap at $2 \le i \le N-4$ ($N \ge 6$)
+exchanging heterotypic cells ($a_i \neq a_{i+1}$) between asymmetric outer neighbors ($a_{i-1} \neq a_{i+2}$)
+alters $C(a)$ by $\pm \tfrac{2}{N}$ (and by $\pm \tfrac{5}{2N}$ at boundary-adjacent indices
+$i \in \{1, N-3\}$ for $N \ge 5$, or $\pm \tfrac{3}{N}$ at $N = 4$), coupling sorting steps directly to label
+clustering.
 \end{proposition}
 
 \begin{proof}
-Consider interior positions $1 \le i \le N-3$ with local label pattern $(\mathsf{A}, \mathsf{A}, \mathsf{B}, \mathsf{B})$
-at $(i-1, i, i+1, i+2)$ and $v_i > v_{i+1}$. Swapping cells $i$ and $i+1$ produces
-$(\mathsf{A}, \mathsf{B}, \mathsf{A}, \mathsf{B})$, reducing neighbor label agreement on $\{i-1, i, i+1, i+2\}$
-from $(1, \tfrac{1}{2}, \tfrac{1}{2}, 1)$ to $(\tfrac{1}{2}, 0, 0, \tfrac{1}{2})$ (or vice versa in reverse).
+For $N \ge 6$ and $2 \le i \le N-4$, all four cells in $\{i-1, i, i+1, i+2\}$ have interior degree
+$|\mathcal{N}(k)| = 2$, and no cell outside $\{i-1, i, i+1, i+2\}$ changes neighbors when $i$ and $i+1$
+transpose. Suppose $(a_{i-1}, a_i, a_{i+1}, a_{i+2}) = (\mathsf{A}, \mathsf{A}, \mathsf{B}, \mathsf{B})$ with
+$v_i > v_{i+1}$, and write $L := \mathbf{1}[a_{i-2} = \mathsf{A}]$ and $R := \mathbf{1}[a_{i+3} = \mathsf{B}]$.
+Swapping $(i, i+1)$ yields $(\mathsf{A}, \mathsf{B}, \mathsf{A}, \mathsf{B})$, changing the four local
+agreement scores on $(i-1, i, i+1, i+2)$ from $\bigl(\tfrac{L+1}{2}, \tfrac{1}{2}, \tfrac{1}{2}, \tfrac{R+1}{2}\bigr)$
+to $\bigl(\tfrac{L}{2}, 0, 0, \tfrac{R}{2}\bigr)$ (and conversely in reverse), whose sum changes by $-2$
+(respectively $+2$), giving $\Delta C(a) = \mp \tfrac{2}{N}$ (at $i = 1$, endpoint $|\mathcal{N}(0)| = 1$
+drops from $1$ to $0$, giving $\Delta C(a) = -\tfrac{5}{2N}$ for $N \ge 5$ and $-\tfrac{3}{N}$ at $N = 4$).
 Hence $\mathrm{get}_{\mathrm{clust}}(\mathrm{put}_{\mathrm{sort}}(s, s')) \neq \mathrm{get}_{\mathrm{clust}}(s)$:
 transient clustering is an unselected kinetic byproduct in $\mathrm{Fib}_\varepsilon(X)$, not an orthogonal
 polycomputing channel.

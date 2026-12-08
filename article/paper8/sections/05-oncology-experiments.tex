@@ -44,10 +44,38 @@ while every cell's \texttt{Genome} remains bit-for-bit identical.}
 \subsection{Experiment 2B: Bioelectric Reconnection and the $\delta_{\mathrm{dyn}} < \gamma$ Threshold}
 
 Each cell $i$ evolves a depolarization/proliferation state $x_i(t) \in [0, 1]$ around quiescent epithelial
-polarization $x^* = 0.20$ (homeostatic tube $E_{X,\tau} = \{x : \max_i |x_i - x^*| \le 0.08\}$). Isolated
-cells experience autonomous basal growth drift $\delta_{\mathrm{onc}} = 0.075(1 - x_i)$ toward $x_i \to 1.0$,
-whereas gap-junction-coupled cells experience diffusive neighbor restoration plus morphogen-gated setpoint
-pull scaled by coupling gain $\kappa \ge 0$ (Figure~\ref{fig:p8-oncology}).
+polarization $x^* = 0.20$, with target homeostatic tube
+$E_{X,\tau} = \{x : V(x) := \max_i |x_i - x^*| \le \tau\}$ ($\tau = 0.08$). Let $\mathcal{N}_t(i)$ denote
+cell $i$'s active gap-junction neighbors at step $t$ (mean $\bar{x}_{\mathcal{N}_t(i)}(t) :=
+\tfrac{1}{|\mathcal{N}_t(i)|}\sum_{j \in \mathcal{N}_t(i)} x_j(t)$) and $m_i(t) \in [0, 1]$ its local
+\texttt{CONFIDENCE} morphogen concentration from \texttt{DiffusionField}. Across the $200$ seeds per regime,
+initial states draw i.i.d.\ jitter $x_i(0) \sim x^* + \mathcal{U}(-0.02, 0.02)$ and each step draws i.i.d.\
+disturbance $\xi_i(t) \sim \mathcal{U}(-0.006, 0.006)$ with basal proliferation rate
+$\alpha_{\mathrm{onc}} = 0.075$ and coupling gain $\kappa \ge 0$ (Figure~\ref{fig:p8-oncology}):
+\begin{equation}\label{eq:p8-tissue-ode}
+\begin{aligned}
+x_i(t+1) \;=\; \mathrm{clip}_{[0,1]}\!\Bigl(
+  x_i(t)
+  &+ \kappa\,\mathbf{1}_{\mathcal{N}_t(i) \neq \emptyset}\bigl[0.55\bigl(\bar{x}_{\mathcal{N}_t(i)}(t) - x_i(t)\bigr)
+   + \bigl(0.45 + m_i(t)\bigr)\bigl(x^* - x_i(t)\bigr)\bigr] \\[-2pt]
+  &+ \alpha_{\mathrm{onc}}\bigl(1 - x_i(t)\bigr)\bigl(1 - 1.8\,m_i(t)\bigr)_+
+   + \xi_i(t)
+\Bigr).
+\end{aligned}
+\end{equation}
+When gap junctions are severed ($\mathcal{N}_t(i) = \emptyset$, $m_i(t) = 0$), coupling vanishes and
+$x_i(t)$ drifts autonomously toward $1.0$. Once coupled ($\mathcal{N}_t(i) \neq \emptyset$) at asymptotic
+patch morphogen $m_{\mathrm{eq}}$, residual basal drift
+$g_{\mathrm{onc}}(m_{\mathrm{eq}}) := \alpha_{\mathrm{onc}}(1 - 1.8\,m_{\mathrm{eq}})_+$ competes with
+restoration: in the noise-free symmetric $2\times 2$-patch balance (where half of each patch cell's four
+grid neighbors lie in host tissue near $x^*$), the coupled steady-state residual is
+$V_{\mathrm{eq}}(\kappa, m_{\mathrm{eq}}) \approx
+\frac{(1 - x^*)\,g_{\mathrm{onc}}(m_{\mathrm{eq}})}{\kappa(0.725 + m_{\mathrm{eq}}) + g_{\mathrm{onc}}(m_{\mathrm{eq}})}$.
+Consequently, failing to re-enter $E_{X,\tau}$ by evaluation horizon $T = 70$ ($H = 45$ post-reconnection
+steps) reflects either \emph{equilibrium tube escape} ($V_{\mathrm{eq}}(\kappa, m_{\mathrm{eq}}) > \tau$ when
+$m_{\mathrm{eq}} < 1/1.8 \approx 0.556$, i.e., $E_{X,\delta_{\mathrm{dyn}}} \nsubseteq E_{X,\tau}$ in
+Eqs.~\eqref{eq:p8-delta-dyn}--\eqref{eq:p8-stretched}) or \emph{horizon-budget overshoot}
+($k(\kappa) > H$ when contraction toward $x^*$ is too slow to cross $\tau$ before $T$).
 
 \begin{figure}[t]
 \centering
@@ -56,20 +84,21 @@ pull scaled by coupling gain $\kappa \ge 0$ (Figure~\ref{fig:p8-oncology}).
   \node[draw, rounded corners, align=center, fill=green!7, minimum width=36mm, minimum height=13mm] (Intact)
     {\textbf{Intact Sheet}\\[2pt]{\footnotesize Cone width $= 16$}\\{\footnotesize $V(x) \le 0.08$ ($x \approx 0.20$)}};
   \node[draw, rounded corners, align=center, fill=red!8, right=24mm of Intact, minimum width=38mm, minimum height=13mm] (Sever)
-    {\textbf{Severed ($t < 25$)}\\[2pt]{\footnotesize Cone $\to 0$, morph.\ $= 0$}\\{\footnotesize Defection $x_{\mathrm{patch}} \to 0.99$}};
-  \node[draw, rounded corners, align=center, fill=blue!7, above right=-2mm and 26mm of Sever, minimum width=42mm, minimum height=13mm] (Norm)
-    {\textbf{Reconnected ($\kappa > \kappa_c$)}\\[2pt]{\footnotesize $100\%$ re-normalization}\\{\footnotesize $k(\kappa)$ stretches as $\kappa \downarrow \kappa_c$}};
-  \node[draw, rounded corners, align=center, fill=orange!10, below right=-2mm and 26mm of Sever, minimum width=42mm, minimum height=13mm] (Fail)
-    {\textbf{Sub-Critical ($\kappa \le \kappa_c$)}\\[2pt]{\footnotesize Reconnected, $\delta_{\mathrm{dyn}} \ge \gamma$}\\{\footnotesize Persistent escape ($0\%$)}};
+    {\textbf{Severed ($t < 25$)}\\[2pt]{\footnotesize Cone $\to 0$, morph.\ $= 0$}\\{\footnotesize Drift $x_{\mathrm{patch}} \to 0.88$ ($0.99$ untr.)}};
+  \node[draw, rounded corners, align=center, fill=blue!7, above right=-2mm and 26mm of Sever, minimum width=43mm, minimum height=13mm] (Norm)
+    {\textbf{Reconnected ($\kappa > \kappa_c$)}\\[2pt]{\footnotesize $100\%$ re-entry into $E_{X,0.08}$}\\{\footnotesize $k(\kappa)$ stretches as $\kappa \downarrow \kappa_c$}};
+  \node[draw, rounded corners, align=center, fill=orange!10, below right=-2mm and 26mm of Sever, minimum width=43mm, minimum height=13mm] (Fail)
+    {\textbf{Sub-Threshold ($\kappa \le \kappa_c$)}\\[2pt]{\footnotesize Contracts slowly / outside $E_{X,0.08}$}\\{\footnotesize $V(T) = 0.108 > 0.08$ ($0\%$ at $T{=}70$)}};
 
   \draw[->] (Intact.east) -- node[above, inner sep=2pt]{\footnotesize sever wires} node[below, inner sep=2pt]{\footnotesize (same \texttt{Genome})} (Sever.west);
   \draw[->] ([yshift=2.5mm]Sever.east) -- node[above, sloped, inner sep=2pt]{\footnotesize $\kappa \ge 0.08$} (Norm.west);
   \draw[->, dashed] ([yshift=-2.5mm]Sever.east) -- node[below, sloped, inner sep=2pt]{\footnotesize $\kappa = 0.04$} (Fail.west);
+  \path ([yshift=2.5mm]Norm.north) ([yshift=-2.5mm]Fail.south) ([xshift=-1.5mm]Intact.west) ([xshift=1.5mm]Norm.east);
 \end{tikzpicture}%
 }
 \caption{Mutation-free light-cone defection and gap-junction reconnection phase boundary (Experiment 2B).
-Restoring topology normalizes defected cells without cell killing if and only if coupling gain exceeds the
-critical contraction threshold ($\delta_{\mathrm{dyn}} < \gamma$).}
+Restoring topology returns defected cells to the homeostatic tube $E_{X,0.08}$ within horizon $T$ without
+cell killing when coupling gain exceeds the critical restoration threshold.}
 \label{fig:p8-oncology}
 \end{figure}
 
@@ -86,35 +115,41 @@ gain $\kappa$ across the critical restoration threshold.
 \toprule
 \textbf{Regime (Reconnect at $t=25$)} & $\kappa$ & \textbf{Norm.\ [95\% CI]} & \textbf{Rec.\ Steps} & \textbf{Patch End} & \textbf{Final $V(x)$} & \textbf{Strict?} \\
 \midrule
-Intact control (never severed)     & $0.35$ & $100.0\%$ $[98.1, 100.0]$ & --- (in tube)   & $0.201$ & $0.007 \pm 0.000$ & \texttt{True} \\
-Severed, untreated (no reconnect)  & $0.35$ &   $0.0\%$ $[0.0, 1.9]$    & $\infty$        & $0.994$ & $0.798 \pm 0.000$ & \texttt{False} \\
+Intact control (never severed)     & $0.35$ & $100.0\%$ $[98.1, 100.0]$ & --- (in tube)   & $0.200$ & $0.007 \pm 0.000$ & \texttt{True} \\
+Severed, untreated (no reconnect)  & $0.35$ &   $0.0\%$ $[0.0, 1.9]$    & $\infty$        & $0.993$ & $0.799 \pm 0.000$ & \texttt{False} \\
 \midrule
-Reconnected, sub-critical          & $0.04$ &   $0.0\%$ $[0.0, 1.9]$    & $\infty$        & $0.299$ & $0.108 \pm 0.001$ & \texttt{False} \\
-Reconnected, marginal              & $0.08$ & $100.0\%$ $[98.1, 100.0]$ & $29.4 \pm 0.1$  & $0.219$ & $0.023 \pm 0.000$ & \texttt{True} \\
-Reconnected, near-threshold        & $0.14$ & $100.0\%$ $[98.1, 100.0]$ & $18.6 \pm 0.1$  & $0.205$ & $0.011 \pm 0.000$ & \texttt{True} \\
-Reconnected, moderate              & $0.25$ & $100.0\%$ $[98.1, 100.0]$ & $10.9 \pm 0.0$  & $0.202$ & $0.008 \pm 0.000$ & \texttt{True} \\
-Reconnected, strong bioelectric    & $0.45$ & $100.0\%$ $[98.1, 100.0]$ &  $5.8 \pm 0.1$  & $0.201$ & $0.006 \pm 0.000$ & \texttt{True} \\
+Reconnected, sub-threshold         & $0.04$ &   $0.0\%$ $[0.0, 1.9]$    & $>45$           & $0.297$ & $0.108 \pm 0.001$ & \texttt{False} \\
+Reconnected, marginal              & $0.08$ & $100.0\%$ $[98.1, 100.0]$ & $29.4 \pm 0.1$  & $0.215$ & $0.023 \pm 0.001$ & \texttt{True} \\
+Reconnected, near-threshold        & $0.14$ & $100.0\%$ $[98.1, 100.0]$ & $18.6 \pm 0.1$  & $0.201$ & $0.011 \pm 0.000$ & \texttt{True} \\
+Reconnected, moderate              & $0.25$ & $100.0\%$ $[98.1, 100.0]$ & $10.9 \pm 0.0$  & $0.200$ & $0.008 \pm 0.000$ & \texttt{True} \\
+Reconnected, strong bioelectric    & $0.45$ & $100.0\%$ $[98.1, 100.0]$ &  $5.8 \pm 0.1$  & $0.200$ & $0.006 \pm 0.000$ & \texttt{True} \\
 \bottomrule
 \end{tabular}%
 }
 \caption{Gap-junction reconnection sweep ($4\times 4$ epithelial \texttt{Tissue}, $200$ seeds/row, total
-horizon $T=70$). Above the critical coupling threshold ($\kappa \ge 0.08$, $\delta_{\mathrm{dyn}} < \gamma$),
-$100\%$ of defected patches re-normalize without cell killing, with recovery time stretching monotonically
-from $5.8$ to $29.4$ steps before diverging to $\infty$ at $\kappa = 0.04$ ($\delta_{\mathrm{dyn}} \ge \gamma$).}
+horizon $T=70$, $H = 45$ post-reconnection steps). For $\kappa \ge 0.08$, $100\%$ of defected patches
+re-enter $E_{X,0.08}$ without cell killing, with recovery time stretching monotonically from $5.8$ to $29.4$
+steps; at $\kappa = 0.04$, the patch contracts from $0.877$ to $0.297$ but remains outside $E_{X,0.08}$ at
+$T=70$ ($V(70) = 0.108 > 0.08$). Here \textbf{Strict?} reports \texttt{Realization.verify\_ingression().strict}
+for the terminal homeostatic-tube certificate ($(V(T) - 0.08)_+ = 0$ plus valid \texttt{ATP\_Store} replay).}
 \label{tab:p8-exp2b}
 \end{table}
 
-Table~\ref{tab:p8-exp2b} confirms both qualitative and quantitative aspects of Levin's bioelectric
-normalization thesis~\cite{chernet2014transmembrane,levin2021bioelectric} alongside Theorem~1(2)
-of~\cite{banu2026ingressing}:
+As a constructive dynamical verification (rather than wet-lab biological confirmation),
+Table~\ref{tab:p8-exp2b} reproduces the qualitative and quantitative phase structure of Levin's bioelectric
+normalization thesis~\cite{chernet2014transmembrane,levin2021bioelectric} in an executable multicellular
+coalgebra governed by Theorem~1(2) of~\cite{banu2026ingressing}:
 \begin{itemize}[leftmargin=*]
-\item Untreated severed patches defect monotonically to $x_{\mathrm{patch}} = 0.994$ ($V_{\mathrm{end}} = 0.798$,
+\item Untreated severed patches defect monotonically to $x_{\mathrm{patch}} = 0.993$ ($V_{\mathrm{end}} = 0.799$,
 $0\%$ normalization) despite sharing the exact same \texttt{Genome} as intact host cells.
-\item Topological reconnection alone is \emph{necessary but not sufficient}: at sub-critical coupling
-$\kappa = 0.04$, basal proliferation drive exceeds collective restoration ($\delta_{\mathrm{dyn}} \ge \gamma$),
-leaving $V_{\mathrm{end}} = 0.108 > 0.08$ ($0\%$ normalization, \texttt{strict=False}).
-\item Once coupling crosses the contraction threshold ($\kappa \in \{0.08, 0.14, 0.25, 0.45\}$), $100\%$ of
-patches ($200/200$ per arm) re-enter the quiescent tissue eigenform tube without killing or mutating a
-single cell, tracing the hyperbolic horizon-stretching curve $5.8 \to 10.9 \to 18.6 \to 29.4$ steps predicted
+\item Topological reconnection alone is \emph{necessary but not sufficient}: at $\kappa = 0.04$, reconnecting
+wires at $t = 25$ contracts the depolarized patch substantially from $0.877$ down to $0.297$, yet its
+stretched relaxation time ($\approx 52.2 > 45$ post-reconnection steps on the high-morphogen $4\times 4$
+sheet where $m_{\mathrm{eq}} = 0.613 > 0.556$, and permanent equilibrium offset
+$V_{\mathrm{eq}}(0.04) \approx 0.52 > 0.08$ at $m_{\mathrm{eq}} = 0.105$) leaves $V(70) = 0.108 > 0.08$
+($0\%$ normalized within $T = 70$, \texttt{Strict?\ = False}).
+\item Once coupling crosses the target horizon threshold ($\kappa \in \{0.08, 0.14, 0.25, 0.45\}$), $100\%$ of
+patches ($200/200$ per arm) re-enter the quiescent tissue eigenform tube $E_{X,0.08}$ without killing or
+mutating a single cell, tracing the horizon-stretching curve $5.8 \to 10.9 \to 18.6 \to 29.4$ steps predicted
 by Eq.~\eqref{eq:p8-stretched}.
 \end{itemize}

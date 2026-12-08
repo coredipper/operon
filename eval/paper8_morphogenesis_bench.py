@@ -214,7 +214,7 @@ def main() -> None:
         ("passive_random_f4_N32", 32, "passive_frozen", 4, "random", 1.0 / math.factorial(4)),
         ("passive_random_f2_N48", 48, "passive_frozen", 2, "random", 1.0 / math.factorial(2)),
         ("passive_random_f3_N48", 48, "passive_frozen", 3, "random", 1.0 / math.factorial(3)),
-        ("immovable_wall_f1", 32, "immovable_wall", 1, "random", 0.0),
+        ("immovable_wall_f1", 32, "immovable_wall", 1, "random", sum(1.0 / (32 * math.comb(31, w)) for w in range(32)) / 32),
         ("immovable_wall_f2", 32, "immovable_wall", 2, "random", 0.0),
     ]
     for label, n_sz, mode, f_cnt, placement, theory_prob in arms_1b:

@@ -13,7 +13,7 @@ an obligatorily genetic lesion, but as a reversible shrinkage of a cell's \emph{
 gap-junctional and bioelectric coupling to surrounding tissue is lost.
 
 Precisely because cell-view sorting and bioelectric network models are mathematically explicit, they expose
-a sharp methodological tension. Skeptical audits ask whether apparent ``basal competencies''---such as
+a sharp methodological tension. Skeptical readings naturally ask whether apparent ``basal competencies''---such as
 \emph{delayed gratification} (temporary decreases in sortedness en route to global order), robustness to
 frozen cells, or spontaneous algotype aggregation in chimeric arrays---reflect genuine higher-order
 problem-solving or merely artifacts of summary metrics and elementary local kinetics. Conversely, purely
@@ -59,9 +59,9 @@ forward-invariant basins. Global sorting succeeds with probability $1$ on the un
 $0$ on all $f! - 1$ others---yielding an exact, scale-invariant convergence probability of $\mathbf{1/f!}$
 ($100\%, 50\%, 16.67\%, 4.17\%$ for $f = 1, 2, 3, 4$), verified across $400$-seed sweeps at $N = 32$ and
 $N = 48$, in sharp contrast to both leaky hypo-active cells ($100\%$ convergence with stretched horizons)
-and immovable walls ($1.0\%$ boundary-only convergence at $f = 1$, $0.0\%$ at $f = 2$).
+and immovable walls ($0.20\%$ theoretical / $1.00\%$ empirical boundary-only convergence at $f = 1$, $0.0\%$ at $f = 2$).
 \item \textbf{Kinetic rate-asymmetry in $\mathrm{Fib}_\varepsilon(X)$ (Proposition~\ref{prop:p8-kinetic},
-\S\ref{sec:p8-sorting-exp}):} Using a \texttt{FastBubble+SlowBubble} control (identical swap logic, $20:1$
+\S\ref{sec:p8-sorting-exp}):} Using a \texttt{FastBubble+\allowbreak SlowBubble} control (identical swap logic, $20:1$
 activation asymmetry), we show chimeric clustering is a genuine unselected member of
 $\mathrm{Fib}_\varepsilon(X)$ driven by kinetic segregation ($+0.056$ to $+0.064$ paired excess clustering
 over label controls across $N \in \{32, 64\}$) while failing cross-lens put--get commutativity with sorting.
@@ -69,6 +69,7 @@ over label controls across $N \in \{32, 64\}$) while failing cross-lens put--get
 On $4\times 4$ and $6\times 6$ epithelial \texttt{Tissue} + \texttt{DiffusionField} sheets with
 cryptographically identical \texttt{Genome} hashes, severing gap junctions collapses transitive light-cone
 width ($16 \to 4 \to 0$ and $36 \to 4 \to 0$) and induces runaway proliferation; reconnecting wires at
-$t = 25$ restores $100\%$ homeostasis above the critical contraction threshold with textbook horizon
-stretching ($5.8 \to 10.9 \to 18.6 \to 29.4 \to \infty$ steps).
+$t = 25$ reproduces the phase boundary of bioelectric normalization above the critical coupling threshold,
+with recovery horizons stretching monotonically ($5.8 \to 10.9 \to 18.6 \to 29.4$ steps across
+$\kappa \in \{0.45, 0.25, 0.14, 0.08\}$).
 \end{enumerate}
