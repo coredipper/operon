@@ -133,10 +133,11 @@ from operon_ai.convergence.langgraph_compiler import run_organism_langgraph
 
 ## Theory, Papers & Resources
 
-Seven focused papers and the updated archival monograph live in [`article/`](article/README.md):
+Eight focused papers and the updated archival monograph live in [`article/`](article/README.md):
 
-- **[Monograph (`article/monograph.pdf`)](article/monograph.pdf):** *Biological Motifs for Agentic Control* — functorial interface theory, correlated-error CFFL bounds, bi-temporal epistemic topology, equational diagram rewriting, and empirical boundary conditions.
-- **[Paper 7 (`article/paper7/main.pdf`)](article/paper7/main.pdf):** *Categorical Semantics of Ingressing Patterns* — dedicated category-theoretic formalization of Levin (2026) (*Ingressing Minds*).
+- **[Monograph (`article/monograph.pdf`)](article/monograph.pdf):** *Biological Motifs for Agentic Control* (`arXiv:2607.04240`) — functorial interface theory, correlated-error CFFL bounds, bi-temporal epistemic topology, equational diagram rewriting, and empirical boundary conditions.
+- **[Paper 7 (`article/paper7/main.pdf`)](article/paper7/main.pdf):** *Categorical Semantics of Ingressing Patterns* ([`arXiv:2612.11091`](https://arxiv.org/abs/2612.11091)) — category-theoretic formalization of Levin (2026) (*Ingressing Minds*).
+- **[Paper 8 (`article/paper8/main.pdf`)](article/paper8/main.pdf):** *Categorical Audit of Morphogenetic Competencies* — Kendall vs. adjacent readout lenses, exact $1/f!$ passive subword-invariance theorem, kinetic rate-asymmetry in `Fib_eps(X)`, and mutation-free gap-junction reconnection.
 - **[Papers 1–6 (`article/README.md`)](article/README.md):** Epistemic topology, cross-framework convergence, meta-level generalization negative results, 10M+ trial structural-guarantee benchmarks (`arXiv:2605.15225`), categorical harness compilation (`arXiv:2605.12239`), and reflective evolution variance analysis.
 - **[Core 12 Canonical Examples](examples/README.md)** (plus full historical example archive).
 - **Public Documentation:** [banu.be/operon](https://banu.be/operon/) (`docs/site/`).
