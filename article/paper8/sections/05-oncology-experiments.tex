@@ -80,7 +80,7 @@ Eqs.~\eqref{eq:p8-delta-dyn}--\eqref{eq:p8-stretched}) or \emph{horizon-budget o
 \begin{figure}[t]
 \centering
 \resizebox{\linewidth}{!}{%
-\begin{tikzpicture}[>=Latex]
+\begin{tikzpicture}[>=Latex, every node/.style={line width=0.55pt}]
   \node[draw, rounded corners, align=center, fill=green!7, minimum width=36mm, minimum height=13mm] (Intact)
     {\textbf{Intact Sheet}\\[2pt]{\footnotesize Cone width $= 16$}\\{\footnotesize $V(x) \le 0.08$ ($x \approx 0.20$)}};
   \node[draw, rounded corners, align=center, fill=red!8, right=24mm of Intact, minimum width=38mm, minimum height=13mm] (Sever)
@@ -90,10 +90,10 @@ Eqs.~\eqref{eq:p8-delta-dyn}--\eqref{eq:p8-stretched}) or \emph{horizon-budget o
   \node[draw, rounded corners, align=center, fill=orange!10, below right=-2mm and 26mm of Sever, minimum width=43mm, minimum height=13mm] (Fail)
     {\textbf{Sub-Threshold ($\kappa \le \kappa_c$)}\\[2pt]{\footnotesize Contracts slowly / outside $E_{X,0.08}$}\\{\footnotesize $V(T) = 0.108 > 0.08$ ($0\%$ at $T{=}70$)}};
 
-  \draw[->] (Intact.east) -- node[above, inner sep=2pt]{\footnotesize sever wires} node[below, inner sep=2pt]{\footnotesize (same \texttt{Genome})} (Sever.west);
-  \draw[->] ([yshift=2.5mm]Sever.east) -- node[above, sloped, inner sep=2pt]{\footnotesize $\kappa \ge 0.08$} (Norm.west);
-  \draw[->, dashed] ([yshift=-2.5mm]Sever.east) -- node[below, sloped, inner sep=2pt]{\footnotesize $\kappa = 0.04$} (Fail.west);
-  \path ([yshift=2.5mm]Norm.north) ([yshift=-2.5mm]Fail.south) ([xshift=-1.5mm]Intact.west) ([xshift=1.5mm]Norm.east);
+  \draw[->, line width=0.55pt] (Intact.east) -- node[above, inner sep=2pt]{\footnotesize sever wires} node[below, inner sep=2pt]{\footnotesize (same \texttt{Genome})} (Sever.west);
+  \draw[->, line width=0.55pt] ([yshift=2.5mm]Sever.east) -- node[above, sloped, inner sep=2pt]{\footnotesize $\kappa \ge 0.08$} (Norm.west);
+  \draw[->, dashed, line width=0.55pt] ([yshift=-2.5mm]Sever.east) -- node[below, sloped, inner sep=2pt]{\footnotesize $\kappa = 0.04$} (Fail.west);
+  \path ([xshift=-1.5mm,yshift=-2.5mm]current bounding box.south west) rectangle ([xshift=1.5mm,yshift=2.5mm]current bounding box.north east);
 \end{tikzpicture}%
 }
 \caption{Mutation-free light-cone defection and gap-junction reconnection phase boundary (Experiment 2B).

@@ -48,7 +48,7 @@ and Table~\ref{tab:p8-exp1b} evaluates $400$ random seeds per condition across $
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[>=Latex]
+\begin{tikzpicture}[>=Latex, every node/.style={line width=0.55pt}]
   \node[draw, rounded corners, align=center, fill=green!7, minimum width=43mm, minimum height=15mm] (Leaky) at (-5.1, 0)
     {\textbf{Hypo-Active ($\epsilon_{\mathrm{act}} > 0$)}\\[2pt]{\footnotesize Single basin $\Omega_X = S_X$}\\{\footnotesize $100\%$ conv., stretched $k(\delta_{\mathrm{dyn}})$}};
   \node[draw, rounded corners, align=center, fill=blue!7, minimum width=48mm, minimum height=15mm] (Passive) at (0, 0)
@@ -59,10 +59,10 @@ and Table~\ref{tab:p8-exp1b} evaluates $400$ random seeds per condition across $
   \node[draw, rounded corners, align=center, fill=gray!8, minimum width=68mm, minimum height=9mm] (Cert) at (0, -2.35)
     {\texttt{Realization.verify\_ingression()}: \texttt{strict=True} iff $\delta_{\mathrm{dyn}} = 0$ on $\Omega_X$};
 
-  \draw[->] (Leaky.south) -- node[below left, inner sep=2pt, pos=0.48]{\footnotesize $\delta_{\mathrm{dyn}} < \gamma$} ([xshift=-24mm]Cert.north);
-  \draw[->] (Passive.south) -- node[right, inner sep=3pt, pos=0.48]{\footnotesize $\sigma = \mathrm{id}$ vs.\ $\sigma \neq \mathrm{id}$} (Cert.north);
-  \draw[->] (Wall.south) -- node[below right, inner sep=2pt, pos=0.48]{\footnotesize $\delta_{\mathrm{dyn}} \ge \gamma$} ([xshift=24mm]Cert.north);
-  \path ([yshift=2mm]Passive.north) ([yshift=-2mm]Cert.south);
+  \draw[->, line width=0.55pt] (Leaky.south) -- node[below left, inner sep=2pt, pos=0.48]{\footnotesize $\delta_{\mathrm{dyn}} < \gamma$} ([xshift=-24mm]Cert.north);
+  \draw[->, line width=0.55pt] (Passive.south) -- node[right, inner sep=3pt, pos=0.48]{\footnotesize $\sigma = \mathrm{id}$ vs.\ $\sigma \neq \mathrm{id}$} (Cert.north);
+  \draw[->, line width=0.55pt] (Wall.south) -- node[below right, inner sep=2pt, pos=0.48]{\footnotesize $\delta_{\mathrm{dyn}} \ge \gamma$} ([xshift=24mm]Cert.north);
+  \path ([xshift=-1.5mm,yshift=-2mm]current bounding box.south west) rectangle ([xshift=1.5mm,yshift=2mm]current bounding box.north east);
 \end{tikzpicture}
 \caption{Three categorical defect regimes in cell-view sorting: leaky contraction ($\epsilon_{\mathrm{act}} > 0$),
 symmetric-group basin splitting ($1/f!$ subword invariance at $\epsilon_{\mathrm{act}} = 0$), and topological
